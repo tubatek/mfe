@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0-alpha.2 (unreleased)
+- Add the optional Vue entry with per-mount plugins, asynchronous setup, route updates and cleanup.
+- Keep the original component factory. Vue stays an optional peer dependency.
+
 ## 1.1.0-alpha.1 (unreleased)
 - Register an exact root, optional fallback and aliases. Canonical links use the primary path.
 - Implement update to keep a mounted application across matching navigations.

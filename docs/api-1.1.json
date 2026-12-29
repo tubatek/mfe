@@ -7,6 +7,10 @@
     "./testing": {
       "types": "./dist/packages/runtime/testing.d.ts",
       "import": "./dist/packages/runtime/testing.js"
+    },
+    "./vue": {
+      "types": "./dist/packages/vue/index.d.ts",
+      "import": "./dist/packages/vue/index.js"
     }
   },
   "signatures": {
@@ -20,7 +24,7 @@
     "runtime/permissions": "3c2ba590b840fdd3656b3db7d31cbac4801b53ca8040271c82d8500ff5ae991c",
     "runtime/router": "1f33199abe5fe4cf95c25a790c09480dd010349862206e16e52669b883e1c547",
     "runtime/resources": "861882e6bdff36fe36d00ce7541430463e7aca65e905eeafab96051aec87689d",
-    "vue/index": "66309cf9136939e6d763f059865793ad7c1b1e6e875438effbc7ac48ad908470",
+    "vue/index": "2d411d6bb0a44d3241cfe45af14dfddd2c27f1a52040c07a68bf4a0763a86339",
     "angular/index": "d2883c6994d1e07dc24b8fb15d5f043d892f6e06ca43cb70475290a69a5f6440",
     "react/index": "3ba7d017730444bf341843303618974f23679180e1ed1a82d7bebc503de02024",
     "elements/index": "4a5a559be4a2516e59bff23a104f107e484f9e79a17ab06e6f30d3e7423425d6"
@@ -37,6 +41,10 @@
     ],
     "./testing": [
       "runContract"
+    ],
+    "./vue": [
+      "defineVueApplication",
+      "vueApp"
     ]
   }
 }

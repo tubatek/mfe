@@ -1,8 +1,8 @@
-# TubaTek MFE core - 1.1.0-alpha.1
+# TubaTek MFE core - 1.1.0-alpha.2
 
-This local package contains the browser runtime, optional testing entry point and its TypeScript declarations. TubaTek code is licensed under Apache-2.0. It has no npm dependencies, Vue adapter, Lab, server or release CLI. Use a modern browser and a bundler that resolves npm ESM imports. Serve a fallback to the host page for deep links.
+This local package contains the browser runtime, optional testing entry point and its TypeScript declarations. TubaTek code is licensed under Apache-2.0. The core has no mandatory npm dependencies. The optional Vue entry uses your Vue 3.4+ peer. Lab, the server and the release CLI are separate. Use a modern browser and a bundler that resolves npm ESM imports. Serve a fallback to the host page for deep links.
 
-From the source checkout run npm run preview. In a separate project run npm install --ignore-scripts /path/to/dist/preview/tubatek-mfe-1.1.0-alpha.1.tgz. Compare its SHA-256 with the trusted build output before installation.
+From the source checkout run npm run preview. In a separate project run npm install --ignore-scripts /path/to/dist/preview/tubatek-mfe-1.1.0-alpha.2.tgz. Compare its SHA-256 with the trusted build output before installation.
 
 Mount a trusted application at /hello with an empty main element in the host.
 
@@ -75,3 +75,43 @@ ctx.onDispose(off)
 sync reads the existing location and never pushes another history entry. A denied external
 navigation blocks the view because the browser has already changed the URL. Keep cross-app
 guards in the host. sync does not install a history monkey patch or configure server rewrites.
+
+## Vue lifecycle
+
+Install Vue 3.4 or later in the 3.x line in your host. Import the optional adapter from
+the Vue subpath. For browser modules map the bare vue specifier to the same Vue build
+used by your application and load vue.js from the matching framework artifact.
+
+```ts
+import { defineVueApplication } from '@tubatek/mfe/vue'
+import { h, inject, shallowRef, type ShallowRef, type App } from 'vue'
+
+const paths = new WeakMap<App, ShallowRef<string>>()
+const screen = defineVueApplication({
+  component: {
+    setup() {
+      const path = inject<ShallowRef<string>>('path')!
+      return () => h('p', path.value)
+    }
+  },
+  setup(app, ctx) {
+    const path = shallowRef(ctx.route.href)
+    app.provide('path', path)
+    paths.set(app, path)
+    return () => { paths.delete(app) }
+  },
+  update(app, ctx, signal) {
+    if (!signal.aborted) paths.get(app)!.value = ctx.route.href
+  }
+})
+export const { activate, update } = screen
+```
+
+Install plugins with app.use in setup. Each activation receives a fresh app. For async work
+pass ctx.signal to cancellable APIs and register cleanup with ctx.onDispose immediately after
+acquiring a resource. A returned cleanup runs after normal Vue unmount, or immediately if
+setup completes after cancellation. Cleanup is synchronous. A setup failure triggers host
+recovery. Vue errors also reach the host when a plugin has installed an error handler.
+
+Omit update to remount on every navigation. The original vueApp(ctx => component) factory
+remains available. Keep mutable state scoped to a single activation.

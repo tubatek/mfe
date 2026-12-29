@@ -1,6 +1,6 @@
 {
   "name": "@tubatek/mfe",
-  "version": "1.1.0-alpha.1",
+  "version": "1.1.0-alpha.2",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -65,7 +65,9 @@
     "SECURITY.md",
     "docs/consumer.md",
     "dist/packages/runtime/testing.js",
-    "dist/packages/runtime/testing.d.ts"
+    "dist/packages/runtime/testing.d.ts",
+    "dist/packages/vue/index.d.ts",
+    "dist/packages/vue/index.js"
   ],
   "exports": {
     ".": {
@@ -75,9 +77,21 @@
     "./testing": {
       "types": "./dist/packages/runtime/testing.d.ts",
       "import": "./dist/packages/runtime/testing.js"
+    },
+    "./vue": {
+      "types": "./dist/packages/vue/index.d.ts",
+      "import": "./dist/packages/vue/index.js"
     }
   },
   "bin": {
     "tubatek": "cli/tubatek.mjs"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
   }
 }
