@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3-preview.1 - private
+- Resolve shared and private dependency graphs with numeric version selection, conflict detection and deterministic locks.
+- Add schema 2 release checks, lazy Vue sharing and a Shared modules field in Lab. Retain schema 1 rollback.
+- Ship the resolver and declarations in the core preview archive.
+
 ## 0.3.2-preview.1 - private
 - Add named nested routes, URL generation, guard cancellation and deadlines, redirects and replace.
 - Add project and task deep links and a tenant-specific settings example in the Lab.

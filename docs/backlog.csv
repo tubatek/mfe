@@ -12,9 +12,9 @@ TT-05A,5,P0,Done,Maintainer,MFE-08,Nested matcher,Reject ambiguous trees and pri
 TT-05B,5,P0,Done,Maintainer,TT-05A,Named URL builder,Round trip Unicode parameters and repeated query with hash,tests/router.spec.mjs
 TT-05C,5,P0,Done,Maintainer,TT-05B,Guard pipeline,Cancel stale requests and deny exceptions timeouts or redirect loops,tests/router.spec.mjs
 TT-05D,5,P0,Done,Maintainer,TT-05C,Lab routing,Refresh deep links and verify tenant denial plus Back and Forward,tests/router.spec.mjs
-TT-06A,6,P0,Planned,Maintainer,TT-05D,Dependency manifest,Resolve exact and compatible ranges with deterministic lock output,Graph fixtures
-TT-06B,6,P0,Planned,Maintainer,TT-06A,Singleton resolver,Reuse compatible Vue once and reject incompatible singleton before execution,Network and activation trace
-TT-06C,6,P1,Planned,Maintainer,TT-06B,Dependency isolation,Support private versions and reject cycles and stale pins,Conflict matrix
+TT-06A,6,P0,Done,Maintainer,TT-05D,Dependency manifest,Resolve exact and compatible ranges with deterministic lock output,tests/dependencies.spec.mjs
+TT-06B,6,P0,Done,Maintainer,TT-06A,Singleton resolver,Reuse compatible Vue once and reject incompatible singleton before execution,tests/dependencies.spec.mjs
+TT-06C,6,P1,Done,Maintainer,TT-06B,Dependency isolation,Support private versions and reject cycles and stale pins,tests/dependencies.spec.mjs
 TT-07A,7,P0,Planned,Maintainer,TT-06C,Scoped styles,Mount conflicting fixture selectors without host style drift,Visual regression
 TT-07B,7,P0,Planned,Maintainer,TT-07A,Shadow DOM,Preserve keyboard focus and overlay teardown with token inheritance,Keyboard and axe checks
 TT-07C,7,P0,Planned,Maintainer,TT-07B,Resource manager,Release timers listeners styles observers and pending tasks over 1000 mounts,Resource counters

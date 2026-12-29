@@ -1,6 +1,8 @@
 import { router, local, type Guard, type Decision, type Route, type RouteMatch } from './router.js'
 export type { Guard, Route, RouteMatch, Navigation, Decision } from './router.js'
 import { channel, type Events } from './events.js'
+export { createDependencies } from './dependencies.js'
+export type { Requirement, Provider, Modules, Pin } from './dependencies.js'
 export type { Events } from './events.js'
 
 export type Dispose = () => void

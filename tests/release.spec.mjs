@@ -28,7 +28,7 @@ test('reject wrong origin, route, version, schema, ABI and hash before switching
   const current=join(root,contacts,'current.json')
   const baseline=hash(current)
   for (const change of [{entry:'https://invalid.example/app.js'}, {version:v1}, {id:'projects'},
-    {route:'/projects'}, {schemaVersion:2}, {runtimeRange:'0.4.x'}, {files:[]}, {buildId:'0'.repeat(64)}]) {
+    {route:'/projects'}, {schemaVersion:3}, {dependencies:[{name:'vue',range:'^4.0.0'}]}, {lock:[{}]}, {runtimeRange:'0.4.x'}, {files:[]}, {buildId:'0'.repeat(64)}]) {
     writeFileSync(path,JSON.stringify({...data,...change}))
     expect(()=>store.promote(contacts,v2)).toThrow()
     expect(hash(current)).toBe(baseline)
@@ -45,7 +45,7 @@ test('publish only Contacts, block tampered code, keep Projects live and restore
   const version=page.locator('#release')
   const snapshot=()=>['dist/examples/workspace/main.js','examples/workspace/index.html',
     'examples/workspace/lab.css','dist/packages/runtime/index.js','dist/packages/runtime/events.js',
-    'dist/packages/runtime/router.js','dist/packages/runtime/loader.js','dist/packages/runtime/manifest.js',
+    'dist/packages/runtime/dependencies.js','dist/packages/runtime/router.js','dist/packages/runtime/loader.js','dist/packages/runtime/manifest.js',
     join(root,'projects/current.json'),join(root,'projects/1.0.0/manifest.json'),
     join(root,'projects/1.0.0/app.js')].map(hash)
   const initial=snapshot()

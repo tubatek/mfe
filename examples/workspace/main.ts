@@ -56,7 +56,10 @@ function observe({app,step,duration}:Transition) {
     el('phase').className = 'pill ' + phase
     el('phase').textContent = phase
     el('app').textContent = phase === 'active' ? labels[app] : '—'
-    if (step !== 'active' && step !== 'activate') el('release').textContent = '—'
+    if (step !== 'active' && step !== 'activate') {
+      el('release').textContent = '—'
+      el('shared').textContent = '—'
+    }
     el('framework').textContent = app === 'projects' ? 'Vue 3' : app ? 'TypeScript' : '—'
     el('matched').textContent = workspace.route?.name ?? '—'
     el('path').textContent = location.pathname
@@ -81,15 +84,19 @@ async function guard(signal: AbortSignal) {
   signal.throwIfAborted()
   if (shouldFail) throw new Error('Simulated failure')
 }
+function verified(version:string, dependencies:string) {
+  el('release').textContent=version
+  el('shared').textContent=dependencies
+}
 const workspace = createWorkspace<LabEvents>(el('outlet'), [
-  {id:'contacts',path:'/contacts',load:loader<LabEvents>('contacts',guard,version => { el('release').textContent = version })},
+  {id:'contacts',path:'/contacts',load:loader<LabEvents>('contacts',guard,verified)},
   {id:'projects',path:'/projects',routes:[
     {name:'project',path:':projectId',children:[
       {name:'tasks',path:'tasks',children:[{name:'task',path:':taskId'}]}
     ]},
     {name:'settings',path:'settings',beforeEnter:({session})=>session.tenant==='north'},
     {name:'legacy',path:'overview',beforeEnter:()=>'/projects'}
-  ],load:loader<LabEvents>('projects',guard,version => { el('release').textContent = version })}
+  ],load:loader<LabEvents>('projects',guard,verified)}
 ], {
   session: {tenant:select('tenant').value,locale:'en'}, observe,
   bind(events) {

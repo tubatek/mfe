@@ -1,6 +1,6 @@
 {
   "name": "@tubatek/mfe",
-  "version": "0.3.2-preview.1",
+  "version": "0.3.3-preview.1",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -28,6 +28,8 @@
     "vue": "3.5.48"
   },
   "files": [
+    "dist/packages/runtime/dependencies.js",
+    "dist/packages/runtime/dependencies.d.ts",
     "dist/packages/runtime/index.js",
     "dist/packages/runtime/index.d.ts",
     "dist/packages/runtime/router.js",

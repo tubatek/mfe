@@ -5,18 +5,18 @@ import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { check, manifest, validate } from './dist/packages/runtime/manifest.js'
+import { check, manifest, validate, vueVersion } from './dist/packages/runtime/manifest.js'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const json = path => JSON.parse(readFileSync(path,'utf8'))
 const encode = value => JSON.stringify(value,null,2)+'\n'
 export function registry(root) {
-  function inspect(id, version, pin) {
+  function inspect(id, version, pin, schema) {
     check(id,version)
     const dir=join(root,id,version)
     const hash=sha(readFileSync(join(dir,'app.js')))
     if (pin !== undefined && hash!==pin) throw Error('Release changed')
-    return validate(json(join(dir,'manifest.json')),id,version,hash)
+    return validate(json(join(dir,'manifest.json')),id,version,hash,schema)
   }
   async function pack(id,version,entry='examples/workspace/'+id+'.ts') {
     check(id,version)
@@ -27,6 +27,9 @@ export function registry(root) {
     const [output]=Object.values(result.metafile.outputs)
     if (result.outputFiles.length!==1 || !output.exports.includes('activate') ||
         output.imports.some(item=>item.path!=='vue')) throw Error('Unsupported bundle')
+    if ((id==='projects')!==output.imports.some(item=>item.path==='vue'))
+      throw Error('Bundle imports disagree with dependency policy')
+    if (json('node_modules/vue/package.json').version!==vueVersion) throw Error('Vue pin differs from installation')
     const bytes=result.outputFiles[0].contents
     const data=manifest(id,version,sha(bytes))
     const temp=dir+'-'+randomUUID()
@@ -49,10 +52,12 @@ export function registry(root) {
       const target=rollback ? current?.previous : {version}
       if (!target) throw Error('No previous version')
       if (rollback && !target.buildId) throw Error('Missing rollback hash')
-      const next=inspect(id,target.version,target.buildId)
+      const next=inspect(id,target.version,target.buildId,target.schemaVersion)
+      if (!rollback && next.schemaVersion!==2 && current?.version!==next.version)
+        throw Error('Repack legacy artifacts before promotion')
       if (current?.version===next.version && current.buildId===next.buildId) return current
-      const pointer={version:next.version,buildId:next.buildId,
-        previous:current && {version:current.version,buildId:current.buildId}}
+      const pointer={version:next.version,buildId:next.buildId,schemaVersion:next.schemaVersion===2 ? 2 : undefined,
+        previous:current && {version:current.version,buildId:current.buildId,schemaVersion:current.schemaVersion}}
       writeFileSync(temp,encode(pointer))
       renameSync(temp,file)
       return pointer

@@ -10,7 +10,7 @@ assert.equal(pkg.private,true)
 assert.equal(pkg.license,'UNLICENSED')
 const temp=mkdtempSync(join(tmpdir(),'tubatek-pack-'))
 const out=resolve('dist/preview')
-const files=['index.js','index.d.ts','events.js','events.d.ts','router.js','router.d.ts']
+const files=['index.js','index.d.ts','events.js','events.d.ts','router.js','router.d.ts','dependencies.js','dependencies.d.ts']
 const npm=(cwd,...args)=>execFileSync(process.execPath,[process.env.npm_execpath,...args],
   {cwd,encoding:'utf8',env:{...process.env,npm_config_ignore_scripts:'true'}})
 
@@ -37,7 +37,7 @@ try {
     assert.deepEqual(readFileSync(join(consumer,'node_modules',pkg.name,file)),readFileSync(join(stage,file)))
   if (process.argv.includes('--scan'))
     execFileSync('gitleaks',['dir','--redact',stage],{stdio:'inherit'})
-  const source="import { createWorkspace } from '@tubatek/mfe'; if (typeof createWorkspace !== 'function') throw Error('Missing export')"
+  const source="import { createWorkspace, createDependencies } from '@tubatek/mfe'; if (typeof createWorkspace !== 'function' || typeof createDependencies !== 'function') throw Error('Missing export')"
   writeFileSync(join(consumer,'check.ts'),source)
   execFileSync(process.execPath,['--input-type=module','-e',source],{cwd:consumer})
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'--noEmit','--strict','--target','es2022','--module','NodeNext','check.ts'],{cwd:consumer})
