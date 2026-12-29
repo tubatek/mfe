@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0-alpha.1 (unreleased)
+- Register an exact root, optional fallback and aliases. Canonical links use the primary path.
+- Implement update to keep a mounted application across matching navigations.
+- Reconcile external history writes with sync and handle browser hash changes.
+- See the routing section in [the consumer guide](docs/consumer.md).
+
 ## 1.0.0
 - Release the runtime and Testing SDK as pinned ESM files and a standalone archive.
 - License TubaTek-owned material under Apache-2.0 and include third-party notices.

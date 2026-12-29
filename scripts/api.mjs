@@ -15,6 +15,6 @@ for(const [name,entry] of Object.entries(pkg.exports)){
 }
 if(process.argv[2]==='--print')console.log(JSON.stringify(snapshot,null,2))
 else{
-  assert.deepEqual(snapshot,JSON.parse(readFileSync('docs/api-1.0.json')),'API drift. Review signatures against docs/api-1.0.json')
+  assert.deepEqual(snapshot,JSON.parse(readFileSync('docs/api-1.1.json')),'API drift. Review signatures against docs/api-1.1.json')
   console.log('RC API matches frozen declarations and ESM exports')
 }

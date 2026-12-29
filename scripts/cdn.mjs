@@ -17,7 +17,7 @@ for(const [name,data] of output){
   assert.equal(readFileSync('cdn/'+name,'utf8'),data,'Unexpected CDN bytes for '+name)
 }
 assert.deepEqual(readdirSync('cdn').sort(),[...output.keys()].sort())
-for(const [name,expected] of Object.entries(JSON.parse(readFileSync('docs/api-1.0.json')).bindings)){
+for(const [name,expected] of Object.entries(JSON.parse(readFileSync('docs/api-1.1.json')).bindings)){
   const entry=name==='.'?'index':'testing'
   assert.deepEqual(Object.keys(await import('../cdn/'+entry+'.js')).sort(),expected)
 }

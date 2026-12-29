@@ -30,7 +30,7 @@ try {
     exports:{'./testing':{types:'./testing.d.ts',import:'./testing.js'},'.':{types:'./index.d.ts',import:'./index.js'}}}
   if(github){
     assert.equal(pkg.name,'@tubatek/mfe')
-    assert.equal(pkg.version,'1.0.0')
+    assert.equal(pkg.version,'1.1.0-alpha.1')
     delete meta.private
     meta.repository={type:'git',url:'git+https://github.com/tubatek/mfe.git'}
     meta.publishConfig={registry,access:'restricted',tag:'preview'}
