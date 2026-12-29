@@ -9,7 +9,9 @@ const pkg=JSON.parse(readFileSync('package.json'))
 assert.equal(pkg.private,true)
 assert.equal(pkg.license,'UNLICENSED')
 const temp=mkdtempSync(join(tmpdir(),'tubatek-pack-'))
-const out=resolve('dist/preview')
+const github=process.argv.includes('--github')
+const registry='https://npm.pkg.github.com'
+const out=resolve(github?'dist/github-packages':'dist/preview')
 const files=['remote.js','remote.d.ts','manifest.js','manifest.d.ts','permissions.js','permissions.d.ts','index.js','index.d.ts','events.js','events.d.ts','router.js','router.d.ts','dependencies.js','dependencies.d.ts','resources.js','resources.d.ts','services.js','services.d.ts']
 const npm=(cwd,...args)=>execFileSync(process.execPath,[process.env.npm_execpath,...args],
   {cwd,encoding:'utf8',env:{...process.env,npm_config_ignore_scripts:'true'}})
@@ -24,6 +26,13 @@ try {
   copyText('SECURITY.md',join(stage,'SECURITY.md'))
   const meta={name:pkg.name,version:pkg.version,private:true,license:'UNLICENSED',type:'module',
     exports:{'.':{types:'./index.d.ts',import:'./index.js'}}}
+  if(github){
+    assert.equal(pkg.name,'@tubatek/mfe')
+    assert.match(pkg.version,/^\d+\.\d+\.\d+-preview\.\d+$/)
+    delete meta.private
+    meta.repository={type:'git',url:'git+https://github.com/tubatek/mfe.git'}
+    meta.publishConfig={registry,access:'restricted',tag:'preview'}
+  }
   writeFileSync(join(stage,'package.json'),JSON.stringify(meta,null,2)+'\n')
   const [pack]=JSON.parse(npm(stage,'pack','--offline','--json','--pack-destination',out))
   const expected=[...files,'README.md','SECURITY.md','package.json'].sort()
@@ -41,6 +50,16 @@ try {
   writeFileSync(join(consumer,'check.ts'),source)
   execFileSync(process.execPath,['--input-type=module','-e',source],{cwd:consumer})
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'--noEmit','--strict','--target','es2022','--module','NodeNext','check.ts'],{cwd:consumer})
+  if(github){
+    const result=JSON.parse(npm(stage,'publish',archive,'--dry-run','--offline','--ignore-scripts',
+      '--registry',registry,'--tag','preview','--access','restricted','--json'))
+    const report=result[pkg.name]??result
+    assert.equal(report.integrity,pack.integrity)
+    assert.equal(report.name,pkg.name)
+    assert.equal(report.version,pkg.version)
+    assert.deepEqual(report.files.map(file=>file.path).sort(),expected)
+    console.log('Offline GitHub Packages rehearsal passed. No upload.')
+  }
   const hash=createHash('sha256').update(readFileSync(archive)).digest('hex')
   writeFileSync(archive+'.sha256',hash+'  '+pack.filename+'\n')
   console.log(pack.filename,pack.size,'bytes,',expected.length,'verified files, JS and TS consumer passed',hash)

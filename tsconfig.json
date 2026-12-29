@@ -5,5 +5,5 @@
     "noEmitOnError": true, "declaration": true,
     "rootDir": ".", "outDir": "dist"
   },
-  "include": ["packages/**/*.ts", "examples/**/*.ts", "tests/types.ts"]
+  "include": ["packages/**/*.ts", "examples/**/*.ts", "tests/types.ts","tests/adapter-fixture.ts"]
 }

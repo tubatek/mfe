@@ -2,7 +2,7 @@
 
 This local package contains only the browser runtime and its TypeScript declarations. No public license or redistribution grant. It has no npm dependencies, Vue adapter, Lab, server or release CLI. Use a modern browser and a bundler that resolves npm ESM imports. Serve a fallback to the host page for deep links.
 
-From the private source checkout run npm run preview. In a separate project run npm install --ignore-scripts /path/to/dist/preview/tubatek-mfe-0.3.10-preview.1.tgz. Compare its SHA-256 with the trusted build output before installation.
+From the private source checkout run npm run preview. In a separate project run npm install --ignore-scripts /path/to/dist/preview/tubatek-mfe-0.3.11-preview.1.tgz. Compare its SHA-256 with the trusted build output before installation.
 
 Mount a trusted application at /hello with an empty main element in the host.
 

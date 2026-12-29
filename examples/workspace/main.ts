@@ -15,7 +15,7 @@ function remote(id:string){
 const el = (id: string) => document.getElementById(id)!
 const select = (id: string) => el(id) as HTMLSelectElement
 const links = document.querySelectorAll('nav a')
-const labels: Record<string,string> = {contacts:'Contacts',projects:'Projects',board:'Board',access:'Access'}
+const labels: Record<string,string> = {contacts:'Contacts',projects:'Projects',board:'Board',access:'Access',integrations:'Frameworks'}
 type RecordLine = { time: string; app: string; step: string; ms?: number }
 const log: RecordLine[] = []
 let count = 0
@@ -71,7 +71,7 @@ function observe({app,step,duration}:Transition) {
       el('release').textContent = '—'
       el('shared').textContent = '—'
     }
-    el('framework').textContent = app === 'projects' ? 'Vue 3' : app ? 'TypeScript' : '—'
+    el('framework').textContent = app==='integrations' ? 'React + Elements' : app === 'projects' ? 'Vue 3' : app ? 'TypeScript' : '—'
     el('isolation').textContent = phase==='active' ? (el('outlet').firstElementChild as HTMLElement).dataset.isolation! : '—'
     el('matched').textContent = workspace.route?.name ?? '—'
     el('path').textContent = app && labels[app] ? '/'+app : '—'
@@ -176,8 +176,13 @@ const board=createComposition<LabEvents>([
     }
   })}
 ])
+const integrations=createComposition<LabEvents>([
+  {id:'counter',slot:'counter',label:'React 19',load:async()=>(await import('./react-demo.js')).counter},
+  {id:'draft',slot:'draft',label:'Custom Element',load:async()=>(await import('./element-demo.js')).draft}
+])
 let role='viewer'
 const workspace = createWorkspace<LabEvents>(el('outlet'), [
+  {id:'integrations',path:'/integrations',load:async()=>integrations},
   {id:'access',path:'/access',load:async()=>({
     activate({root,permissions,resources,session,signal}){
       const title=document.createElement('h2')
@@ -272,7 +277,7 @@ el('reload').onclick = () => { navigate(location.pathname + location.search + lo
 const pins=labDependencies(()=>undefined).lock
 el('graph').textContent=Object.entries(policies).map(([id,needs])=>
   labels[id]+' → '+(needs.map(n=>n.name+' '+pins.find(p=>p.name===n.name)?.version).join(', ')||'Standalone')
-).join('\n')
+).join('\n')+'\nFrameworks → React + Elements'
 let scheduled=false
 function scheduleDiagnostics(){
   if(scheduled)return
@@ -292,7 +297,7 @@ function refreshDiagnostics(){
   const slots=Array.from(el('outlet').querySelectorAll<HTMLElement>('[data-slot]'))
   el('slot-status').textContent=slots.map((slot,i)=>{
     const state=['loading','active','error'].find(s=>s===slot.dataset.phase)??'unknown'
-    return (['Draft','Progress','Health'][i]??'Slot')+' · '+state
+    return ((workspace.route?.app==='integrations'?['React','Element']:['Draft','Progress','Health'])[i]??'Slot')+' · '+state
   }).join('\n')||'No mounted slots'
 }
 new MutationObserver(scheduleDiagnostics).observe(el('outlet'),{subtree:true,attributes:true,attributeFilter:['data-phase']})

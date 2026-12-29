@@ -1,16 +1,16 @@
 # TubaTek MFE · Blueprint v1.0
 
-**Product boundary.** A private, browser-first TypeScript framework for independently built applications in a host that owns navigation. The first integration target is a Vue ERP. Keep the framework in one repository through v1.0. Prioritize finishing MFE. Use the Lab as the integration surface. UI library development, ERP feature migration and marketplace operations have separate release decisions.
+**Product boundary.** A browser-first TypeScript framework for independently built applications in a host that owns navigation. The first integration target is a Vue ERP. Keep the framework in one repository through v1.0. Prioritize finishing MFE. Use the Lab as the integration surface. UI library development, ERP feature migration and marketplace operations have separate release decisions.
 
 [Roadmap](roadmap.md) · [Acceptance backlog](backlog.csv) · [Routing contract](routing.md) · [Dependencies](dependencies.md) · [Isolation](isolation.md) · [State and commands](session-services.md) · [Release drill](releases.md)
 
 ## Architecture and ownership
 
-| Boundary | Implemented through S13 | Required before 1.0 |
+| Boundary | Implemented through S14 | Required before 1.0 |
 | --- | --- | --- |
 | Host and registry | Explicit registrations, one outlet, native History API, nested match, name lookup, async guards, [named slots](composition.md), per-widget retry, Lab focus and title policy | Verify remote widgets under sandbox policies |
 | Runtime | ESM activation, abort and cleanup, one retry, typed events, session maps, shared and private dependency resolution, resource scopes, versioned state and command contracts | Host permission ports and audit integration |
-| Adapters | Vanilla TypeScript, Vue 3 | React, Custom Elements and Angular adapters with a common conformance kit |
+| Adapters | [Vanilla, Vue, React, Custom Elements and Angular](adapters.md) with common browser lifecycle tests | External SDK trials and compatibility commitments |
 | Isolation | Trusted same-realm code, local session reset, CSP in Lab, scoped CSS, Shadow DOM, [sandbox bridge and capability revocation](permissions.md) | Hosted origin validation |
 | Delivery | Local immutable versions, single bundle, manifest schema 2, SHA-256, atomic pointer, [signed plans, canary and rollback](remote.md) on loopback | Approved CDN integration and edge recovery drill |
 | Tooling | Lab inspector, example apps, local runtime archive, SBOM, browser suite, [CLI with Vue and Vanilla templates](cli.md), [bounded trace export and performance gates](diagnostics.md) | Test SDK and docs portal |
@@ -29,8 +29,8 @@
 
 - Trusted code has the privileges of the host. Shadow DOM protects styles only. Untrusted extensions require a separately hosted sandbox with a restricted message vocabulary, verified origin and source, and no default access to host state.
 - Allowlisted host services mediate data access. Never treat route guards as server authorization. Avoid raw URLs, query values, tenant identifiers, tokens and business payloads in exported traces. Keep the inspector local.
-- Candidate community scope includes core, routing, adapters, packaging contracts, CLI, Lab and tests. Commercial scope includes hosted registry, enterprise approvals, fleet rollout, managed monitoring and marketplace administration. v1.0 includes portable interfaces and local reference implementations. Hosted commercial services have their own lifecycle.
-- Keep GitHub private and UNLICENSED. A stable technical release does not grant redistribution rights. Independent founder approval, provenance, license review and user trials remain mandatory before public release.
+- The open-source target is the complete TubaTek MFE repository. Include the runtime, every adapter, routing, state, permissions, CLI, templates, Lab, examples, diagnostics, signing and deployment tools, tests, workflows and documentation. Keep all framework features available from source. ERP applications, hosted operations, customer-specific integrations, credentials, private keys and tenant data belong outside this repository.
+- Keep the developer preview private and UNLICENSED until the separate license and release decisions. A stable technical release does not grant redistribution rights. Independent founder approval, provenance, license review and user trials remain mandatory before public release.
 
 ## Compatibility decisions
 

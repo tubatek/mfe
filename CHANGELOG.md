@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.11-preview.1 - private
+- Add React 19, Custom Elements and Angular 21 adapters and a five-way lifecycle suite.
+- Add a lazy Lab integration demo and an offline rehearsal for a restricted GitHub Packages runtime.
+- Record the full-framework open-source intent while retaining private preview settings.
+
 ## 0.3.10-preview.1 - private
 - Add workspace diagnostics, bounded session-local JSON traces and Lab inspection of slots, guards, dependencies and disposal.
 - Add five-run Chromium latency and heap baselines with a 20 percent regression threshold.

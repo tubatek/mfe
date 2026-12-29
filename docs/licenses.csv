@@ -1,4 +1,8 @@
 name,version,license,install_script,optional
+@angular/common,21.2.28,MIT,no,no
+@angular/compiler,21.2.28,MIT,no,no
+@angular/core,21.2.28,MIT,no,no
+@angular/platform-browser,21.2.28,MIT,no,no
 @axe-core/playwright,4.14.1,MPL-2.0,no,no
 @babel/helper-string-parser,7.29.20,MIT,no,no
 @babel/helper-validator-identifier,7.29.20,MIT,no,no
@@ -32,6 +36,8 @@ name,version,license,install_script,optional
 @esbuild/win32-x64,0.28.2,MIT,no,yes
 @jridgewell/sourcemap-codec,1.6.0,MIT,no,no
 @playwright/test,1.62.1,Apache-2.0,no,no
+@types/react,19.3.4,MIT,no,no
+@types/react-dom,19.3.0,MIT,no,no
 @vue/compiler-core,3.5.48,MIT,no,no
 @vue/compiler-dom,3.5.48,MIT,no,no
 @vue/compiler-sfc,3.5.48,MIT,no,no
@@ -53,6 +59,11 @@ picocolors,1.1.1,ISC,no,no
 playwright,1.62.1,Apache-2.0,no,no
 playwright-core,1.62.1,Apache-2.0,no,no
 postcss,8.5.35,MIT,no,no
+react,19.3.1,MIT,no,no
+react-dom,19.3.1,MIT,no,no
+rxjs,7.8.2,Apache-2.0,no,no
+scheduler,0.28.0,MIT,no,no
 source-map-js,1.3.0,BSD-3-Clause,no,no
+tslib,2.9.1,0BSD,no,no
 typescript,5.9.3,Apache-2.0,no,no
 vue,3.5.48,MIT,no,no

@@ -47,7 +47,7 @@ function create(destination){
   lock.version=root.version
   lock.packages['']=root
   for(const key of Object.keys(lock.packages))
-    if(/^node_modules\/(?:@axe-core|@playwright|axe-core|playwright|playwright-core|fsevents)(\/|$)/.test(key))delete lock.packages[key]
+    if(/^node_modules\/(?:@angular|@types|react|react-dom|rxjs|scheduler|tslib|@axe-core|@playwright|axe-core|playwright|playwright-core|fsevents)(\/|$)/.test(key))delete lock.packages[key]
   files.set('package.json',encode({...root,type:'module',private:true,scripts}))
   files.set('package-lock.json',encode(lock))
   files.set('tsconfig.json',encode({compilerOptions:{strict:true,noEmit:true,target:'ES2022',module:'NodeNext',types:[]},include:['shell.ts','apps/**/*.ts']}))

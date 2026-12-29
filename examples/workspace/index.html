@@ -27,7 +27,7 @@
 <button id="theme" aria-label="Dark theme" aria-pressed="false" title="Dark theme"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg></button>
 </div></div></header>
 <main class="wrap">
-<div class="heading bar"><div><div class="kicker">MICRO FRONTENDS　 /　 v0.3.10-preview.1</div>
+<div class="heading bar"><div><div class="kicker">MICRO FRONTENDS　 /　 v0.3.11-preview.1</div>
 <h1>Runtime lab</h1></div>
 <div class="actions"><button id="fault"><svg class="icon" aria-hidden="true"><use href="#bolt"/></svg>Simulate load failure</button>
 <button class="primary" id="reload"><svg class="icon" aria-hidden="true"><use href="#reload-icon"/></svg>Reload app</button></div></div>
@@ -36,7 +36,7 @@
 <div class="panel preview">
 <div class="bar tabs"><nav aria-label="Applications"><a href="/contacts"><svg class="icon" aria-hidden="true"><use href="#person"/></svg>Contacts</a>
 <a href="/projects"><svg class="icon" aria-hidden="true"><use href="#folder"/></svg>Projects</a><a href="/board">Board</a></nav><span class="sample">Local demo</span></div>
-<div class="route-demo" aria-label="Routing examples" role="group"><a href="/projects/42">Project 42</a><a href="/projects/42/tasks/7?view=detail#task">Task 7</a><a href="/projects/settings">Settings · North only</a><a href="/access">Access demo</a></div>
+<div class="route-demo" aria-label="Routing examples" role="group"><a href="/projects/42">Project 42</a><a href="/projects/42/tasks/7?view=detail#task">Task 7</a><a href="/projects/settings">Settings · North only</a><a href="/access">Access demo</a><a href="/integrations">Frameworks</a></div>
 <div id="outlet" aria-live="polite"></div></div>
 <aside class="panel" aria-label="Runtime inspector">
 <div class="bar pane-title"><h2><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg>Inspector</h2><span id="phase" role="status"></span></div>
@@ -50,14 +50,14 @@
 <div class="bar pane-title"><h2 id="diag-title">Runtime diagnostics</h2><button id="export-trace" class="primary">Export trace</button></div>
 <div class="diag-grid">
 <div><strong>Dependency graph</strong><p id="graph"></p></div>
-<div><strong>Board slots</strong><p id="slot-status"></p></div>
+<div><strong>Widget slots</strong><p id="slot-status"></p></div>
 <div><strong>Last guard</strong><p id="guard-status"></p><strong>Disposals</strong><p id="disposals"></p></div>
 <div><strong>Last failure</strong><p id="last-error"></p><strong>Trace buffer</strong><p id="buffer"></p></div>
 </div>
 </section>
 <section class="panel log" aria-labelledby="timeline"><div class="bar pane-title">
 <h2 id="timeline"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>Lifecycle timeline</h2>
-<div class="actions"><select id="filter" aria-label="Filter timeline"><option value="">All apps</option><option value="contacts">Contacts</option><option value="projects">Projects</option><option value="board">Board</option><option value="access">Access</option></select><button id="clear">Clear</button></div></div>
+<div class="actions"><select id="filter" aria-label="Filter timeline"><option value="">All apps</option><option value="contacts">Contacts</option><option value="projects">Projects</option><option value="board">Board</option><option value="access">Access</option><option value="integrations">Frameworks</option></select><button id="clear">Clear</button></div></div>
 <div class="track" role="region" aria-label="Recent runtime events" tabindex="0"><table><thead><tr><th>Time (UTC)</th><th>Application</th><th>Event</th><th>Elapsed</th></tr></thead><tbody id="history"></tbody></table><p id="empty" hidden>No events to display.</p></div>
 </section><footer>Local fixtures only · Switching tenants or roles resets the workspace and timeline.</footer>
 </main>

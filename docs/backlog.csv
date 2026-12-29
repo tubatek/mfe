@@ -36,9 +36,9 @@ TT-12C,12,P0,Done,Maintainer,TT-12B,Canary and rollback,Keep cohorts stable and 
 TT-13A,13,P0,Done,Maintainer,TT-12C,Trace API,Export timings and safe reason codes without tenant or URL values,tests/diagnostics.spec.mjs
 TT-13B,13,P1,Done,Maintainer,TT-13A,DevTools,Inspect dependency graph slots guard outcomes and disposal through Lab,docs/diagnostics.png
 TT-13C,13,P0,Done,Maintainer,TT-13B,Performance gates,Record cold and warm baselines and flag over 20 percent median p95 regression across five equivalent runs,docs/diagnostics.md + scripts/performance-gate.test.mjs
-TT-14A,14,P0,Planned,Maintainer,TT-13C,React adapter,Pass strict mount cleanup and error recovery under repeated renders,React contract
-TT-14B,14,P0,Planned,Maintainer,TT-14A,Custom Elements adapter,Connect disconnect and reuse elements without leaked handlers,Custom element contract
-TT-14C,14,P0,Planned,Maintainer,TT-14B,Angular adapter,Run all five adapter fixtures through the common lifecycle suite without adding core dependencies,Framework matrix
+TT-14A,14,P0,Done,Maintainer,TT-13C,React adapter,Pass strict mount cleanup and error recovery under repeated renders,tests/adapters.spec.mjs
+TT-14B,14,P0,Done,Maintainer,TT-14A,Custom Elements adapter,Connect disconnect and reuse elements without leaked handlers,tests/adapters.spec.mjs
+TT-14C,14,P0,Done,Maintainer,TT-14B,Angular adapter,Run all five adapter fixtures through the common lifecycle suite without adding core dependencies,docs/adapters.md + scripts/stress-adapters.mjs
 TT-15A,15,P0,Planned,Maintainer,TT-14C,Testing SDK,Validate external fixtures with documented positive and negative contracts,SDK sample project
 TT-15B,15,P0,Planned,Maintainer,TT-15A,Documentation portal,Build offline bilingual guides and migrate the prior preview with rollback,Migration exercise
 TT-15C,15,P0,Planned,Maintainer,TT-15B,Host integration,Demonstrate identity audit feature flag and permission ports with synthetic tenants and a fallback,Integration report

@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:469b19b0-d709-456e-b745-3770b7fe03c2",
+  "serialNumber": "urn:uuid:26148e33-74df-4f2a-bc8b-3ea36827afeb",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-29T16:40:19.789Z",
+    "timestamp": "2026-12-29T17:19:33.896Z",
     "lifecycles": [
       {
         "phase": "pre-build"
@@ -19,12 +19,12 @@
       }
     ],
     "component": {
-      "bom-ref": "@tubatek/mfe@0.3.10-preview.1",
+      "bom-ref": "@tubatek/mfe@0.3.11-preview.1",
       "type": "library",
       "name": "mfe",
-      "version": "0.3.10-preview.1",
+      "version": "0.3.11-preview.1",
       "scope": "required",
-      "purl": "pkg:npm/%40tubatek/mfe@0.3.10-preview.1",
+      "purl": "pkg:npm/%40tubatek/mfe@0.3.11-preview.1",
       "properties": [
         {
           "name": "cdx:npm:package:private",
@@ -36,6 +36,138 @@
     }
   },
   "components": [
+    {
+      "bom-ref": "@angular/common@21.2.28",
+      "type": "library",
+      "name": "@angular/common",
+      "version": "21.2.28",
+      "scope": "optional",
+      "purl": "pkg:npm/%40angular/common@21.2.28",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@angular/common/-/common-21.2.28.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f209cde801e4079634536166473859395715d2d2e0bab43c901e82ec364ee311a4d9a16894cd69642a5e126bf656457b019daae8c25cc1e324e1fd95152cbbce"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@angular/compiler@21.2.28",
+      "type": "library",
+      "name": "@angular/compiler",
+      "version": "21.2.28",
+      "scope": "optional",
+      "purl": "pkg:npm/%40angular/compiler@21.2.28",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@angular/compiler/-/compiler-21.2.28.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d96ae0e2efb705c75ebfa9a4e3e61af564091a1e579bb4778f23619f9dd477c50ee916370f7ce27563029d365bd0b69c7cc873de5d7ebf17cd1eb33f9a9b8b43"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@angular/core@21.2.28",
+      "type": "library",
+      "name": "@angular/core",
+      "version": "21.2.28",
+      "scope": "optional",
+      "purl": "pkg:npm/%40angular/core@21.2.28",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@angular/core/-/core-21.2.28.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "acf1d23e070b57fe6e125bfe78bef56d1afa0d509d065f4d6c89ec6cddd59d0f20b66620054507024d379f2b0b561422a19f3b1135fc42660834e4749e0f83dc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@angular/platform-browser@21.2.28",
+      "type": "library",
+      "name": "@angular/platform-browser",
+      "version": "21.2.28",
+      "scope": "optional",
+      "purl": "pkg:npm/%40angular/platform-browser@21.2.28",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@angular/platform-browser/-/platform-browser-21.2.28.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f5b402b2f102a9d8319f7c7b78adb04f27bca77ad08e09aa52e0dcde37de9663ab2d37b39bf98722a1a8d0c84f44890b0a818d6613770c29cbb70350350966de"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
     {
       "bom-ref": "@axe-core/playwright@4.14.1",
       "type": "library",
@@ -1126,6 +1258,72 @@
       ]
     },
     {
+      "bom-ref": "@types/react@19.3.4",
+      "type": "library",
+      "name": "@types/react",
+      "version": "19.3.4",
+      "scope": "optional",
+      "purl": "pkg:npm/%40types/react@19.3.4",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@types/react/-/react-19.3.4.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4fec994e180d4d9ddf6dd8fcdaf51964c3bc26d1dde988875c785deb92e42328bcc2b5a6737acc5e042c14cd0cec0a8daa4afe03462fbe0f7e0e8e8c94ae466c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@types/react-dom@19.3.0",
+      "type": "library",
+      "name": "@types/react-dom",
+      "version": "19.3.0",
+      "scope": "optional",
+      "purl": "pkg:npm/%40types/react-dom@19.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "648edb538da66575ca1e7fea34b130d88adb888354ed7e7ebdf81d8b10479023696165e32a07d0fcffaec866f90a338b07d51c9d37a0debca542d5768729b8e1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "@vue/compiler-core@3.5.48",
       "type": "library",
       "name": "@vue/compiler-core",
@@ -1819,6 +2017,138 @@
       ]
     },
     {
+      "bom-ref": "react@19.3.1",
+      "type": "library",
+      "name": "react",
+      "version": "19.3.1",
+      "scope": "optional",
+      "purl": "pkg:npm/react@19.3.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/react/-/react-19.3.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "40d85676dee7ae05565901b9f10b86b004778efdc76dee266f8bf3ef0d9cb271dabdc89926075ad423cd6a5745e9e571bfdd2e7778d45e92a51cbebd80edfccb"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "react-dom@19.3.1",
+      "type": "library",
+      "name": "react-dom",
+      "version": "19.3.1",
+      "scope": "optional",
+      "purl": "pkg:npm/react-dom@19.3.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6346c0473e77961102d4d302012b34fe3f9f681ff3aaddd1f21a6f8357bcfbad59549e142f451d0b87016d77d931c22e86b7e07882d32def9978109abd03ed29"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "rxjs@7.8.2",
+      "type": "library",
+      "name": "rxjs",
+      "version": "7.8.2",
+      "scope": "optional",
+      "purl": "pkg:npm/rxjs@7.8.2",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/rxjs/-/rxjs-7.8.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "76129ff74dd4fcf41963a6e834db4019d59b1bce5601b8d3ff5c58a19202ec5018d3259aa4e05056c56b0e5e7c5bcebffded55a4c341b5157831a5df74cc9214"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "scheduler@0.28.0",
+      "type": "library",
+      "name": "scheduler",
+      "version": "0.28.0",
+      "scope": "optional",
+      "purl": "pkg:npm/scheduler@0.28.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8eea2b7c2988908c3cb53fa9e415d29ba3c98d017fc9c11898acb3511088b7f45a64884bf8fba56d0f58bb6cf51dd3890dda834e5c40d7ec4a0661d726c73303"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "source-map-js@1.3.0",
       "type": "library",
       "name": "source-map-js",
@@ -1847,6 +2177,39 @@
         {
           "license": {
             "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "tslib@2.9.1",
+      "type": "library",
+      "name": "tslib",
+      "version": "2.9.1",
+      "scope": "optional",
+      "purl": "pkg:npm/tslib@2.9.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "0BSD"
           }
         }
       ]
@@ -1920,13 +2283,52 @@
   ],
   "dependencies": [
     {
-      "ref": "@tubatek/mfe@0.3.10-preview.1",
+      "ref": "@tubatek/mfe@0.3.11-preview.1",
       "dependsOn": [
+        "@angular/common@21.2.28",
+        "@angular/compiler@21.2.28",
+        "@angular/core@21.2.28",
+        "@angular/platform-browser@21.2.28",
         "@axe-core/playwright@4.14.1",
         "@playwright/test@1.62.1",
+        "@types/react@19.3.4",
+        "@types/react-dom@19.3.0",
         "esbuild@0.28.2",
+        "react@19.3.1",
+        "react-dom@19.3.1",
+        "rxjs@7.8.2",
         "typescript@5.9.3",
         "vue@3.5.48"
+      ]
+    },
+    {
+      "ref": "@angular/common@21.2.28",
+      "dependsOn": [
+        "@angular/core@21.2.28",
+        "rxjs@7.8.2",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@angular/compiler@21.2.28",
+      "dependsOn": [
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@angular/core@21.2.28",
+      "dependsOn": [
+        "rxjs@7.8.2",
+        "@angular/compiler@21.2.28",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@angular/platform-browser@21.2.28",
+      "dependsOn": [
+        "@angular/common@21.2.28",
+        "@angular/core@21.2.28",
+        "tslib@2.9.1"
       ]
     },
     {
@@ -2069,6 +2471,18 @@
       "ref": "@playwright/test@1.62.1",
       "dependsOn": [
         "playwright@1.62.1"
+      ]
+    },
+    {
+      "ref": "@types/react@19.3.4",
+      "dependsOn": [
+        "csstype@3.2.4"
+      ]
+    },
+    {
+      "ref": "@types/react-dom@19.3.0",
+      "dependsOn": [
+        "@types/react@19.3.4"
       ]
     },
     {
@@ -2228,7 +2642,32 @@
       ]
     },
     {
+      "ref": "react@19.3.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "react-dom@19.3.1",
+      "dependsOn": [
+        "react@19.3.1",
+        "scheduler@0.28.0"
+      ]
+    },
+    {
+      "ref": "rxjs@7.8.2",
+      "dependsOn": [
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "scheduler@0.28.0",
+      "dependsOn": []
+    },
+    {
       "ref": "source-map-js@1.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "tslib@2.9.1",
       "dependsOn": []
     },
     {

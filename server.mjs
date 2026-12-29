@@ -4,10 +4,12 @@ import { checkOrigin } from './dist/packages/runtime/remote.js'
 import { readFile } from 'node:fs/promises'
 
 const assets = new Map([
-  ...['runtime/index','runtime/remote','runtime/permissions','runtime/services','runtime/resources','runtime/dependencies','runtime/router','runtime/events','runtime/loader','runtime/manifest','vue/index'].map(name => ['/packages/'+name+'.js','dist/packages/'+name+'.js']),
+  ...['runtime/index','runtime/remote','runtime/permissions','runtime/services','runtime/resources','runtime/dependencies','runtime/router','runtime/events','runtime/loader','runtime/manifest','vue/index','elements/index'].map(name => ['/packages/'+name+'.js','dist/packages/'+name+'.js']),
   ['/vue.js','node_modules/vue/dist/vue.runtime.esm-browser.prod.js'],
   ['/lab.css','examples/workspace/lab.css'],
   ['/events.js','dist/examples/workspace/events.js'],
+  ['/element-demo.js','dist/examples/workspace/element-demo.js'],
+  ['/react-demo.js','dist/examples/workspace/react-demo.js'],
   ['/main.js','dist/examples/workspace/main.js']
 ])
 const port = Number(process.env.PORT || 4173)

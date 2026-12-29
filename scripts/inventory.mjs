@@ -23,6 +23,7 @@ for (const [path,p] of Object.entries(lock)) {
   assert.match(p.integrity,/^sha512-[A-Za-z0-9+/]{86}==$/,path)
   if (p.hasInstallScript) assert.ok(['esbuild','fsevents'].includes(name),path)
   if (restricted.has(name)) assert.equal(p.license,'MPL-2.0')
+  else if(name==='tslib') assert.equal(p.license,'0BSD')
   else assert.ok(allowed.has(p.license),path)
   rows.push([name,p.version,p.license,p.hasInstallScript?'yes':'no',p.optional?'yes':'no'])
 }
