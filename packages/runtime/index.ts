@@ -1,3 +1,5 @@
+import { mountScope, type Isolation, type Resources } from './resources.js'
+export type { Isolation, Resources } from './resources.js'
 import { router, local, type Guard, type Decision, type Route, type RouteMatch } from './router.js'
 export type { Guard, Route, RouteMatch, Navigation, Decision } from './router.js'
 import { channel, type Events } from './events.js'
@@ -13,6 +15,7 @@ export interface Session {
 }
 export interface Context<E extends object = {}> {
   root: HTMLElement
+  resources: Resources
   url: URL
   route: RouteMatch
   signal: AbortSignal
@@ -28,6 +31,8 @@ export interface Application<E extends object = {}> {
 export interface Registration<E extends object = {}> {
   id: string
   path: string
+  isolation?: Isolation
+  styles?: string
   routes?: readonly Route[]
   load(signal: AbortSignal): Promise<Application<E>>
 }
@@ -94,7 +99,9 @@ export function createWorkspace<E extends object = {}>(
   const apps: Registration<E>[] = []
   for (const app of entries) {
     if (!/^[a-z][a-z0-9-]*$/.test(app.id) ||
-        !/^([/][a-z0-9-]+)+$/.test(app.path) || typeof app.load !== 'function')
+        !/^([/][a-z0-9-]+)+$/.test(app.path) || typeof app.load !== 'function' ||
+        !['light','scoped','shadow'].includes(app.isolation ?? 'light') ||
+        (app.styles!==undefined && typeof app.styles!=='string'))
       throw new TypeError('Invalid registration')
     if (apps.some(a => a.id === app.id || matches(a.path, app.path) || matches(app.path, a.path)))
       throw new Error('Duplicate ID or ambiguous route')
@@ -213,8 +220,9 @@ export function createWorkspace<E extends object = {}>(
     }
     status('loading', 'Loading…')
     trace(app.id, 'load', since)
-    const root = document.createElement('section')
-    root.dataset.app = app.id
+    const host = document.createElement('section')
+    host.dataset.app = app.id
+    host.dataset.isolation = app.isolation ?? 'light'
     function fail() {
       if (run.signal.aborted) return
       run.close()
@@ -233,14 +241,18 @@ export function createWorkspace<E extends object = {}>(
       if (run.signal.aborted) return
       trace(app.id, 'activate', since)
       if (run.signal.aborted) return
+      const tree=outlet.getRootNode()
+      const {root,resources}=mountScope(host,app.isolation ?? 'light',
+        tree instanceof ShadowRoot ? tree : document,run.signal,run.onDispose)
+      if (app.styles) resources.style(app.styles)
       const disposeApp = await module.activate({
-        root, url, route:target.route, signal: run.signal, onDispose: run.onDispose,
+        root, resources, url, route:target.route, signal: run.signal, onDispose: run.onDispose,
         session: session.info, state: session.state(app.id),
         events: session.bus.view(run.signal), fail: () => queueMicrotask(fail)
       })
       if (disposeApp) run.onDispose(disposeApp)
       if (run.signal.aborted) return
-      outlet.replaceChildren(root)
+      outlet.replaceChildren(host)
       status('active')
       trace(app.id, 'active', since)
     } catch { fail() }

@@ -12,7 +12,7 @@ test('Vue and vanilla share the shell but not state across tenants', async ({pag
   await expect(page.locator('#outlet tbody tr')).toHaveCount(1)
   await page.getByRole('link',{name:'Projects'}).click()
   await expect(page.locator('#framework')).toHaveText('Vue 3')
-  const complete = page.locator('#outlet button')
+  const complete = page.getByRole('button',{name:/Complete task/})
   await complete.click()
   await expect(complete).toHaveText('Complete task (1)')
   await expect(page.locator('#history')).toContainText('projects.completed')

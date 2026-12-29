@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4-preview.1 - private
+- Add opt-in scoped CSS and Shadow DOM with activation-owned styles, events, timers, frames, observers, dialogs and tasks.
+- Show isolation mode in Lab and demonstrate a keyboard-accessible modal in Vue Projects.
+- Add 1,000 mount/unmount cycles per browser and a Chromium post-GC resource comparison.
+
 ## 0.3.3-preview.1 - private
 - Resolve shared and private dependency graphs with numeric version selection, conflict detection and deterministic locks.
 - Add schema 2 release checks, lazy Vue sharing and a Shared modules field in Lab. Retain schema 1 rollback.

@@ -61,6 +61,7 @@ function observe({app,step,duration}:Transition) {
       el('shared').textContent = '—'
     }
     el('framework').textContent = app === 'projects' ? 'Vue 3' : app ? 'TypeScript' : '—'
+    el('isolation').textContent = phase==='active' ? (el('outlet').firstElementChild as HTMLElement).dataset.isolation! : '—'
     el('matched').textContent = workspace.route?.name ?? '—'
     el('path').textContent = location.pathname
     el('listeners').textContent = String(workspace.listeners)
@@ -88,9 +89,36 @@ function verified(version:string, dependencies:string) {
   el('release').textContent=version
   el('shared').textContent=dependencies
 }
+const contactStyles = `
+.avatar{display:inline-grid;place-items:center;border-radius:50%;width:30px;height:30px;margin-right:10px;font-size:11px;color:#165b49;background:#ddf3e9}
+tr:nth-child(2) .avatar{background:#e1eafb;color:#254691}
+tr:nth-child(3) .avatar{background:#fbe8d8;color:#87411c}
+tr:nth-child(4) .avatar{background:#eee4fa;color:#673c85}
+@media(max-width:600px){.avatar{display:none}}
+`
+const projectStyles = `
+*{box-sizing:border-box}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+p,h2{margin:0;overflow-wrap:anywhere}
+h2,h3{font-size:22px}
+h3{margin:8px 0}
+small{font-weight:650;letter-spacing:.1em;color:var(--muted)}
+button{min-height:var(--control);font:600 14px system-ui;cursor:pointer;color:var(--action);background:var(--surface);
+ border:1px solid var(--outline);padding:0 12px;border-radius:var(--radius)}
+button:hover{background:var(--selected)}
+.primary{background:var(--action);color:var(--on-action);border-color:transparent}
+.primary:hover{background:var(--action);filter:brightness(1.12)}
+.project{margin-top:16px;background:var(--canvas);padding:20px;border-radius:10px}
+progress{width:100%;accent-color:var(--action)}
+.details{margin-top:14px}
+dialog{width:min(380px,90vw);padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgb(8 28 23 / 55%)}
+dialog p{margin:10px 0 20px}
+`
 const workspace = createWorkspace<LabEvents>(el('outlet'), [
-  {id:'contacts',path:'/contacts',load:loader<LabEvents>('contacts',guard,verified)},
-  {id:'projects',path:'/projects',routes:[
+  {id:'contacts',path:'/contacts',isolation:'scoped',styles:contactStyles,load:loader<LabEvents>('contacts',guard,verified)},
+  {id:'projects',path:'/projects',isolation:'shadow',styles:projectStyles,routes:[
     {name:'project',path:':projectId',children:[
       {name:'tasks',path:'tasks',children:[{name:'task',path:':taskId'}]}
     ]},

@@ -15,9 +15,9 @@ TT-05D,5,P0,Done,Maintainer,TT-05C,Lab routing,Refresh deep links and verify ten
 TT-06A,6,P0,Done,Maintainer,TT-05D,Dependency manifest,Resolve exact and compatible ranges with deterministic lock output,tests/dependencies.spec.mjs
 TT-06B,6,P0,Done,Maintainer,TT-06A,Singleton resolver,Reuse compatible Vue once and reject incompatible singleton before execution,tests/dependencies.spec.mjs
 TT-06C,6,P1,Done,Maintainer,TT-06B,Dependency isolation,Support private versions and reject cycles and stale pins,tests/dependencies.spec.mjs
-TT-07A,7,P0,Planned,Maintainer,TT-06C,Scoped styles,Mount conflicting fixture selectors without host style drift,Visual regression
-TT-07B,7,P0,Planned,Maintainer,TT-07A,Shadow DOM,Preserve keyboard focus and overlay teardown with token inheritance,Keyboard and axe checks
-TT-07C,7,P0,Planned,Maintainer,TT-07B,Resource manager,Release timers listeners styles observers and pending tasks over 1000 mounts,Resource counters
+TT-07A,7,P0,Done,Maintainer,TT-06C,Scoped styles,Mount conflicting fixture selectors without host style drift,tests/resources.spec.mjs
+TT-07B,7,P0,Done,Maintainer,TT-07A,Shadow DOM,Preserve keyboard focus and overlay teardown with token inheritance,tests/resources.spec.mjs
+TT-07C,7,P0,Done,Maintainer,TT-07B,Resource manager,Release timers listeners styles observers and pending tasks over 1000 mounts,tests/resources.spec.mjs
 TT-08A,8,P0,Planned,Maintainer,TT-07C,Command bus,Handle timeout cancellation duplicate handler and response typing,Command contracts
 TT-08B,8,P0,Planned,Maintainer,TT-08A,Scoped store,Isolate writes by session and abort all prior subscriptions on switch,Two-session fixture
 TT-08C,8,P1,Planned,Maintainer,TT-08B,Context contracts,Version messages and reject invalid payloads before delivery,Compatibility fixtures

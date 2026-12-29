@@ -4,7 +4,7 @@ test('deep links, back/forward, app state and refresh', async ({ page }) => {
   await page.goto('/projects/42')
   const root = page.locator('#outlet')
   await expect(root).toContainText('/projects/42')
-  await root.getByRole('button').click()
+  await root.getByRole('button',{name:/Complete task/}).click()
   await page.getByText('Contacts', {exact:true}).first().click()
   await page.getByRole('searchbox').fill('An')
   await page.goBack()

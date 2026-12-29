@@ -45,7 +45,7 @@ test('publish only Contacts, block tampered code, keep Projects live and restore
   const version=page.locator('#release')
   const snapshot=()=>['dist/examples/workspace/main.js','examples/workspace/index.html',
     'examples/workspace/lab.css','dist/packages/runtime/index.js','dist/packages/runtime/events.js',
-    'dist/packages/runtime/dependencies.js','dist/packages/runtime/router.js','dist/packages/runtime/loader.js','dist/packages/runtime/manifest.js',
+    'dist/packages/runtime/dependencies.js','dist/packages/runtime/resources.js','dist/packages/runtime/router.js','dist/packages/runtime/loader.js','dist/packages/runtime/manifest.js',
     join(root,'projects/current.json'),join(root,'projects/1.0.0/manifest.json'),
     join(root,'projects/1.0.0/app.js')].map(hash)
   const initial=snapshot()
@@ -75,7 +75,7 @@ test('publish only Contacts, block tampered code, keep Projects live and restore
     await expect(page.locator('#phase')).toHaveText('error')
     expect(await page.evaluate(()=>globalThis.tampered)).toBeUndefined()
     await page.locator('a[href="/projects"]').click()
-    await page.locator('#outlet button').click()
+    await page.getByRole('button',{name:/Complete task/}).click()
     await expect(page.locator('#outlet')).toContainText('Complete task (1)')
     const rollback=performance.now()
     store.rollback(contacts)

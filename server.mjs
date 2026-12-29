@@ -3,7 +3,7 @@ import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 
 const assets = new Map([
-  ...['runtime/index','runtime/dependencies','runtime/router','runtime/events','runtime/loader','runtime/manifest','vue/index'].map(name => ['/packages/'+name+'.js','dist/packages/'+name+'.js']),
+  ...['runtime/index','runtime/resources','runtime/dependencies','runtime/router','runtime/events','runtime/loader','runtime/manifest','vue/index'].map(name => ['/packages/'+name+'.js','dist/packages/'+name+'.js']),
   ['/vue.js','node_modules/vue/dist/vue.runtime.esm-browser.prod.js'],
   ['/lab.css','examples/workspace/lab.css'],
   ['/main.js','dist/examples/workspace/main.js']

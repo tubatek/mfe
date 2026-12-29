@@ -2,16 +2,16 @@
 
 **Product boundary.** A private, browser-first TypeScript framework for independently built applications in a host that owns navigation. The first integration target is a Vue ERP. Keep the framework in one repository through v1.0. Prioritize finishing MFE. Use the Lab as the integration surface. UI library development, ERP feature migration and marketplace operations have separate release decisions.
 
-[Roadmap](roadmap.md) · [Acceptance backlog](backlog.csv) · [Routing contract](routing.md) · [Dependencies](dependencies.md) · [Release drill](releases.md)
+[Roadmap](roadmap.md) · [Acceptance backlog](backlog.csv) · [Routing contract](routing.md) · [Dependencies](dependencies.md) · [Isolation](isolation.md) · [Release drill](releases.md)
 
 ## Architecture and ownership
 
-| Boundary | Implemented through S6 | Required before 1.0 |
+| Boundary | Implemented through S7 | Required before 1.0 |
 | --- | --- | --- |
 | Host and registry | Explicit registrations, one outlet, native History API, nested match, name lookup, async guards | Multiple named slots, widget failure containment, focus and title policy |
-| Runtime | ESM activation, abort and cleanup, one retry, typed events, session maps, shared and private dependency resolution | Resource scopes, typed commands and scoped stores |
+| Runtime | ESM activation, abort and cleanup, one retry, typed events, session maps, shared and private dependency resolution, resource scopes | Typed commands and scoped stores |
 | Adapters | Vanilla TypeScript, Vue 3 | React, Custom Elements and Angular adapters with a common conformance kit |
-| Isolation | Trusted same-realm code, local session reset, CSP in Lab | CSS and Shadow DOM options, sandboxed cross-origin frame bridge, capability revocation |
+| Isolation | Trusted same-realm code, local session reset, CSP in Lab, scoped CSS and Shadow DOM | Sandboxed cross-origin frame bridge, capability revocation |
 | Delivery | Local immutable versions, single bundle, manifest schema 2, SHA-256, atomic pointer and rollback | Signed metadata, canary promotion, static CDN integration with offline rehearsal |
 | Tooling | Lab inspector, example apps, local runtime archive, SBOM and browser suite | CLI, templates, test SDK, docs portal, trace export and performance budgets |
 | Host services | Demo tenant and local fixtures | Host ports for identity, permissions, configuration, feature flags, audit and telemetry. No credentials in modules |
