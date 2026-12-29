@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.7-preview.1 - private
+- Add createComposition and Widget for ordered, concurrent named slots with per-widget state, resource cleanup and retry.
+- Add the Lab Board with three local widgets, history focus restoration and keyboard checks.
+
 ## 0.3.6-preview.1 - private
 - Scaffold Vue and Vanilla apps with the local TubaTek CLI. Build versioned workspaces, validate release hashes and serve on loopback.
 - Exercise generated workspaces across Chromium, Firefox and WebKit.

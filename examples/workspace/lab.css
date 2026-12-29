@@ -116,3 +116,12 @@ code{font-size:13px;color:var(--action)}
 .route-demo a:hover{text-decoration:underline}
 #navigation-error:not([hidden]){padding:12px;margin-bottom:12px;border:1px solid currentColor;border-radius:var(--radius);color:var(--error)}
 .blocked{color:var(--error);background:var(--canvas)}
+
+[data-composition]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:12px}
+[data-slot]{min-width:0;padding:16px;border:1px solid var(--line);border-top:3px solid var(--action);border-radius:var(--radius);background:var(--canvas)}
+[data-slot] h3{font-size:16px;margin:0 0 12px}
+[data-slot] input{width:100%}
+[data-slot] button{white-space:normal;max-width:100%}
+[data-slot][data-phase=error]{border-top-color:var(--error)}
+[data-slot][data-phase=error] button{margin-top:10px}
+@media(max-width:600px){nav{gap:8px;font-size:14px}nav .icon{display:none}}

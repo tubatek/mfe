@@ -249,12 +249,15 @@ export function createWorkspace<E extends object = {}>(
       const {root,resources}=mountScope(host,app.isolation ?? 'light',
         tree instanceof ShadowRoot ? tree : document,run.signal,run.onDispose)
       if (app.styles) resources.style(app.styles)
-      const disposeApp = await module.activate({
+      const context:Context<E> = {
         ...session.services.view(run.signal),
         root, resources, url, route:target.route, signal: run.signal, onDispose: run.onDispose,
         session: session.info, state: session.state(app.id),
         events: session.bus.view(run.signal), fail: () => queueMicrotask(fail)
-      })
+      }
+      owners.set(context,{session,path:[app.id]})
+      run.onDispose(()=>owners.delete(context))
+      const disposeApp = await module.activate(context)
       if (disposeApp) run.onDispose(disposeApp)
       if (run.signal.aborted) return
       outlet.replaceChildren(host)
@@ -319,4 +322,100 @@ export function createWorkspace<E extends object = {}>(
       dispose(previous)
     }
   }
+}
+
+export interface Widget<E extends object = {}> extends Omit<Registration<E>,'path'|'routes'> {
+  slot: string
+  label: string
+}
+
+// Keep session authority in the host. Children receive revocable views only.
+type Owner<E extends object> = ReturnType<typeof sessionFor<E>>
+const owners=new WeakMap<object,{session:unknown,path:string[]}>()
+
+export function createComposition<E extends object = {}>(widgets:readonly Widget<E>[]):Application<E>{
+  const names=new Set<string>()
+  const ids=new Set<string>()
+  const plan=widgets.map(item=>{
+    const {id,slot,label,isolation,styles,load}=item
+    if(![slot,id].every(key=>typeof key==='string' && /^[a-z][a-z0-9-]*$/.test(key)) ||
+       names.has(slot) || ids.has(id) || typeof label!=='string' || !label.trim() ||
+       !['light','shadow','scoped'].includes(isolation??'light') ||
+       (styles!==undefined && typeof styles!=='string') || typeof load!=='function')
+      throw TypeError('Invalid or duplicate widget registration')
+    names.add(slot)
+    ids.add(id)
+    return {...item}
+  })
+  return {activate(parent){
+    const binding=owners.get(parent)
+    if(!binding || parent.signal.aborted)throw Error('Inactive composition')
+    const owner=binding.session as Owner<E>
+    const grid=document.createElement('div')
+    grid.dataset.composition=''
+    parent.root.append(grid)
+    const starts=plan.map(widget=>{
+      const path=[...binding.path,widget.slot,widget.id]
+      const region=document.createElement('section')
+      region.dataset.slot=widget.slot
+      region.setAttribute('aria-label',widget.label)
+      region.tabIndex=-1
+      const heading=document.createElement('h3')
+      heading.textContent=widget.label
+      const body=document.createElement('div')
+      region.append(heading,body)
+      grid.append(region)
+      let current:ReturnType<typeof scope>|undefined
+      parent.onDispose(()=>{current?.close();region.remove()})
+      async function start(){
+        if(parent.signal.aborted || (current && !current.signal.aborted))return
+        const run=current=scope(widget.id)
+        region.dataset.phase='loading'
+        body.textContent='Loading…'
+        function fail(){
+          if(run.signal.aborted)return
+          const focused=region.contains(region.getRootNode() instanceof ShadowRoot ?
+            (region.getRootNode() as ShadowRoot).activeElement : document.activeElement)
+          run.close()
+          if(parent.signal.aborted || current!==run)return
+          region.dataset.phase='error'
+          const retry=document.createElement('button')
+          retry.textContent='Retry'
+          retry.setAttribute('aria-label','Retry '+widget.label)
+          retry.onclick=()=>{
+            if(current!==run || parent.signal.aborted)return
+            region.focus()
+            void start()
+          }
+          body.replaceChildren('Widget unavailable. ',retry)
+          if(focused)retry.focus()
+        }
+        try{
+          const app=await widget.load(run.signal)
+          if(run.signal.aborted)return
+          const host=document.createElement('div')
+          host.dataset.app=widget.id
+          const tree=grid.getRootNode()
+          const {root,resources}=mountScope(host,widget.isolation??'light',
+            tree instanceof ShadowRoot?tree:document,run.signal,run.onDispose)
+          if(widget.styles)resources.style(widget.styles)
+          const ctx:Context<E>={
+            ...owner.services.view(run.signal),session:owner.info,events:owner.bus.view(run.signal),
+            state:owner.state(JSON.stringify(path)),
+            root,resources,url:new URL(parent.url),route:parent.route,signal:run.signal,
+            onDispose:run.onDispose,fail:()=>queueMicrotask(fail)
+          }
+          owners.set(ctx,{session:owner,path})
+          run.onDispose(()=>owners.delete(ctx))
+          const dispose=await app.activate(ctx)
+          if(dispose)run.onDispose(dispose)
+          if(run.signal.aborted)return
+          body.replaceChildren(host)
+          region.dataset.phase='active'
+        }catch{fail()}
+      }
+      return start
+    })
+    for(const start of starts)void start()
+  }}
 }

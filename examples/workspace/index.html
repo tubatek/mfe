@@ -15,7 +15,7 @@
 <button id="theme" aria-label="Dark theme" aria-pressed="false" title="Dark theme"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg></button>
 </div></div></header>
 <main class="wrap">
-<div class="heading bar"><div><div class="kicker">MICRO FRONTENDS　 /　 v0.3.6-preview.1</div>
+<div class="heading bar"><div><div class="kicker">MICRO FRONTENDS　 /　 v0.3.7-preview.1</div>
 <h1>Runtime lab</h1></div>
 <div class="actions"><button id="fault"><svg class="icon" aria-hidden="true"><use href="#bolt"/></svg>Simulate load failure</button>
 <button class="primary" id="reload"><svg class="icon" aria-hidden="true"><use href="#reload-icon"/></svg>Reload app</button></div></div>
@@ -23,7 +23,7 @@
 <div class="layout">
 <div class="panel preview">
 <div class="bar tabs"><nav aria-label="Applications"><a href="/contacts"><svg class="icon" aria-hidden="true"><use href="#person"/></svg>Contacts</a>
-<a href="/projects"><svg class="icon" aria-hidden="true"><use href="#folder"/></svg>Projects</a></nav><span class="sample">Local demo</span></div>
+<a href="/projects"><svg class="icon" aria-hidden="true"><use href="#folder"/></svg>Projects</a><a href="/board">Board</a></nav><span class="sample">Local demo</span></div>
 <div class="route-demo" aria-label="Routing examples" role="group"><a href="/projects/42">Project 42</a><a href="/projects/42/tasks/7?view=detail#task">Task 7</a><a href="/projects/settings">Settings · North only</a></div>
 <div id="outlet" aria-live="polite"></div></div>
 <aside class="panel" aria-label="Runtime inspector">
@@ -36,7 +36,7 @@
 </div></aside></div>
 <section class="panel log" aria-labelledby="timeline"><div class="bar pane-title">
 <h2 id="timeline"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>Lifecycle timeline</h2>
-<div class="actions"><select id="filter" aria-label="Filter timeline"><option value="">All apps</option><option value="contacts">Contacts</option><option value="projects">Projects</option></select><button id="clear">Clear</button></div></div>
+<div class="actions"><select id="filter" aria-label="Filter timeline"><option value="">All apps</option><option value="contacts">Contacts</option><option value="projects">Projects</option><option value="board">Board</option></select><button id="clear">Clear</button></div></div>
 <div class="track" role="region" aria-label="Recent runtime events" tabindex="0"><table><thead><tr><th>Time (UTC)</th><th>Application</th><th>Event</th><th>Elapsed</th></tr></thead><tbody id="history"></tbody></table><p id="empty" hidden>No events to display.</p></div>
 </section><footer>Local fixtures only · Switching tenants resets the workspace and timeline.</footer>
 </main>

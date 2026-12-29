@@ -6,9 +6,9 @@
 
 ## Architecture and ownership
 
-| Boundary | Implemented through S9 | Required before 1.0 |
+| Boundary | Implemented through S10 | Required before 1.0 |
 | --- | --- | --- |
-| Host and registry | Explicit registrations, one outlet, native History API, nested match, name lookup, async guards | Multiple named slots, widget failure containment, focus and title policy |
+| Host and registry | Explicit registrations, one outlet, native History API, nested match, name lookup, async guards, [named slots](composition.md), per-widget retry, Lab focus and title policy | Verify remote widgets under sandbox policies |
 | Runtime | ESM activation, abort and cleanup, one retry, typed events, session maps, shared and private dependency resolution, resource scopes, versioned state and command contracts | Host permission ports and audit integration |
 | Adapters | Vanilla TypeScript, Vue 3 | React, Custom Elements and Angular adapters with a common conformance kit |
 | Isolation | Trusted same-realm code, local session reset, CSP in Lab, scoped CSS and Shadow DOM | Sandboxed cross-origin frame bridge, capability revocation |
@@ -21,7 +21,7 @@
 1. The host supplies immutable session metadata, registrations, outlet ownership and approved trust policy. Fail fast on invalid registrations. Keep tokens and API authorization in host services.
 2. Resolve one local URL into a route chain. Evaluate global then ancestor and leaf guards with cancellation. Commit history once for the final accepted destination. Only the host writes browser history.
 3. Resolve an app release and its dependency constraints. Verify metadata, origin and exact downloaded bytes before evaluating. Pin the accepted graph until refresh. Future remote loaders must reject unsigned or expired metadata and incompatible graphs.
-4. Allocate a scope for each mount, load through an adapter and attach the root only after activation succeeds. Keep reverse-order disposers. Each navigation invalidates obsolete work. Future slot failures remain local to the affected slot.
+4. Allocate a scope for each mount, load through an adapter and attach the root only after activation succeeds. Keep reverse-order disposers. Each navigation invalidates obsolete work. Widget failures remain local to the affected slot.
 5. Emit sanitized lifecycle and timing data. On logout or tenant switch revoke old subscriptions, state and in-flight work before authorizing the next session. Recheck access at the backend.
 6. Publish immutable app artifacts separately from release selection. Promote only after contract tests and approval. Restore a verified previous pointer on failure. Rollback does not reverse data migrations.
 

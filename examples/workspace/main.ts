@@ -1,11 +1,11 @@
 import { loader } from '../../packages/runtime/loader.js'
-import { createWorkspace, type Transition, type Events } from '../../packages/runtime/index.js'
+import { createComposition, createWorkspace, type Transition, type Events } from '../../packages/runtime/index.js'
 import { matches, completed, completeTask, contracts, type LabEvents } from './events.js'
 
 const el = (id: string) => document.getElementById(id)!
 const select = (id: string) => el(id) as HTMLSelectElement
 const links = document.querySelectorAll('nav a')
-const labels: Record<string,string> = {contacts:'Contacts',projects:'Projects'}
+const labels: Record<string,string> = {contacts:'Contacts',projects:'Projects',board:'Board'}
 type RecordLine = { time: string; app: string; step: string; ms?: number }
 const log: RecordLine[] = []
 let count = 0
@@ -72,6 +72,17 @@ function observe({app,step,duration}:Transition) {
     }
   }
   record(app,step,duration)
+  if(step==='active'){
+    document.title=labels[app]+' · TubaTek Lab'
+    const slot=history.state?.boardSlot
+    const target=app==='board' && Array.from(el('outlet').querySelectorAll<HTMLElement>('[data-slot]')).find(r=>r.dataset.slot===slot)
+    if(target)target.focus()
+    else if(restoring)document.querySelector<HTMLElement>('nav [aria-current]')?.focus()
+    restoring=false
+  }else if(['error','missing','blocked'].includes(step)){
+    document.title='Unavailable · TubaTek Lab'
+    restoring=false
+  }
   if (step === 'active') bus.emit('shell.ping',undefined)
 }
 async function guard(signal: AbortSignal) {
@@ -116,7 +127,46 @@ dialog{width:min(380px,90vw);padding:24px;border:1px solid var(--line);border-ra
 dialog::backdrop{background:rgb(8 28 23 / 55%)}
 dialog p{margin:10px 0 20px}
 `
+let restoring=false
+window.addEventListener('popstate',()=>{restoring=true})
+el('outlet').addEventListener('focusin',event=>{
+  const slot=(event.target as Element).closest<HTMLElement>('[data-slot]')?.dataset.slot
+  if(slot && location.pathname==='/board' && history.state?.boardSlot!==slot)
+    history.replaceState({...history.state,boardSlot:slot},'',location.href)
+})
+const board=createComposition<LabEvents>([
+  {slot:'draft',id:'notes',label:'Quick note',load:async()=>({
+    activate({root,state,resources}){
+      const input=document.createElement('input')
+      input.placeholder='Write a follow-up'
+      input.setAttribute('aria-label','Quick note')
+      input.value=String(state.get('note')??'')
+      resources.listen(input,'input',()=>state.set('note',input.value))
+      root.append(input)
+    }
+  })},
+  {slot:'progress',id:'work',label:'Tasks completed',load:async()=>({
+    activate({root,shared,resources}){
+      const button=document.createElement('button')
+      button.className='primary'
+      function render(){button.textContent='Complete task · '+(shared.get(completed)??0)}
+      shared.subscribe(completed,render)
+      resources.listen(button,'click',()=>shared.set(completed,(shared.get(completed)??0)+1))
+      render()
+      root.append(button)
+    }
+  })},
+  {slot:'health',id:'monitor',label:'Health check',load:async()=>({
+    activate({root,resources,fail}){
+      const button=document.createElement('button')
+      button.textContent='Simulate failure'
+      resources.listen(button,'click',fail)
+      root.append(button)
+    }
+  })}
+])
 const workspace = createWorkspace<LabEvents>(el('outlet'), [
+  {id:'board',path:'/board',load:async()=>board},
   {id:'contacts',path:'/contacts',isolation:'scoped',styles:contactStyles,load:loader<LabEvents>('contacts',guard,verified)},
   {id:'projects',path:'/projects',isolation:'shadow',styles:projectStyles,routes:[
     {name:'project',path:':projectId',children:[
