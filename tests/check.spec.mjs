@@ -10,7 +10,8 @@ for (const [id,title] of [['contacts','Contacts'],['projects','Projects']]) {
       const {createWorkspace}=await import('/packages/runtime/index.js')
       const node=document.createElement('div')
       const trace=[]
-      const registers=[{id,path:'/'+id,load:()=>import('/'+id+'.js')}]
+      const {loader}=await import('/packages/runtime/loader.js')
+      const registers=[{id,path:'/'+id,load:loader(id)}]
       const w=createWorkspace(node,registers,{observe:({step})=>trace.push(step)})
       await w.start()
       await w.open('/'+id)

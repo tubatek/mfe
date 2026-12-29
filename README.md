@@ -1,6 +1,6 @@
 # TubaTek MFE
 
-Private Sprint 2 preview · v0.2.0-alpha.1 · TypeScript, native ESM and Vue 3.
+Private Sprint 3 preview · v0.3.0-alpha.1 · TypeScript, native ESM and Vue 3.
 
 One shell runs a plain TypeScript Contacts app and a Vue Projects app. The core runtime has zero external package dependencies. Vue is required only for the adapter and the example. All npm dependencies here are development dependencies. No public license or npm release yet.
 
@@ -60,4 +60,15 @@ See the [contract](docs/contract.md), [Vue example](examples/workspace/projects.
 
 Cài các công cụ theo hướng dẫn trên. Trong Contacts, lọc danh sách và chuyển sang Projects. Thử hoàn thành một công việc rồi quay lại. Đổi North Studio sang South Studio để kiểm tra xóa dữ liệu phiên. Chọn Loader delay để mô phỏng mạng chậm hoặc Simulate load failure để thử phục hồi. Đây là bản thử nội bộ với dữ liệu giả. Không nhập dữ liệu khách hàng.
 
-Sprint 3 will test independent builds, versioned artifacts, integrity and rollback.
+## Independent releases
+
+After the first build, edit one app and use a fresh numeric version. Run from a second terminal while the Lab server is running.
+
+```sh
+npm run release -- pack contacts 2.1.0
+npm run release -- deploy contacts 2.1.0
+# Refresh Contacts and check Verified release
+npm run release -- rollback contacts
+```
+
+Use projects in place of contacts for Vue. Ordinary builds preserve active releases. Tests build fresh fixtures separately. See the [release runbook and drill](docs/releases.md).

@@ -1,3 +1,4 @@
+import { loader } from '../../packages/runtime/loader.js'
 import { createWorkspace, type Transition, type Events } from '../../packages/runtime/index.js'
 import type { LabEvents } from './events.js'
 
@@ -48,6 +49,7 @@ function observe({app,step,duration}:Transition) {
     el('phase').className = 'pill ' + phase
     el('phase').textContent = phase
     el('app').textContent = phase === 'active' ? labels[app] : 'â€”'
+    if (step !== 'active' && step !== 'activate') el('release').textContent = '—'
     el('framework').textContent = app === 'projects' ? 'Vue 3' : app ? 'TypeScript' : 'â€”'
     el('path').textContent = location.pathname
     el('listeners').textContent = String(workspace.listeners)
@@ -72,8 +74,8 @@ async function guard(signal: AbortSignal) {
   if (shouldFail) throw new Error('Simulated failure')
 }
 const workspace = createWorkspace<LabEvents>(el('outlet'), [
-  {id:'contacts',path:'/contacts',async load(signal){await guard(signal); return import('./contacts.js')}},
-  {id:'projects',path:'/projects',async load(signal){await guard(signal); return import('./projects.js')}}
+  {id:'contacts',path:'/contacts',load:loader<LabEvents>('contacts',guard,version => { el('release').textContent = version })},
+  {id:'projects',path:'/projects',load:loader<LabEvents>('projects',guard,version => { el('release').textContent = version })}
 ], {
   session: {tenant:select('tenant').value,locale:'en'}, observe,
   bind(events) {
