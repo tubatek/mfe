@@ -20,12 +20,13 @@ export function progress(csv){
     else open.push(id)
     if(priority==='P0')mandatory.push(id)
   }
-  assert.equal(ids.size,47,'Review RC scope before changing the ticket count')
-  assert.equal(mandatory.length,42,'Review mandatory scope')
-  for(const id of ['MFE-09','TT-12B','TT-15D','TT-16A','TT-16B','TT-16C'])assert(mandatory.includes(id))
+  assert.equal(ids.size,47,'Review release scope before changing the ticket count')
+  assert.equal(mandatory.length,41,'Review mandatory scope')
+  for(const id of ['MFE-09','TT-12B','TT-16A','TT-16B','TT-16C'])assert(mandatory.includes(id))
+  assert(ids.has('TT-15D') && !mandatory.includes('TT-15D'),'Public Preview scope changed')
   const blocked=mandatory.filter(id=>open.includes(id))
   return {done:ids.size-open.length,total:ids.size,mandatoryDone:mandatory.length-blocked.length,
-    mandatoryTotal:mandatory.length,blocked,decision:blocked.length?'HOLD':'REVIEW REQUIRED'}
+    mandatoryTotal:mandatory.length,open,blocked,decision:blocked.length?'HOLD':'CHECKS COMPLETE'}
 }
 
 export function compareBuilds(left,right,expected){
@@ -37,13 +38,13 @@ export function compareBuilds(left,right,expected){
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const pkg=JSON.parse(readFileSync('package.json'))
-  assert(pkg.private===true && pkg.license==='UNLICENSED')
+  assert(pkg.private===true && pkg.license==='Apache-2.0')
   const report=progress(readFileSync('docs/backlog.csv','utf8'))
   console.log(JSON.stringify({version:pkg.version,...report},null,2))
   const args=process.argv.slice(2).filter(a=>a!=='--require-ready')
   if(args.length){
     assert.equal(args.length,2,'Supply Windows and Linux runtime archives')
-    const evidence=JSON.parse(readFileSync('docs/rc-evidence.json'))
+    const evidence=JSON.parse(readFileSync('docs/stable-evidence.json'))
     assert.equal(evidence.version,pkg.version)
     console.log('Verified SHA-256',compareBuilds(readFileSync(args[0]),readFileSync(args[1]),evidence.runtime))
   }

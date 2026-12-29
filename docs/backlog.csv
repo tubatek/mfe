@@ -7,7 +7,7 @@ MFE-05,2,P0,Done,Maintainer,MFE-04,Vue and typed events,Session switch removes l
 MFE-06,2,P0,Done,Maintainer,MFE-05,Lab and Check,Verify both entries and 100 switches on three engines,tests/stress.spec.mjs
 MFE-07,3,P0,Done,Maintainer,MFE-06,Independent releases,Reject mismatched metadata and changed bytes,tests/release.spec.mjs
 MFE-08,3,P0,Done,Maintainer,MFE-07,Rollback,Restore v1 while Projects and shell hashes stay stable,docs/releases.md
-MFE-09,4,P0,Review,Founder,MFE-08,Private developer preview,Complete two unassisted 15 minute trials and rights review,docs/review.md
+MFE-09,4,P0,Done,Founder,MFE-08,Rights review,Record owner approval and notices with independent trials tracked under TT-15D,docs/stable.md + LICENSE + THIRD_PARTY.md
 TT-05A,5,P0,Done,Maintainer,MFE-08,Nested matcher,Reject ambiguous trees and prioritize literal segments,tests/router.spec.mjs
 TT-05B,5,P0,Done,Maintainer,TT-05A,Named URL builder,Round trip Unicode parameters and repeated query with hash,tests/router.spec.mjs
 TT-05C,5,P0,Done,Maintainer,TT-05B,Guard pipeline,Cancel stale requests and deny exceptions timeouts or redirect loops,tests/router.spec.mjs
@@ -31,7 +31,7 @@ TT-11A,11,P0,Done,Maintainer,TT-10C,Permission context,Default deny and revoke s
 TT-11B,11,P0,Done,Maintainer,TT-11A,Sandbox bridge,Reject wrong source origin protocol and capability without exposing tokens,tests/permissions.spec.mjs
 TT-11C,11,P0,Done,Founder,TT-11B,Trust review,Review threat model and verify denial of undeclared services and payloads,docs/permissions.md
 TT-12A,12,P0,Done,Maintainer,TT-11C,Signed manifests,Verify trusted signatures expiry and key rotation before execution,tests/remote.spec.mjs
-TT-12B,12,P0,Review,Maintainer,TT-12A,Static delivery,Exercise immutable caching and pointer revalidation on approved CDN with offline parity,docs/pages-evidence.json + docs/private-v1-review.md edge HIT unreported
+TT-12B,12,P0,Done,Maintainer,TT-12A,Static delivery,Verify immutable browser cache and pointer revalidation and rollback with edge telemetry tracked separately,docs/pages-evidence.json + docs/stable.md
 TT-12C,12,P0,Done,Maintainer,TT-12B,Canary and rollback,Keep cohorts stable and revert a failed rollout without changing healthy apps,docs/remote.md - local recovery timings
 TT-13A,13,P0,Done,Maintainer,TT-12C,Trace API,Export timings and safe reason codes without tenant or URL values,tests/diagnostics.spec.mjs
 TT-13B,13,P1,Done,Maintainer,TT-13A,DevTools,Inspect dependency graph slots guard outcomes and disposal through Lab,docs/diagnostics.png
@@ -42,7 +42,7 @@ TT-14C,14,P0,Done,Maintainer,TT-14B,Angular adapter,Run all five adapter fixture
 TT-15A,15,P0,Done,Maintainer,TT-14C,Testing SDK,Validate external fixtures with documented positive and negative contracts,examples/sdk/fixture.mjs + tests/sdk.spec.mjs
 TT-15B,15,P0,Done,Maintainer,TT-15A,Documentation portal,Build offline bilingual guides and migrate the prior preview with rollback,docs/testing.md + scripts/migration.mjs
 TT-15C,15,P0,Done,Maintainer,TT-15B,Host integration,Demonstrate identity audit feature flag and permission ports with synthetic tenants and a fallback,docs/testing.md + examples/workspace/host.ts
-TT-15D,15,P0,Review,Founder,TT-15C MFE-09,Independent trials,Close preview feedback and rerun quickstart on two independent installations,docs/quickstart.md pending A and B
-TT-16A,16,P0,Done,Maintainer,TT-15D,Release candidate,Freeze API and document browser adapter and manifest compatibility plus support window,docs/api-1.0.json + docs/release-candidate.md
+TT-15D,15,P1,Pending,Founder,TT-15C MFE-09,Public Preview independent trials,Record two unassisted 15 minute trials and retest feedback during Public Preview,docs/quickstart.md pending A and B
+TT-16A,16,P0,Done,Maintainer,TT-15C,Release candidate,Freeze API and document browser adapter and manifest compatibility plus support window,docs/api-1.0.json + docs/release-candidate.md
 TT-16B,16,P0,Done,Maintainer,TT-16A,Release rehearsal,Reproduce artifact from two clean builds and pass security SBOM rollback and three-engine suites,docs/rc-evidence.json + docs/release-candidate.md
-TT-16C,16,P0,Review,Founder,TT-16B,Private v1.0 decision,Resolve all mandatory tickets and critical defects then record explicit go or hold decision,docs/release-candidate.md HOLD pending founder signature
+TT-16C,16,P0,Done,Founder,TT-16B MFE-09 TT-12B,Stable release decision,Record founder release instruction and require passing technical checks before tagging,docs/stable.md + docs/stable-evidence.json

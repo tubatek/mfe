@@ -1,8 +1,8 @@
-# Developer Preview · 15-minute trial
+# Public Preview · 15-minute trial
 
 ## English
 
-Use a private GitHub account with read access, Git, Node.js 22+ and npm 11. Tested on Windows and Ubuntu with Node 24 and npm 11.18. Start the timer before cloning. No cloud account, keys or database required.
+Use Git, Node.js 22+ and npm 11. Tested on Windows and Ubuntu with Node 24 and npm 11.18. Start the timer before cloning. No cloud account, keys or database required.
 
 ```sh
 git clone https://github.com/tubatek/mfe.git
@@ -15,7 +15,7 @@ Open [Contacts](http://127.0.0.1:4173/contacts). Expect Verified release 1.0.0 o
 
 ## Tiếng Việt
 
-Cần tài khoản GitHub được cấp quyền đọc repo, Git, Node.js 22 trở lên và npm 11. Bắt đầu tính giờ trước khi clone. Chạy bốn lệnh phía trên. Không cần tài khoản cloud hay cơ sở dữ liệu.
+Cần Git, Node.js 22 trở lên và npm 11. Bắt đầu tính giờ trước khi clone. Chạy bốn lệnh phía trên. Không cần tài khoản cloud hay cơ sở dữ liệu.
 
 Mở [Danh bạ](http://127.0.0.1:4173/contacts). Bản cài mới hiển thị phiên bản 1.0.0. Lọc tên Linh, sang Projects, hoàn thành một việc rồi quay lại. Kiểm tra bộ lọc còn nguyên. Thử Simulate load failure và Retry. Projects sẽ hiện lại với một việc đã hoàn thành. Nhấn Ctrl+C để dừng. Ghi thời gian và bước gặp khó khăn. Chỉ dùng dữ liệu giả có sẵn.
 

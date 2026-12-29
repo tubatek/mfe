@@ -1,14 +1,14 @@
 {
   "name": "@tubatek/mfe",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && esbuild examples/workspace/react-demo.ts --bundle --format=esm --target=es2022 --minify --outfile=dist/examples/workspace/react-demo.js && node scripts/api.mjs && node release.mjs init && npm run docs:build",
+    "build": "tsc -p tsconfig.json && esbuild examples/workspace/react-demo.ts --bundle --format=esm --target=es2022 --minify --outfile=dist/examples/workspace/react-demo.js && node scripts/api.mjs && node scripts/cdn.mjs && node release.mjs init && npm run docs:build",
     "start": "npm run build && node server.mjs",
     "test": "npm run build && playwright test",
     "test:all": "npm run build && playwright test --browser all",

@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:f2f20a6b-9fdb-40b4-95b2-d2da910b5087",
+  "serialNumber": "urn:uuid:2425658e-6997-41c3-90de-73ae30023c19",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-29T18:06:43.639Z",
+    "timestamp": "2026-12-29T18:52:02.694Z",
     "lifecycles": [
       {
         "phase": "pre-build"
@@ -19,12 +19,12 @@
       }
     ],
     "component": {
-      "bom-ref": "@tubatek/mfe@1.0.0-rc.1",
+      "bom-ref": "@tubatek/mfe@1.0.0",
       "type": "library",
       "name": "mfe",
-      "version": "1.0.0-rc.1",
+      "version": "1.0.0",
       "scope": "required",
-      "purl": "pkg:npm/%40tubatek/mfe@1.0.0-rc.1",
+      "purl": "pkg:npm/%40tubatek/mfe@1.0.0",
       "properties": [
         {
           "name": "cdx:npm:package:private",
@@ -32,6 +32,13 @@
         }
       ],
       "externalReferences": [],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "group": "@tubatek"
     }
   },
@@ -2283,7 +2290,7 @@
   ],
   "dependencies": [
     {
-      "ref": "@tubatek/mfe@1.0.0-rc.1",
+      "ref": "@tubatek/mfe@1.0.0",
       "dependsOn": [
         "@angular/common@21.2.28",
         "@angular/compiler@21.2.28",

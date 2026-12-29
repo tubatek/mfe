@@ -1,11 +1,11 @@
-name: Private package rehearsal
+name: Release package verification
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   inspect:
-    if: github.repository == 'tubatek/mfe' && github.event.repository.private && github.ref == 'refs/heads/main'
+    if: github.repository == 'tubatek/mfe' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,4 +17,5 @@ jobs:
           node-version: 24.11.1
       - run: npm install --global npm@11.18.0 --ignore-scripts
       - run: npm ci --ignore-scripts --no-fund
-      - run: npm run packages:check
+      - run: npm run preview
+      - run: npm run readiness -- --require-ready

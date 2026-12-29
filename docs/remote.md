@@ -1,5 +1,7 @@
 # Sprint 12 · Signed remote delivery
 
+> Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
+
 ## Scope
 
 Private preview. The Founder approved TT-11C before this sprint and selected local rehearsal only for TT-12B. No external CDN deployment or public distribution is authorized by this drill. The loopback origin exercises HTTP delivery with a separate Lab host. It does not model edge propagation, provider configuration, TLS certificates or regional outages.

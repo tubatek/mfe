@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "runtime": "ec1fe96b812d55b8b9c29e34bddde6cdd4b004871757cd521ea6f8357621a923",
+  "runtimeBytes": 25279,
+  "files": 26,
+  "previous": "1.0.0-rc.1",
+  "previousRuntime": "dd854d0962ca9de8052e84005223739bca58413614379a8fb4750ee7a7b79602",
+  "license": "Apache-2.0",
+  "api": "api-1.0.json",
+  "sbom": "sbom.cdx.json",
+  "cdnChecksums": "../cdn/SHA256SUMS",
+  "publicPreview": ["TT-15D"]
+}

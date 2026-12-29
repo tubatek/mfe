@@ -1,5 +1,7 @@
 # TubaTek CLI · Sprint 9
 
+> Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
+
 Dùng Node.js 22 trở lên và npm. Bản preview nằm trong repo private. CLI chạy qua npm script và chưa phát hành lên npm. Từ thư mục gốc của repo, chạy cùng chuỗi lệnh này trong PowerShell hoặc Bash.
 
 ~~~sh

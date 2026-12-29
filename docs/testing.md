@@ -1,5 +1,7 @@
 # TubaTek MFE · Developer Preview 15
 
+> Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
+
 [Quickstart and feedback](quickstart.md) · [Runtime contract](contract.md) · [Integration matrix](adapters.md)
 
 ## Host và app con
@@ -62,10 +64,10 @@ Run npm run test:all for positive and negative contracts, including thrown priva
 
 Run npm run docs:build and copy the entire dist/portal directory. Open index.html locally or visit /docs/index.html in Lab. Both languages work without a network request. Package installation and browser downloads require prior preparation.
 
-For the RC keep the trusted preview 0.3.12-preview.1 from commit 9cb5026, its lockfile and the consumer manifest. From the Sprint 16 checkout with dependencies and Playwright Chromium installed run
+For 1.0.0 keep the trusted candidate 1.0.0-rc.1 from commit 03f0475, its lockfile and the consumer manifest. From the Sprint 16 checkout with dependencies and Playwright Chromium installed run
 
 ~~~sh
-npm run test:migration -- /path/to/tubatek-mfe-0.3.12-preview.1.tgz
+npm run test:migration -- /path/to/tubatek-mfe-1.0.0-rc.1.tgz
 ~~~
 
 The runner pins the previous SHA-256, checks the new build sidecar, installs previous → current → previous offline in one temporary consumer, rebuilds the same host and checks mount and stop at every step. Each step runs the external SDK fixture. The final step checks the original installed runtime digest. Keep SDK imports out of production bundles. To revert a real consumer restore its package manifest, lockfile and verified archive, run npm ci --offline --ignore-scripts with a prepared cache, rebuild and smoke-test the previous host. No persistent business data or remote deployment is involved.

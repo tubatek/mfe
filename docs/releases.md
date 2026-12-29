@@ -1,5 +1,7 @@
 # Independent releases ? MFE-07 and MFE-08
 
+> Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
+
 This is a local, single-host preview. Run npm run build once to compile the host and initialize missing app pointers at 1.0.0. Start node server.mjs. Keep the same RELEASE_DIR across commands if overriding dist/releases. Keep this directory on one filesystem. The server listens on loopback and has no write API.
 
 ## Release one app

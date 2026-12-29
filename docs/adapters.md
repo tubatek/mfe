@@ -1,5 +1,7 @@
 # Framework adapters · Sprint 14
 
+> Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
+
 Use npm start, then open [Frameworks](http://127.0.0.1:4173/integrations). Enter a draft, increment the React counter, trigger a render failure and retry just that slot. The draft stays mounted. The counter restores its saved value from the current session. Changing tenants resets both widgets.
 
 The source adapters implement Application. Import them from this checkout until packaging and licensing are approved. The runtime tarball has no third-party dependencies. Only the Lab integration route loads the production React chunk. The Angular fixture uses a separate browser test document. The existing CLI templates remain Vue and Vanilla.

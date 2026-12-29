@@ -5,9 +5,12 @@ import {createHash} from 'node:crypto'
 import {progress,compareBuilds} from './readiness.mjs'
 
 const source=readFileSync('docs/backlog.csv','utf8').trimEnd()
-test('open mandatory items block release and completion only requests review',()=>{
+test('open mandatory items block release and Public Preview remains tracked',()=>{
+  const deferred=source.replace(/TT-15D,15,P1,\w+/, 'TT-15D,15,P1,Pending')
+  assert(progress(deferred).open.includes('TT-15D'))
+  assert(!progress(deferred).blocked.includes('TT-15D'))
   const complete=source.replace(/,(Review|Pending|Planned),/g,',Done,')
-  assert.equal(progress(complete).decision,'REVIEW REQUIRED')
+  assert.equal(progress(complete).decision,'CHECKS COMPLETE')
   const report=progress(complete.replace('TT-16C,16,P0,Done','TT-16C,16,P0,Review'))
   assert.equal(report.decision,'HOLD')
   assert.deepEqual(report.blocked,['TT-16C'])

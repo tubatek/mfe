@@ -7,11 +7,12 @@ import assert from 'node:assert/strict'
 
 const pkg=JSON.parse(readFileSync('package.json'))
 assert.equal(pkg.private,true)
-assert.equal(pkg.license,'UNLICENSED')
+assert.equal(pkg.license,'Apache-2.0')
 const temp=mkdtempSync(join(tmpdir(),'tubatek-pack-'))
 const github=process.argv.includes('--github')
 const registry='https://npm.pkg.github.com'
 const out=resolve(github?'dist/github-packages':'dist/preview')
+const notices=['LICENSE','NOTICE','THIRD_PARTY.md']
 const files=['testing.js','testing.d.ts','remote.js','remote.d.ts','manifest.js','manifest.d.ts','permissions.js','permissions.d.ts','index.js','index.d.ts','events.js','events.d.ts','router.js','router.d.ts','dependencies.js','dependencies.d.ts','resources.js','resources.d.ts','services.js','services.d.ts']
 const npm=(cwd,...args)=>execFileSync(process.execPath,[process.env.npm_execpath,...args],
   {cwd,encoding:'utf8',env:{...process.env,npm_config_ignore_scripts:'true'}})
@@ -24,18 +25,19 @@ try {
   for (const file of files) copyText('dist/packages/runtime/'+file,join(stage,file))
   copyText('docs/consumer.md',join(stage,'README.md'))
   copyText('SECURITY.md',join(stage,'SECURITY.md'))
-  const meta={name:pkg.name,version:pkg.version,private:true,license:'UNLICENSED',type:'module',
+  for(const name of notices)copyText(name,join(stage,name))
+  const meta={name:pkg.name,version:pkg.version,repository:{type:'git',url:'git+https://github.com/tubatek/mfe.git'},license:'Apache-2.0',type:'module',
     exports:{'./testing':{types:'./testing.d.ts',import:'./testing.js'},'.':{types:'./index.d.ts',import:'./index.js'}}}
   if(github){
     assert.equal(pkg.name,'@tubatek/mfe')
-    assert.match(pkg.version,/^\d+\.\d+\.\d+-(?:preview|rc)\.\d+$/)
+    assert.equal(pkg.version,'1.0.0')
     delete meta.private
     meta.repository={type:'git',url:'git+https://github.com/tubatek/mfe.git'}
     meta.publishConfig={registry,access:'restricted',tag:'preview'}
   }
   writeFileSync(join(stage,'package.json'),JSON.stringify(meta,null,2)+'\n')
   const [pack]=JSON.parse(npm(stage,'pack','--offline','--json','--pack-destination',out))
-  const expected=[...files,'README.md','SECURITY.md','package.json'].sort()
+  const expected=[...files,...notices,'README.md','SECURITY.md','package.json'].sort()
   assert.deepEqual(pack.files.map(f=>f.path).sort(),expected)
   const archive=join(out,pack.filename)
   const consumer=join(temp,'consumer')

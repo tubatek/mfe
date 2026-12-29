@@ -1,5 +1,7 @@
 # TubaTek MFE 1.0.0-rc.1 · Private release review
 
+> Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
+
 **HOLD for stable 1.0.** This technical candidate is available for internal evaluation. No stable tag, registry upload, hosted deployment or repository visibility change is part of this rehearsal. No founder signature has been recorded.
 
 [Founder review and free CDN drill](private-v1-review.md) · [Independent trials](quickstart.md)

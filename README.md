@@ -1,26 +1,50 @@
 # TubaTek MFE
 
-Private Sprint 16 Release Candidate · v1.0.0-rc.1 · TypeScript, native ESM and Vue 3.
+**1.0.0** · Browser micro frontends · Native ES modules · TypeScript · [Apache-2.0](LICENSE)
 
-One shell runs a plain TypeScript Contacts app and a Vue Projects app. The core runtime has zero external package dependencies. The [framework adapters](docs/adapters.md) are optional. React loads on the Frameworks route. Angular runs in an isolated test fixture. All npm dependencies here are development dependencies. No public license or npm release yet.
+Use one host to route between independently released applications, mount widgets side by side and clean up resources when the active tenant changes. The runtime has no npm dependencies. Source integrations cover Vanilla, Vue, React, Angular and Custom Elements.
 
-[Quickstart · English / Tiếng Việt](docs/quickstart.md) · [Runtime package](docs/consumer.md) · [Review status](docs/review.md) · [Security](SECURITY.md)
+[Release notes](docs/stable.md) · [Quickstart / Bắt đầu](docs/quickstart.md) · [Download runtime](https://github.com/tubatek/mfe/releases/download/v1.0.0/tubatek-mfe-1.0.0.tgz) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-The open-source plan covers the entire MFE repository, including all adapters, CLI, templates, Lab, examples, tests, tooling and documentation. This candidate remains private and UNLICENSED pending release approval. The [GitHub Packages rehearsal](docs/private-packages.md) packs the dependency-free runtime separately.
+## Try it without a build step
 
-[RC compatibility and rollback](docs/release-candidate.md) · [Build evidence](docs/rc-evidence.json) · Run npm run readiness to see the outstanding approval gates. Stable 1.0 remains on hold.
+Serve the following page at /hello over HTTP or HTTPS. Configure the host server to serve the same page on deep links.
 
-## Framework plan
+~~~html
+<!doctype html>
+<html lang="en">
+<title>TubaTek MFE example</title>
+<main></main>
+<script type="module">
+  import { createWorkspace } from 'https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.0.0/cdn/index.js'
 
-[Blueprint](docs/blueprint.md) · [Roadmap to 1.0](docs/roadmap.md) · [Acceptance backlog](docs/backlog.csv) · [Advanced routing](docs/routing.md) · [Dependency sharing](docs/dependencies.md) · [Isolation and cleanup](docs/isolation.md) · [State and commands](docs/session-services.md)
+  const host = createWorkspace(document.querySelector('main'), [{
+    id: 'hello',
+    path: '/hello',
+    load: async () => ({
+      activate({ root }) {
+        root.textContent = 'Hello from TubaTek MFE'
+      }
+    })
+  }], { session: { tenant: 'demo', locale: 'en' } })
 
-[Testing SDK, host integration and upgrade rehearsal](docs/testing.md) · [Offline developer guides](docs/portal/index.html) · Run npm run docs:build and open dist/portal/index.html. Run npm run test:sdk for a standalone Chromium consumer check.
+  await host.start()
+</script>
+</html>
+~~~
 
-The v1.0 plan prioritizes framework completion. The current private candidate includes shared state, typed commands, versioned session contracts, [Vue and Vanilla CLI templates](docs/cli.md), [multi-app composition](docs/composition.md), [permissions and sandbox](docs/permissions.md), [signed remote delivery](docs/remote.md), [diagnostics](docs/diagnostics.md) and [five framework integrations](docs/adapters.md) through Sprint 16. Independent trials and ownership review remain open.
+For a separate application, replace the inline loader with a dynamic import of a module exporting activate. Call host.stop() when disposing the workspace. Only load trusted code in the host realm. Enforce authorization on your backend.
+
+- [Runtime ESM](https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.0.0/cdn/index.js) and [Testing SDK](https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.0.0/cdn/testing.js)
+- [Checksums](cdn/SHA256SUMS) and [runtime archive installation](docs/consumer.md)
+- [Routing](docs/routing.md), [composition](docs/composition.md), [shared state](docs/session-services.md), [dependency policy](docs/dependencies.md) and [CSS isolation](docs/isolation.md)
+- [Permissions](docs/permissions.md), [signed delivery](docs/remote.md), [diagnostics](docs/diagnostics.md) and [adapters](docs/adapters.md)
+- [Vue and Vanilla CLI templates](docs/cli.md), [Testing SDK](docs/testing.md) and [offline guides](docs/portal/index.html)
+- [Blueprint](docs/blueprint.md), [roadmap](docs/roadmap.md) and [backlog](docs/backlog.csv)
 
 ## Run TubaTek Lab
 
-Use Node.js 24.11.1 and npm 11.18.0 to reproduce the candidate. From the repository root run:
+Use Node.js 24.11.1 and npm 11.18.0 to reproduce the release. From the repository root run:
 
 ```sh
 npm ci --ignore-scripts
@@ -72,7 +96,7 @@ See the [contract](docs/contract.md), [Vue example](examples/workspace/projects.
 
 ## Chạy thử bằng tiếng Việt
 
-Cài các công cụ theo hướng dẫn trên. Trong Contacts, lọc danh sách và chuyển sang Projects. Thử hoàn thành một công việc rồi quay lại. Đổi North Studio sang South Studio để kiểm tra xóa dữ liệu phiên. Chọn Loader delay để mô phỏng mạng chậm hoặc Simulate load failure để thử phục hồi. Đây là bản thử nội bộ với dữ liệu giả. Không nhập dữ liệu khách hàng.
+Cài các công cụ theo hướng dẫn trên. Trong Contacts, lọc danh sách và chuyển sang Projects. Thử hoàn thành một công việc rồi quay lại. Đổi North Studio sang South Studio để kiểm tra xóa dữ liệu phiên. Chọn Loader delay để mô phỏng mạng chậm hoặc Simulate load failure để thử phục hồi. Đây là bản thử với dữ liệu giả. Không nhập dữ liệu khách hàng.
 
 ## Independent releases
 

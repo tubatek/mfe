@@ -1,0 +1,7 @@
+TubaTek MFE
+Copyright 2026 TubaTek
+
+Original TubaTek framework code, adapters, CLI, templates, examples, tests and
+documentation are licensed under the Apache License, Version 2.0.
+Third-party components retain their respective licenses. See THIRD_PARTY.md.
+The standalone runtime and testing entry points include no npm dependencies.

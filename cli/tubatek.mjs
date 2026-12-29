@@ -36,6 +36,7 @@ function create(destination){
   const runtime=existsSync(join(base,'vendor'))?join(base,'vendor'):join(base,'dist/packages')
   const modules=['runtime/index','runtime/remote','runtime/manifest','runtime/permissions','runtime/router','runtime/events','runtime/resources','runtime/services','runtime/dependencies','vue/index']
   const files=new Map()
+  for(const name of ['LICENSE','NOTICE','THIRD_PARTY.md'])files.set('vendor/'+name,read(join(existsSync(join(base,'vendor'))?join(base,'vendor'):base,name)))
   for(const key of modules)for(const ext of ['js','d.ts'])
     files.set('vendor/'+key+'.'+ext,read(join(runtime,key+'.'+ext)))
   const lock=parse(join(base,'package-lock.json'))

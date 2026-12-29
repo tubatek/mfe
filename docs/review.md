@@ -1,5 +1,7 @@
 # MFE-09 · Private preview review
 
+> Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
+
 **Current status: internal evaluation only.** The intended open-source release covers the full MFE framework and tooling. Keep private on GitHub and UNLICENSED. Do not publish npm packages, send archives outside the organization or open the repository. Apache-2.0 is a candidate for a later decision. This review does not grant a license.
 
 [Private v1.0 decision packet](private-v1-review.md) covers all 16 commits through the RC. The initial review below is historical.

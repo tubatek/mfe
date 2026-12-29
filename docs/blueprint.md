@@ -30,7 +30,7 @@
 - Trusted code has the privileges of the host. Shadow DOM protects styles only. Untrusted extensions require a separately hosted sandbox with a restricted message vocabulary, verified origin and source, and no default access to host state.
 - Allowlisted host services mediate data access. Never treat route guards as server authorization. Avoid raw URLs, query values, tenant identifiers, tokens and business payloads in exported traces. Keep the inspector local.
 - The open-source target is the complete TubaTek MFE repository. Include the runtime, every adapter, routing, state, permissions, CLI, templates, Lab, examples, diagnostics, signing and deployment tools, tests, workflows and documentation. Keep all framework features available from source. ERP applications, hosted operations, customer-specific integrations, credentials, private keys and tenant data belong outside this repository.
-- Keep the developer preview private and UNLICENSED until the separate license and release decisions. A stable technical release does not grant redistribution rights. Independent founder approval, provenance, license review and user trials remain mandatory before public release.
+- TubaTek-owned material is available under Apache-2.0. See [the stable release record](stable.md) and the third-party notices. Independent trials remain in Public Preview.
 
 ## Compatibility decisions
 

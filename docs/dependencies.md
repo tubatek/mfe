@@ -1,5 +1,7 @@
 # Dependency sharing and version resolution
 
+> Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
+
 Sprint 6 adds createDependencies to the private runtime archive. The host supplies reviewed module factories. Manifests contain data only. No runtime registry downloads or remote execution are needed.
 
 ## Integration

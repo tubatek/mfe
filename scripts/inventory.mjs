@@ -6,7 +6,7 @@ const read = file => JSON.parse(readFileSync(file,'utf8'))
 const pkg=read('package.json')
 const lock=read('package-lock.json').packages
 assert.equal(pkg.private,true)
-assert.equal(pkg.license,'UNLICENSED')
+assert.equal(pkg.license,'Apache-2.0')
 assert.equal(lock[''].version,pkg.version)
 assert.deepEqual(lock[''].devDependencies,pkg.devDependencies)
 for (const [key,value] of Object.entries(pkg.devDependencies))

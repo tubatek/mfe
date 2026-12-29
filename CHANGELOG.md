@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0
+- Release the runtime and Testing SDK as pinned ESM files and a standalone archive.
+- License TubaTek-owned material under Apache-2.0 and include third-party notices.
+- Preserve the RC API snapshot and the 0.3.x manifest reader. See [stable release notes](docs/stable.md) for rollout, verification and remaining Public Preview trials.
+
 ## 1.0.0-rc.1 - private
 - Freeze runtime and testing entry points, declaration signatures and source adapter contracts.
 - Emit Lab schema 2 with runtimeRange 1.0.x and preserve the 0.3.x reader. Upgrade hosts first and restore compatible app releases before downgrading hosts.

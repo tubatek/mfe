@@ -1,5 +1,7 @@
 # GitHub Packages · private rehearsal
 
+> Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
+
 The target is @tubatek/mfe on https://npm.pkg.github.com with the preview tag. The main checkout remains private and UNLICENSED. The goal is to open the full MFE source after a separate founder decision. Shipping the standalone runtime separately keeps applications free to choose their own framework.
 
 ## Local verification

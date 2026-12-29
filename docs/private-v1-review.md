@@ -1,5 +1,7 @@
 # TubaTek MFE · Hồ sơ duyệt v1.0 nội bộ
 
+> Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
+
 **HOLD** · Ứng viên 1.0.0-rc.1 tại 03f0475. Chưa gắn tag chính thức. Giữ kho private và UNLICENSED. Duyệt nội bộ không cấp quyền mở kho, xuất bản registry hoặc phân phối ra ngoài.
 
 ## MFE-09 · Quyền sử dụng và nguồn gốc
