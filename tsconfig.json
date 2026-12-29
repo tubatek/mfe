@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "strict": true, "target": "ES2022", "module": "NodeNext",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"], "types": [],
+    "noEmitOnError": true, "declaration": true,
+    "rootDir": ".", "outDir": "dist"
+  },
+  "include": ["packages/**/*.ts", "examples/**/*.ts"]
+}

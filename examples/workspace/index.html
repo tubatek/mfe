@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TubaTek MFE · Workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f9;color:#16263e;font:16px/1.55 system-ui,sans-serif}
+header{background:#112442;color:white;padding:22px 6%;display:flex;gap:14px;align-items:center}
+strong{font-size:20px;letter-spacing:-.5px}header span{color:#adc1da}svg{width:30px}
+main{max-width:1024px;width:90%;margin:7vh auto}h1{font-size:clamp(28px,5vw,48px);line-height:1.15;letter-spacing:-.04em;margin:8px 0}
+p{color:#516178}small{font-weight:700;color:#185d54;letter-spacing:.1em}
+nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav{margin:32px 0 14px}button,a{border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+button{background:#fff;border:1px solid #91a2b6;color:#18355e}
+a{color:#294567}a[aria-current=page]{background:#193e79;color:white}
+button:hover,a:hover{box-shadow:inset 0 0 0 2px #4885c6}
+#outlet{padding:clamp(18px,4vw,40px);border:1px solid #d8dfe7;border-radius:16px;background:white;min-height:245px}
+h2{margin:0}input{font:inherit;padding:10px;border:1px solid #8393a6;border-radius:6px;width:100%;max-width:320px;display:block;margin-top:6px}
+footer{justify-content:space-between;margin-top:20px;font-size:14px}output{font:14px monospace;color:#17584b;overflow-wrap:anywhere}
+</style>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#70ebcb" d="M1 2h30v7H20v21h-8V9H1z"/><path fill="#68a5ff" d="M1 13h7v17H1zm23 0h7v17h-7z"/></svg><strong>TubaTek</strong><span>/ MFE Lab</span></header>
+<main><small>LOCAL WORKSPACE · 0.1</small><h1>Two apps, one shell</h1>
+<p>Switch between independent modules or simulate a loader failure. Nothing leaves this browser.</p>
+<nav aria-label="Workspace"><a href="/contacts">Contacts</a><a href="/projects">Projects</a></nav>
+<div id="outlet" aria-live="polite"></div>
+<footer><output id="status"></output><button id="fault">Simulate load failure</button></footer></main>
+<script type="module" src="/main.js"></script></html>
