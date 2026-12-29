@@ -1,6 +1,6 @@
 {
   "name": "@tubatek/mfe",
-  "version": "0.3.0-alpha.1",
+  "version": "0.3.1-preview.1",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -12,7 +12,13 @@
     "start": "npm run build && node server.mjs",
     "test": "npm run build && playwright test",
     "test:all": "npm run build && playwright test --browser all",
-    "release": "node release.mjs"
+    "release": "node release.mjs",
+    "sbom": "node scripts/inventory.mjs --write",
+    "inventory": "node scripts/inventory.mjs",
+    "preview": "npm run build && npm run inventory && node scripts/preview.mjs",
+    "security": "npm run preview -- --scan && gitleaks git --redact --log-opts=--all . && gitleaks dir --redact . && npm audit --audit-level=low",
+    "verify": "npm run security && npm run test:all",
+    "prepack": "node -e \"throw Error('Use npm run preview to pack the isolated runtime')\""
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -20,5 +26,19 @@
     "esbuild": "0.28.2",
     "typescript": "5.9.3",
     "vue": "3.5.48"
+  },
+  "files": [
+    "dist/packages/runtime/index.js",
+    "dist/packages/runtime/index.d.ts",
+    "dist/packages/runtime/events.js",
+    "dist/packages/runtime/events.d.ts",
+    "SECURITY.md",
+    "docs/consumer.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/packages/runtime/index.d.ts",
+      "import": "./dist/packages/runtime/index.js"
+    }
   }
 }

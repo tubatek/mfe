@@ -1,0 +1,9 @@
+# Security - private preview
+
+Only the current private preview is evaluated. Report suspected issues directly to the repository owner via an existing private channel. Include the commit, affected component, steps using synthetic data, expected behavior and impact. Do not post credentials, customer data or exploit details in a public issue. If a credential is exposed, revoke it first and notify the owner.
+
+- Trusted apps share the host origin and JavaScript realm. Session cleanup does not provide authorization or isolate hostile code. Enforce tenant permissions at the API.
+- Run the Lab on loopback with synthetic fixtures only. Do not expose it through a tunnel or hosting service. The demo allows blob module imports. SHA-256 checks depend on a trusted writer, pointer, Vue runtime and host. No signature or remote trust chain is provided.
+- Install with npm ci --ignore-scripts. Review new dependency sources, hooks, licenses, lockfile and SBOM before merging. The Lab requires the platform esbuild optional binary.
+- Run npm run verify on a trusted checkout with full Git history. Never grant external pull requests credentials, write access, cloud identity or publish permissions. Review untrusted changes before running scripts.
+- Stop release on a failed check. Investigate alerts with redacted output. Do not suppress findings globally. Rebuild from a reviewed commit and recheck integrity before resuming.

@@ -1,6 +1,10 @@
 export const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+export function checkId(id: string) {
+  if (!['contacts','projects'].includes(id)) throw Error('Invalid application')
+}
 export function check(id: string, version: string) {
-  if (!['contacts','projects'].includes(id) || typeof version !== 'string' ||
+  checkId(id)
+  if (typeof version !== 'string' ||
       version.length > 48 || !versionPattern.test(version)) throw Error('Invalid release')
 }
 export function manifest(id: string, version: string, hash: string) {

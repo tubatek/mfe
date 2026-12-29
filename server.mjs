@@ -11,6 +11,18 @@ const assets = new Map([
 const port = Number(process.env.PORT || 4173)
 export function serve(port,root=process.env.RELEASE_DIR || 'dist/releases') {
   return http.createServer(async (req, res) => {
+    res.setHeader('X-Content-Type-Options','nosniff')
+    res.setHeader('Referrer-Policy','no-referrer')
+    res.setHeader('Cross-Origin-Resource-Policy','same-origin')
+    res.setHeader('X-Frame-Options','DENY')
+    res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()')
+    const authority = req.headers.host
+    const localPort = req.socket.localPort
+    if (!['127.0.0.1','localhost'].some(host => authority === host+':'+localPort ||
+        (localPort===80 && authority===host))) {
+      res.writeHead(403).end()
+      return
+    }
     const path = req.url.split('?')[0]
     const release = /^\/releases\/(contacts|projects)\/(current\.json|\d+\.\d+\.\d+\/(app\.js|manifest\.json))$/.test(path)
     const asset = release ? root+path.slice('/releases'.length) : assets.get(path)
@@ -23,7 +35,7 @@ export function serve(port,root=process.env.RELEASE_DIR || 'dist/releases') {
       res.writeHead(200, {
         'Content-Type': path.endsWith('.json') ? 'application/json' : path === '/lab.css' ? 'text/css' : asset ? 'text/javascript' : 'text/html; charset=utf-8',
         'Cache-Control':'no-store',
-        'Content-Security-Policy':"default-src 'self'; script-src 'self' blob: 'sha256-R7Vc92Mc4NhXqssm/Bk3/nWfXmFbpqcCpSpZc/sJULI='; style-src 'self'; object-src 'none'; base-uri 'none'"
+        'Content-Security-Policy':"default-src 'self'; script-src 'self' blob: 'sha256-R7Vc92Mc4NhXqssm/Bk3/nWfXmFbpqcCpSpZc/sJULI='; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; worker-src 'none'"
       }).end(data)
     } catch { res.writeHead(release ? 404 : 500).end('Run npm run build') }
   }).listen(port,'127.0.0.1')

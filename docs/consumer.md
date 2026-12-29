@@ -1,0 +1,28 @@
+# TubaTek MFE core - private Developer Preview
+
+This local package contains only the browser runtime and its TypeScript declarations. No public license or redistribution grant. It has no npm dependencies, Vue adapter, Lab, server or release CLI. Use a modern browser and a bundler that resolves npm ESM imports. Serve a fallback to the host page for deep links.
+
+From the private source checkout run npm run preview. In a separate project run npm install --ignore-scripts /path/to/dist/preview/tubatek-mfe-0.3.1-preview.1.tgz. Compare its SHA-256 with the trusted build output before installation.
+
+Mount a trusted application at /hello with an empty main element in the host.
+
+```ts
+import { createWorkspace } from '@tubatek/mfe'
+
+const workspace = createWorkspace(document.querySelector('main')!, [{
+  id: 'hello',
+  path: '/hello',
+  async load() {
+    return {
+      activate({root}) {
+        root.textContent = 'Hello from TubaTek'
+      }
+    }
+  }
+}])
+await workspace.start()
+await workspace.open('/hello')
+// Call workspace.stop() when tearing down the host.
+```
+
+All code runs with host privileges. Only load reviewed applications. Never use client routing or the session context to authorize access to data. No production support or API stability guarantee.

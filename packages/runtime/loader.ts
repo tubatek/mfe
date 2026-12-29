@@ -1,8 +1,9 @@
 import type { Application } from './index.js'
-import { manifest, validate } from './manifest.js'
+import { checkId, manifest, validate } from './manifest.js'
 
 export function loader<E extends object>(id: string, guard?: (signal:AbortSignal)=>Promise<void>,
     verified?: (version:string)=>void) {
+  checkId(id)
   // Pin a verified app for this page. A refresh discovers a new deployment.
   let cached: {app:Application<E>, version:string} | undefined
   return async (signal: AbortSignal) => {
