@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2-preview.1 - private
+- Add named nested routes, URL generation, guard cancellation and deadlines, redirects and replace.
+- Add project and task deep links and a tenant-specific settings example in the Lab.
+- Include router ESM and types in the local archive. Existing prefix registrations still work.
+
 ## 0.3.1-preview.1 - private
 - Add bilingual quickstart, isolated ESM runtime archive and consumer checks.
 - Add CycloneDX inventory, license checks, security policy and release review.

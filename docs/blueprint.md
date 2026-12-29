@@ -1,0 +1,48 @@
+# TubaTek MFE · Blueprint v1.0
+
+**Product boundary.** A private, browser-first TypeScript framework for independently built applications in a host that owns navigation. The first integration target is a Vue ERP. Keep the framework in one repository through v1.0. Prioritize finishing MFE. Use the Lab as the integration surface. UI library development, ERP feature migration and marketplace operations have separate release decisions.
+
+[Roadmap](roadmap.md) · [Acceptance backlog](backlog.csv) · [Routing contract](routing.md) · [Release drill](releases.md)
+
+## Architecture and ownership
+
+| Boundary | Implemented through S5 | Required before 1.0 |
+| --- | --- | --- |
+| Host and registry | Explicit registrations, one outlet, native History API, nested match, name lookup, async guards | Multiple named slots, widget failure containment, focus and title policy |
+| Runtime | ESM activation, abort and cleanup, one retry, typed events, session maps | Shared dependencies, resource scopes, typed commands and scoped stores |
+| Adapters | Vanilla TypeScript, Vue 3 | React, Custom Elements and Angular adapters with a common conformance kit |
+| Isolation | Trusted same-realm code, local session reset, CSP in Lab | CSS and Shadow DOM options, sandboxed cross-origin frame bridge, capability revocation |
+| Delivery | Local immutable versions, single bundle, manifest schema 1, SHA-256, atomic pointer and rollback | Signed metadata, shared version resolution, canary promotion, static CDN integration with offline rehearsal |
+| Tooling | Lab inspector, example apps, local runtime archive, SBOM and browser suite | CLI, templates, test SDK, docs portal, trace export and performance budgets |
+| Host services | Demo tenant and local fixtures | Host ports for identity, permissions, configuration, feature flags, audit and telemetry. No credentials in modules |
+
+### Target execution sequence
+
+1. The host supplies immutable session metadata, registrations, outlet ownership and approved trust policy. Fail fast on invalid registrations. Keep tokens and API authorization in host services.
+2. Resolve one local URL into a route chain. Evaluate global then ancestor and leaf guards with cancellation. Commit history once for the final accepted destination. Only the host writes browser history.
+3. Resolve an app release and its dependency constraints. Verify metadata, origin and exact downloaded bytes before evaluating. Pin the accepted graph until refresh. Future remote loaders must reject unsigned or expired metadata and incompatible graphs.
+4. Allocate a scope for each mount, load through an adapter and attach the root only after activation succeeds. Keep reverse-order disposers. Each navigation invalidates obsolete work. Future slot failures remain local to the affected slot.
+5. Emit sanitized lifecycle and timing data. On logout or tenant switch revoke old subscriptions, state and in-flight work before authorizing the next session. Recheck access at the backend.
+6. Publish immutable app artifacts separately from release selection. Promote only after contract tests and approval. Restore a verified previous pointer on failure. Rollback does not reverse data migrations.
+
+### Trust and distribution
+
+- Trusted code has the privileges of the host. Shadow DOM protects styles only. Untrusted extensions require a separately hosted sandbox with a restricted message vocabulary, verified origin and source, and no default access to host state.
+- Allowlisted host services mediate data access. Never treat route guards as server authorization. Avoid raw URLs, query values, tenant identifiers, tokens and business payloads in exported traces. Keep the inspector local.
+- Candidate community scope includes core, routing, adapters, packaging contracts, CLI, Lab and tests. Commercial scope includes hosted registry, enterprise approvals, fleet rollout, managed monitoring and marketplace administration. v1.0 includes portable interfaces and local reference implementations. Hosted commercial services have their own lifecycle.
+- Keep GitHub private and UNLICENSED. A stable technical release does not grant redistribution rights. Independent founder approval, provenance, license review and user trials remain mandatory before public release.
+
+## Compatibility decisions
+
+Use additive contracts within the current 0.3.x Lab ABI. Version package, application, manifest schema and adapter compatibility independently. Announce breaking changes with migration fixtures and rollback instructions. Freeze the public API at RC, then require a major version for incompatible stable APIs. Keep Vue and other frameworks optional outside core. No mandatory Azure account, paid resource or telemetry endpoint for local development.
+
+## Failure and recovery obligations
+
+| Failure | Observable result | Verification |
+| --- | --- | --- |
+| Missing route or blocked entry | Missing or blocked screen, or previous active view on rejected push | router.spec |
+| Slow guard, load or activation | Only current request can commit | router, workspace and lab specs |
+| Invalid release, origin, ABI or bytes | No execution, other apps usable, rollback possible | release.spec |
+| Tenant switch | Prior app disposed and listeners revoked | lab and router specs |
+| Future dependency clash, frame violation or signing failure | Reject before mount, audit a safe reason, keep healthy slots | S6, S10–S12 gates |
+| Release regression | Stop promotion, restore prior artifacts and repeat acceptance | S12 and S16 |

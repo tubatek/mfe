@@ -42,18 +42,26 @@ function record(app: string, step: string, ms?: number) {
   el('empty').hidden = !!body.rows.length
 }
 function observe({app,step,duration}:Transition) {
+  if (step==='blocked' && workspace.phase!=='blocked') {
+    const alert=el('navigation-error')
+    alert.textContent='Navigation blocked. Project settings require North Studio.'
+    alert.hidden=false
+    record(app,step)
+    return
+  }
   if (replacing && step === 'dispose') return
   if (step !== 'dispose') {
     el('navigation-error').hidden = true
     const phase = workspace.phase
     el('phase').className = 'pill ' + phase
     el('phase').textContent = phase
-    el('app').textContent = phase === 'active' ? labels[app] : 'â€”'
+    el('app').textContent = phase === 'active' ? labels[app] : '—'
     if (step !== 'active' && step !== 'activate') el('release').textContent = '—'
-    el('framework').textContent = app === 'projects' ? 'Vue 3' : app ? 'TypeScript' : 'â€”'
+    el('framework').textContent = app === 'projects' ? 'Vue 3' : app ? 'TypeScript' : '—'
+    el('matched').textContent = workspace.route?.name ?? '—'
     el('path').textContent = location.pathname
     el('listeners').textContent = String(workspace.listeners)
-    el('duration').textContent = step === 'active' ? duration.toFixed(1) + ' ms' : 'â€”'
+    el('duration').textContent = step === 'active' ? duration.toFixed(1) + ' ms' : '—'
     for (const link of links) {
       if ('/'+app === link.getAttribute('href')) link.setAttribute('aria-current','page')
       else link.removeAttribute('aria-current')
@@ -75,7 +83,13 @@ async function guard(signal: AbortSignal) {
 }
 const workspace = createWorkspace<LabEvents>(el('outlet'), [
   {id:'contacts',path:'/contacts',load:loader<LabEvents>('contacts',guard,version => { el('release').textContent = version })},
-  {id:'projects',path:'/projects',load:loader<LabEvents>('projects',guard,version => { el('release').textContent = version })}
+  {id:'projects',path:'/projects',routes:[
+    {name:'project',path:':projectId',children:[
+      {name:'tasks',path:'tasks',children:[{name:'task',path:':taskId'}]}
+    ]},
+    {name:'settings',path:'settings',beforeEnter:({session})=>session.tenant==='north'},
+    {name:'legacy',path:'overview',beforeEnter:()=>'/projects'}
+  ],load:loader<LabEvents>('projects',guard,version => { el('release').textContent = version })}
 ], {
   session: {tenant:select('tenant').value,locale:'en'}, observe,
   bind(events) {
@@ -89,11 +103,11 @@ const workspace = createWorkspace<LabEvents>(el('outlet'), [
   }
 })
 if (location.pathname === '/') history.replaceState(null,'','/contacts')
-function navigate(path: string) {
+async function navigate(path: string) {
   const alert = el('navigation-error')
   alert.hidden = true
   try {
-    void workspace.open(path)
+    await workspace.open(path)
   } catch (error) {
     fail = false
     if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error
@@ -101,7 +115,7 @@ function navigate(path: string) {
     alert.hidden = false
   }
 }
-for (const link of links) link.addEventListener('click', event => {
+for (const link of document.querySelectorAll('nav a, .route-demo a')) link.addEventListener('click', event => {
   if (event instanceof MouseEvent && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return
   event.preventDefault()
   navigate(link.getAttribute('href')!)

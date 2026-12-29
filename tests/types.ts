@@ -13,3 +13,15 @@ function check(bus: Events<LabEvents>) {
   bus.on('projects.completed', (value: number) => value)
 }
 void check
+import type { Guard } from '../packages/runtime/index.js'
+const policy: Guard = ({to,session})=>{
+  // @ts-expect-error immutable match parameters
+  to.params.id='another'
+  // @ts-expect-error session fields are readonly
+  session.tenant='another'
+  return true
+}
+// @ts-expect-error a guard must explicitly decide
+const empty: Guard = ()=>{}
+void policy
+void empty

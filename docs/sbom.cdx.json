@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:b821558b-563f-49e3-af96-83a6d36b629f",
+  "serialNumber": "urn:uuid:fc9329f0-6390-441f-b3e3-f0d3853feb8c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-29T13:17:46.675Z",
+    "timestamp": "2026-12-29T13:35:16.799Z",
     "lifecycles": [
       {
         "phase": "pre-build"
@@ -19,12 +19,12 @@
       }
     ],
     "component": {
-      "bom-ref": "@tubatek/mfe@0.3.1-preview.1",
+      "bom-ref": "@tubatek/mfe@0.3.2-preview.1",
       "type": "library",
       "name": "mfe",
-      "version": "0.3.1-preview.1",
+      "version": "0.3.2-preview.1",
       "scope": "required",
-      "purl": "pkg:npm/%40tubatek/mfe@0.3.1-preview.1",
+      "purl": "pkg:npm/%40tubatek/mfe@0.3.2-preview.1",
       "properties": [
         {
           "name": "cdx:npm:package:private",
@@ -1920,7 +1920,7 @@
   ],
   "dependencies": [
     {
-      "ref": "@tubatek/mfe@0.3.1-preview.1",
+      "ref": "@tubatek/mfe@0.3.2-preview.1",
       "dependsOn": [
         "@axe-core/playwright@4.14.1",
         "@playwright/test@1.62.1",

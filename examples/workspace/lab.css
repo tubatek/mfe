@@ -117,3 +117,8 @@ progress{width:100%;accent-color:var(--action)}
  .log .pane-title{gap:10px}
 }
 @media(pointer:coarse){body,body[data-density=compact]{--control:44px;--row:52px}}
+.route-demo{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 20px;background:var(--canvas);border-bottom:1px solid var(--line)}
+.route-demo a{font-size:13px;font-weight:600;min-height:34px;color:var(--action)}
+.route-demo a:hover{text-decoration:underline}
+#navigation-error:not([hidden]){padding:12px;margin-bottom:12px;border:1px solid currentColor;border-radius:var(--radius);color:var(--error)}
+.blocked{color:var(--error);background:var(--canvas)}

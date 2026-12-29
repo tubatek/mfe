@@ -26,3 +26,7 @@ Before any release review provenance, ownership, trademarks, license, dependenci
 The check suite exercises both ESM entry points in a separate outlet. Type tests ensure invalid event names and payloads fail compilation. UI tests cover session changes, fault recovery, keyboard actions, 320/768/1440 px layouts and automated axe checks. Automated checks do not certify WCAG compliance.
 
 The stress test warms up 20 times to populate the bounded log, alternates apps 100 times and checks exactly one mounted root and four bus listeners after each switch. Chromium additionally compares DevTools counters after two animation frames and forced garbage collection. It flags increased listener count, more than ten additional nodes or heap growth of 2 MiB or more. These are regression thresholds for this lab, not proof of leak freedom. WebKit runs with a 125 ms pause before each navigation to respect its History rate limit. This pause is excluded from timings. The test reports warm navigation p50 and p95, not cold download time or paint latency.
+
+## Sprint 5 · Advanced routing
+
+The [routing contract](routing.md) extends registration and context. A denied location may enter the blocked phase. One workspace still owns a single outlet.

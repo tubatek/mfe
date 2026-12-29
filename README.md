@@ -1,12 +1,18 @@
 # TubaTek MFE
 
-Private Sprint 4 Developer Preview · v0.3.1-preview.1 · TypeScript, native ESM and Vue 3.
+Private Sprint 5 Developer Preview · v0.3.2-preview.1 · TypeScript, native ESM and Vue 3.
 
 One shell runs a plain TypeScript Contacts app and a Vue Projects app. The core runtime has zero external package dependencies. Vue is required only for the adapter and the example. All npm dependencies here are development dependencies. No public license or npm release yet.
 
 [Quickstart · English / Tiếng Việt](docs/quickstart.md) · [Runtime package](docs/consumer.md) · [Review status](docs/review.md) · [Security](SECURITY.md)
 
 Only the core runtime is included in the local npm archive. Use the private source checkout for the Lab, deployment CLI, Vue adapter and tests.
+
+## Framework plan
+
+[Blueprint](docs/blueprint.md) · [Roadmap to 1.0](docs/roadmap.md) · [Acceptance backlog](docs/backlog.csv) · [Advanced routing](docs/routing.md)
+
+The v1.0 plan prioritizes framework completion. The current private preview implements routing through Sprint 5. Independent trials and ownership review remain open.
 
 ## Run TubaTek Lab
 

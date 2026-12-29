@@ -3,7 +3,7 @@ import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 
 const assets = new Map([
-  ...['runtime/index','runtime/events','runtime/loader','runtime/manifest','vue/index'].map(name => ['/packages/'+name+'.js','dist/packages/'+name+'.js']),
+  ...['runtime/index','runtime/router','runtime/events','runtime/loader','runtime/manifest','vue/index'].map(name => ['/packages/'+name+'.js','dist/packages/'+name+'.js']),
   ['/vue.js','node_modules/vue/dist/vue.runtime.esm-browser.prod.js'],
   ['/lab.css','examples/workspace/lab.css'],
   ['/main.js','dist/examples/workspace/main.js']
@@ -26,7 +26,7 @@ export function serve(port,root=process.env.RELEASE_DIR || 'dist/releases') {
     const path = req.url.split('?')[0]
     const release = /^\/releases\/(contacts|projects)\/(current\.json|\d+\.\d+\.\d+\/(app\.js|manifest\.json))$/.test(path)
     const asset = release ? root+path.slice('/releases'.length) : assets.get(path)
-    if (req.method !== 'GET' || (!asset && !/^\/[a-z0-9\/-]*$/.test(path))) {
+    if (req.method !== 'GET' || (!asset && !/^\/[a-zA-Z0-9%_\/-]*$/.test(path))) {
       res.writeHead(404).end()
       return
     }

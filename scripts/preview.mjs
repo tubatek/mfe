@@ -10,7 +10,7 @@ assert.equal(pkg.private,true)
 assert.equal(pkg.license,'UNLICENSED')
 const temp=mkdtempSync(join(tmpdir(),'tubatek-pack-'))
 const out=resolve('dist/preview')
-const files=['index.js','index.d.ts','events.js','events.d.ts']
+const files=['index.js','index.d.ts','events.js','events.d.ts','router.js','router.d.ts']
 const npm=(cwd,...args)=>execFileSync(process.execPath,[process.env.npm_execpath,...args],
   {cwd,encoding:'utf8',env:{...process.env,npm_config_ignore_scripts:'true'}})
 
@@ -43,5 +43,5 @@ try {
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'--noEmit','--strict','--target','es2022','--module','NodeNext','check.ts'],{cwd:consumer})
   const hash=createHash('sha256').update(readFileSync(archive)).digest('hex')
   writeFileSync(archive+'.sha256',hash+'  '+pack.filename+'\n')
-  console.log(pack.filename,pack.size,'bytes, 7 verified files, JS and TS consumer passed',hash)
+  console.log(pack.filename,pack.size,'bytes,',expected.length,'verified files, JS and TS consumer passed',hash)
 } finally { rmSync(temp,{recursive:true,force:true}) }

@@ -1,0 +1,48 @@
+id,sprint,priority,status,owner,depends_on,deliverable,acceptance,evidence
+MFE-01,1,P0,Done,Maintainer,,Runtime contract,Document trusted host and lifecycle boundaries,docs/contract.md
+MFE-02,1,P0,Done,Maintainer,MFE-01,Registry and activation,Reject route conflicts and dispose each root once,tests/workspace.spec.mjs
+MFE-03,1,P0,Done,Maintainer,MFE-02,History,Back and forward preserve query and ignore stale loads,tests/workspace.spec.mjs
+MFE-04,1,P0,Done,Maintainer,MFE-03,Recovery,Limit retry and preserve shell after failure,tests/workspace.spec.mjs
+MFE-05,2,P0,Done,Maintainer,MFE-04,Vue and typed events,Session switch removes listeners and scoped state,tests/lab.spec.mjs
+MFE-06,2,P0,Done,Maintainer,MFE-05,Lab and Check,Verify both entries and 100 switches on three engines,tests/stress.spec.mjs
+MFE-07,3,P0,Done,Maintainer,MFE-06,Independent releases,Reject mismatched metadata and changed bytes,tests/release.spec.mjs
+MFE-08,3,P0,Done,Maintainer,MFE-07,Rollback,Restore v1 while Projects and shell hashes stay stable,docs/releases.md
+MFE-09,4,P0,Review,Founder,MFE-08,Private developer preview,Complete two unassisted 15 minute trials and rights review,docs/review.md
+TT-05A,5,P0,Done,Maintainer,MFE-08,Nested matcher,Reject ambiguous trees and prioritize literal segments,tests/router.spec.mjs
+TT-05B,5,P0,Done,Maintainer,TT-05A,Named URL builder,Round trip Unicode parameters and repeated query with hash,tests/router.spec.mjs
+TT-05C,5,P0,Done,Maintainer,TT-05B,Guard pipeline,Cancel stale requests and deny exceptions timeouts or redirect loops,tests/router.spec.mjs
+TT-05D,5,P0,Done,Maintainer,TT-05C,Lab routing,Refresh deep links and verify tenant denial plus Back and Forward,tests/router.spec.mjs
+TT-06A,6,P0,Planned,Maintainer,TT-05D,Dependency manifest,Resolve exact and compatible ranges with deterministic lock output,Graph fixtures
+TT-06B,6,P0,Planned,Maintainer,TT-06A,Singleton resolver,Reuse compatible Vue once and reject incompatible singleton before execution,Network and activation trace
+TT-06C,6,P1,Planned,Maintainer,TT-06B,Dependency isolation,Support private versions and reject cycles and stale pins,Conflict matrix
+TT-07A,7,P0,Planned,Maintainer,TT-06C,Scoped styles,Mount conflicting fixture selectors without host style drift,Visual regression
+TT-07B,7,P0,Planned,Maintainer,TT-07A,Shadow DOM,Preserve keyboard focus and overlay teardown with token inheritance,Keyboard and axe checks
+TT-07C,7,P0,Planned,Maintainer,TT-07B,Resource manager,Release timers listeners styles observers and pending tasks over 1000 mounts,Resource counters
+TT-08A,8,P0,Planned,Maintainer,TT-07C,Command bus,Handle timeout cancellation duplicate handler and response typing,Command contracts
+TT-08B,8,P0,Planned,Maintainer,TT-08A,Scoped store,Isolate writes by session and abort all prior subscriptions on switch,Two-session fixture
+TT-08C,8,P1,Planned,Maintainer,TT-08B,Context contracts,Version messages and reject invalid payloads before delivery,Compatibility fixtures
+TT-09A,9,P0,Planned,Maintainer,TT-08C,CLI create and serve,Generate vanilla and Vue samples from an empty directory without overwriting files,Clean install logs
+TT-09B,9,P0,Planned,Maintainer,TT-09A,CLI build and check,Build an immutable release and return nonzero for invalid manifests,CLI integration suite
+TT-09C,9,P1,Planned,Maintainer,TT-09B,Template portability,Run samples on Windows and Linux without cloud credentials,Platform matrix
+TT-10A,10,P0,Planned,Maintainer,TT-09C,Named slots,Mount three apps concurrently with deterministic ownership and ordering,Lab composition demo
+TT-10B,10,P0,Planned,Maintainer,TT-10A,Widget resilience,Fail or retry one slot while sibling input survives,Isolation tests
+TT-10C,10,P1,Planned,Maintainer,TT-10B,Host navigation policy,Restore focus title and keyboard order through history changes,Accessibility report
+TT-11A,11,P0,Planned,Maintainer,TT-10C,Permission context,Default deny and revoke stale handles on role and tenant changes,Mock API authorization tests
+TT-11B,11,P0,Planned,Maintainer,TT-11A,Sandbox bridge,Reject wrong source origin protocol and capability without exposing tokens,Two-origin test fixture
+TT-11C,11,P0,Planned,Founder,TT-11B,Trust review,Review threat model and verify denial of undeclared services and payloads,Threat review record
+TT-12A,12,P0,Planned,Maintainer,TT-11C,Signed manifests,Verify trusted signatures expiry and key rotation before execution,Offline verification fixtures
+TT-12B,12,P0,Planned,Maintainer,TT-12A,Static delivery,Exercise immutable caching and pointer revalidation on approved CDN with offline parity,CDN evidence
+TT-12C,12,P0,Planned,Maintainer,TT-12B,Canary and rollback,Keep cohorts stable and revert a failed rollout without changing healthy apps,Timed recovery report
+TT-13A,13,P0,Planned,Maintainer,TT-12C,Trace API,Export timings and safe reason codes without tenant or URL values,Redaction fixtures
+TT-13B,13,P1,Planned,Maintainer,TT-13A,DevTools,Inspect dependency graph slots guard outcomes and disposal through Lab,Inspector screenshots
+TT-13C,13,P0,Planned,Maintainer,TT-13B,Performance gates,Record cold and warm baselines and flag over 20 percent median p95 regression across five equivalent runs,Benchmark report
+TT-14A,14,P0,Planned,Maintainer,TT-13C,React adapter,Pass strict mount cleanup and error recovery under repeated renders,React contract
+TT-14B,14,P0,Planned,Maintainer,TT-14A,Custom Elements adapter,Connect disconnect and reuse elements without leaked handlers,Custom element contract
+TT-14C,14,P0,Planned,Maintainer,TT-14B,Angular adapter,Run all five adapter fixtures through the common lifecycle suite without adding core dependencies,Framework matrix
+TT-15A,15,P0,Planned,Maintainer,TT-14C,Testing SDK,Validate external fixtures with documented positive and negative contracts,SDK sample project
+TT-15B,15,P0,Planned,Maintainer,TT-15A,Documentation portal,Build offline bilingual guides and migrate the prior preview with rollback,Migration exercise
+TT-15C,15,P0,Planned,Maintainer,TT-15B,Host integration,Demonstrate identity audit feature flag and permission ports with synthetic tenants and a fallback,Integration report
+TT-15D,15,P0,Planned,Founder,TT-15C MFE-09,Independent trials,Close preview feedback and rerun quickstart on two independent installations,Anonymized trial records
+TT-16A,16,P0,Planned,Maintainer,TT-15D,Release candidate,Freeze API and document browser adapter and manifest compatibility plus support window,RC changelog
+TT-16B,16,P0,Planned,Maintainer,TT-16A,Release rehearsal,Reproduce artifact from two clean builds and pass security SBOM rollback and three-engine suites,Release evidence bundle
+TT-16C,16,P0,Planned,Founder,TT-16B,Private v1.0 decision,Resolve all mandatory tickets and critical defects then record explicit go or hold decision,Signed release decision

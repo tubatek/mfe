@@ -1,8 +1,10 @@
+import { router, local, type Guard, type Decision, type Route, type RouteMatch } from './router.js'
+export type { Guard, Route, RouteMatch, Navigation, Decision } from './router.js'
 import { channel, type Events } from './events.js'
 export type { Events } from './events.js'
 
 export type Dispose = () => void
-export type Phase = 'idle' | 'loading' | 'active' | 'missing' | 'error' | 'stopped'
+export type Phase = 'idle' | 'loading' | 'active' | 'missing' | 'blocked' | 'error' | 'stopped'
 export interface Session {
   tenant: string
   locale: string
@@ -10,6 +12,7 @@ export interface Session {
 export interface Context<E extends object = {}> {
   root: HTMLElement
   url: URL
+  route: RouteMatch
   signal: AbortSignal
   session: Readonly<Session>
   events: Events<E>
@@ -23,14 +26,17 @@ export interface Application<E extends object = {}> {
 export interface Registration<E extends object = {}> {
   id: string
   path: string
+  routes?: readonly Route[]
   load(signal: AbortSignal): Promise<Application<E>>
 }
 export interface Transition {
   app: string
-  step: 'load' | 'activate' | 'active' | 'dispose' | 'error' | 'missing'
+  step: 'load' | 'activate' | 'active' | 'dispose' | 'error' | 'missing' | 'blocked'
   duration: number
 }
 interface Options<E extends object> {
+  guardTimeoutMs?: number
+  beforeEach?: Guard
   session?: Session
   observe?: (event: Transition) => void
   bind?: (events: Events<E>, session: Readonly<Session>, signal: AbortSignal) => void
@@ -92,6 +98,12 @@ export function createWorkspace<E extends object = {}>(
       throw new Error('Duplicate ID or ambiguous route')
     apps.push({ ...app })
   }
+  const guardTimeout=options.guardTimeoutMs ?? 10000
+  if (!Number.isInteger(guardTimeout) || guardTimeout<1 || guardTimeout>2147483647)
+    throw RangeError('Invalid guard timeout')
+  const routes = router(apps)
+  let selected: RouteMatch | undefined
+  let pending: AbortController | undefined
   let session = sessionFor<E>(options.session ?? {tenant:'local', locale:'en'})
   let current: ReturnType<typeof scope> | undefined
   let phase: Phase = 'idle'
@@ -114,16 +126,85 @@ export function createWorkspace<E extends object = {}>(
     if (run.app) trace(run.app, 'dispose', since)
   }
 
-  async function render(retried = false) {
-    const url = new URL(location.href)
-    const app = apps.find(a => matches(a.path, url.pathname))
+  type Mode = 'push' | 'replace' | 'location' | 'retry'
+  async function navigate(url:URL, mode:Mode) {
+    const request=new AbortController()
+    const old=pending
+    pending=request
+    old?.abort()
+    const {signal}=request
+    const seen=new Set<string>()
+    const previousURL=location.href
+    function deny() {
+      if (signal.aborted) return
+      if (mode==='location' || mode==='retry' || selected?.href!==location.pathname+location.search+location.hash) {
+        const old=current
+        current=undefined
+        selected=undefined
+        dispose(old)
+        if (signal.aborted) return
+        status('blocked','Navigation blocked')
+      }
+      trace('', 'blocked', performance.now())
+    }
+    async function waitForGuard(result:Promise<Decision>) {
+      let timer:number | undefined
+      let cancel:()=>void
+      const interrupted=new Promise<false>(resolve=>{
+        cancel=()=>resolve(false)
+        signal.addEventListener('abort',cancel,{once:true})
+        timer=window.setTimeout(()=>{
+          deny()
+          request.abort()
+        },guardTimeout)
+      })
+      try { return await Promise.race([result,interrupted]) }
+      finally {
+        window.clearTimeout(timer)
+        signal.removeEventListener('abort',cancel!)
+      }
+    }
+    let target=routes.resolve(url)
+    while (target && !signal.aborted) {
+      if (seen.has(url.href) || seen.size>=9) return deny()
+      seen.add(url.href)
+      const guards=options.beforeEach ? [options.beforeEach,...target.guards] : target.guards
+      let redirected=false
+      for (const guard of guards) {
+        try {
+          const result=guard({from:selected,to:target.route,signal,session:session.info})
+          if (signal.aborted) return
+          const decision=typeof result==='object' ? await waitForGuard(result) : result
+          if (signal.aborted) return
+          if (typeof decision==='string') {
+            url=local(decision)
+            target=routes.resolve(url)
+            if (!target) return deny()
+            redirected=true
+            break
+          }
+          if (decision!==true) return deny()
+        } catch { return deny() }
+      }
+      if (!redirected) break
+    }
+    if (signal.aborted || previousURL!==location.href) return
+    if (url.href!==location.href) {
+      if (mode==='push') history.pushState(null,'',url)
+      else history.replaceState(history.state,'',url)
+    }
+    selected=target?.route
+    return render(url,target,mode==='retry')
+  }
+  async function render(url: URL, target:ReturnType<typeof routes.resolve>, retried:boolean) {
+    const app = target?.app
     const previous = current
     const run = scope(app?.id ?? '')
     current = run
     dispose(previous)
     if (run.signal.aborted) return
     const since = performance.now()
-    if (!app) {
+    if (!app || !target) {
       status('missing', 'Page not found')
       trace('', 'missing', since)
       return
@@ -141,7 +222,7 @@ export function createWorkspace<E extends object = {}>(
       if (!retried) {
         const retry = document.createElement('button')
         retry.textContent = 'Retry'
-        retry.onclick = () => { if (current === run) void render(true) }
+        retry.onclick = () => { if (current === run) void navigate(new URL(location.href),'retry').catch(()=>fail()) }
         outlet.append(retry)
       }
     }
@@ -151,7 +232,7 @@ export function createWorkspace<E extends object = {}>(
       trace(app.id, 'activate', since)
       if (run.signal.aborted) return
       const disposeApp = await module.activate({
-        root, url, signal: run.signal, onDispose: run.onDispose,
+        root, url, route:target.route, signal: run.signal, onDispose: run.onDispose,
         session: session.info, state: session.state(app.id),
         events: session.bus.view(run.signal), fail: () => queueMicrotask(fail)
       })
@@ -162,31 +243,43 @@ export function createWorkspace<E extends object = {}>(
       trace(app.id, 'active', since)
     } catch { fail() }
   }
-  const onPop = () => { void render() }
+  const onPop = () => { void navigate(new URL(location.href),'location').catch(()=>{
+    selected=undefined
+    dispose(current)
+    status('error','Navigation unavailable')
+    trace('', 'error', performance.now())
+  }) }
   function requireActive() {
     if (phase === 'idle' || phase === 'stopped') throw new Error('Inactive workspace')
   }
   return {
+    href: routes.href,
+    resolve(path:string) { return routes.resolve(local(path))?.route },
+    get route() { return selected },
     get phase() { return phase },
     get session() { return session.info },
     get listeners() { return session.bus.count() },
     start() {
       if (phase !== 'idle') throw new Error('Workspace already started or stopped')
+      status('loading')
       bind()
       window.addEventListener('popstate', onPop)
-      return render()
+      return navigate(new URL(location.href),'location')
     },
     open(path: string) {
       requireActive()
-      const url = new URL(path, location.href)
-      if (!path.startsWith('/') || url.origin !== location.origin || url.username || url.password)
-        throw new Error('Only local paths allowed')
-      if (url.href !== location.href) history.pushState(null, '', url)
-      return render()
+      return navigate(local(path),'push')
+    },
+    replace(path:string) {
+      requireActive()
+      return navigate(local(path),'replace')
     },
     switchSession(next: Session) {
       requireActive()
       const fresh = sessionFor<E>(next)
+      pending?.abort()
+      selected=undefined
+      status('loading')
       const active = current
       current = undefined
       outlet.replaceChildren()
@@ -194,9 +287,11 @@ export function createWorkspace<E extends object = {}>(
       dispose(active)
       session = fresh
       bind()
-      return render()
+      return navigate(new URL(location.href),'location')
     },
     stop() {
+      pending?.abort()
+      selected=undefined
       window.removeEventListener('popstate', onPop)
       const previous = current
       current = undefined

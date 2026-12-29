@@ -15,6 +15,8 @@ export const { activate } = vueApp<LabEvents>(ctx => ({
         h('h2','Projects'),
         h('button',{class:'primary',onClick:complete},'Complete task (' + count.value + ')')
       ]),
+      ctx.route?.name==='task' ? h('h3',{id:'task'},'Project '+ctx.route.params.projectId+' · Task '+ctx.route.params.taskId) :
+        ctx.route?.name==='settings' ? h('h3','North Studio settings') : null,
       h('p','Local task tracker · ' + ctx.url.pathname),
       h('div',{class:'project'},[
         h('small', 'SPRINT PROGRESS'),

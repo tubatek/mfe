@@ -1,6 +1,6 @@
 {
   "name": "@tubatek/mfe",
-  "version": "0.3.1-preview.1",
+  "version": "0.3.2-preview.1",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -30,6 +30,8 @@
   "files": [
     "dist/packages/runtime/index.js",
     "dist/packages/runtime/index.d.ts",
+    "dist/packages/runtime/router.js",
+    "dist/packages/runtime/router.d.ts",
     "dist/packages/runtime/events.js",
     "dist/packages/runtime/events.d.ts",
     "SECURITY.md",
