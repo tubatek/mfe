@@ -29,7 +29,7 @@ The trusted host owns the application ID, read origin, key IDs, public keys and 
 }
 ~~~
 
-The built-in manifest policy supports Contacts and Projects with schema 2 and runtime 0.3.x. The generated CLI workspace has a separate release format. A trusted shell supplies the policy outside the delivery origin. Lab configuration is read on server startup and sent to the browser. Include public keys only. The Lab defaults to its existing local registry when the variable is absent. For a deployment that requires signing, enforce presence of all required app entries in the host configuration before startup.
+The built-in manifest policy supports Contacts and Projects with schema 2 and runtime 1.0.x, retaining exact 0.3.x preview metadata for rollback. The generated CLI workspace has a separate release format. A trusted shell supplies the policy outside the delivery origin. Lab configuration is read on server startup and sent to the browser. Include public keys only. The Lab defaults to its existing local registry when the variable is absent. For a deployment that requires signing, enforce presence of all required app entries in the host configuration before startup.
 
 The browser fetches /releases/{id}/signed.json without credentials, referrer or redirects. This file contains kid, payload and signature. The signed message is UTF-8 of tubatek-release/1, a newline, the exact kid, a newline and the exact payload string. Node signs using ECDSA P-256 with SHA-256 and IEEE P1363 encoding. Web Crypto verifies against the pinned SPKI before parsing the payload. Both signature and SPKI use standard base64.
 

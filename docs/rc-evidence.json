@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0-rc.1",
+  "runtime": "dd854d0962ca9de8052e84005223739bca58413614379a8fb4750ee7a7b79602",
+  "runtimeBytes": 20156,
+  "restrictedCandidate": "acff55ef339b380eb3a26d41bd0712da00f333041cfd95995a2b7eac64d68989",
+  "restrictedBytes": 20230,
+  "previous": "0.3.12-preview.1",
+  "previousRuntime": "4d77ddb058e298602e4a08dda7951a0378e10589fbdf6782f5a4824c30be1e0a",
+  "api": "api-1.0.json",
+  "sbom": "sbom.cdx.json",
+  "report": "release-candidate.md",
+  "publicRelease": false
+}

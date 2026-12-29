@@ -1,0 +1,42 @@
+{
+  "exports": {
+    ".": {
+      "types": "./dist/packages/runtime/index.d.ts",
+      "import": "./dist/packages/runtime/index.js"
+    },
+    "./testing": {
+      "types": "./dist/packages/runtime/testing.d.ts",
+      "import": "./dist/packages/runtime/testing.js"
+    }
+  },
+  "signatures": {
+    "runtime/index": "25a71e89881a68b45eb1e9a3ce11f31aee9dd455647532d4a270ad3de6207708",
+    "runtime/testing": "011e0f7b4b06d47b5e220d7dec6360d970e78cb647a2b8946d3fd2b0bdd39dff",
+    "runtime/services": "ad864901083018363c275569e26ec1dfa6343bc9f1afa01b42add62852176a9c",
+    "runtime/manifest": "0141687c4d9e01fb48ceef0e9bdd5f43b7c1f65ecdfaaba49d4c76186facb627",
+    "runtime/dependencies": "7378cfcd8fb5c781ae0eece0c0395ca63709a285b63e7975273f4627ead9b0d0",
+    "runtime/events": "b83d36fdf63b19c45c32b20f1db82ed09efe3e871d985e921efbe70c48afd86f",
+    "runtime/remote": "14e2eed71b41207d2d48711d15178f99960b4fdd01a47a318073791bb36392f1",
+    "runtime/permissions": "3c2ba590b840fdd3656b3db7d31cbac4801b53ca8040271c82d8500ff5ae991c",
+    "runtime/router": "1f33199abe5fe4cf95c25a790c09480dd010349862206e16e52669b883e1c547",
+    "runtime/resources": "861882e6bdff36fe36d00ce7541430463e7aca65e905eeafab96051aec87689d",
+    "vue/index": "66309cf9136939e6d763f059865793ad7c1b1e6e875438effbc7ac48ad908470",
+    "angular/index": "d2883c6994d1e07dc24b8fb15d5f043d892f6e06ca43cb70475290a69a5f6440",
+    "react/index": "3ba7d017730444bf341843303618974f23679180e1ed1a82d7bebc503de02024",
+    "elements/index": "4a5a559be4a2516e59bff23a104f107e484f9e79a17ab06e6f30d3e7423425d6"
+  },
+  "bindings": {
+    ".": [
+      "cohortBucket",
+      "createComposition",
+      "createDependencies",
+      "createSandbox",
+      "createWorkspace",
+      "signedDelivery",
+      "verifyRollout"
+    ],
+    "./testing": [
+      "runContract"
+    ]
+  }
+}

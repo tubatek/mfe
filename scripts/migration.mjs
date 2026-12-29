@@ -8,12 +8,12 @@ import {build} from 'esbuild'
 import {chromium} from 'playwright'
 
 const currentOnly=process.argv[2]==='--current-only'
-const prior='0.3.11-preview.1'
+const prior='0.3.12-preview.1'
 const current=JSON.parse(readFileSync('package.json')).version
 const old=resolve(process.argv[2]||'dist/preview/tubatek-mfe-'+prior+'.tgz')
 const next=resolve('dist/preview/tubatek-mfe-'+current+'.tgz')
 const hash=file=>createHash('sha256').update(readFileSync(file)).digest('hex')
-if(!currentOnly)assert.equal(hash(old),'1e6a9d1d04ee557342fb2462f642d2867210cafedf32c2ce74336c55744a653d')
+if(!currentOnly)assert.equal(hash(old),'4d77ddb058e298602e4a08dda7951a0378e10589fbdf6782f5a4824c30be1e0a')
 assert.equal(hash(next),readFileSync(next+'.sha256','utf8').trim().split(/\s+/)[0])
 const dir=mkdtempSync(join(tmpdir(),'tubatek-consumer-'))
 const browser=await chromium.launch()
@@ -42,15 +42,14 @@ try{
         host.stop()
         return value==='sample' && host.phase==='stopped'
       }`
-    const sdk=file===next?"import {checkFixture} from './fixture.mjs';window.checkFixture=checkFixture":''
+    const sdk="import {checkFixture} from './fixture.mjs';window.checkFixture=checkFixture"
     const bundle=await build({stdin:{contents:host+'\n'+sdk,resolveDir:dir},bundle:true,write:false})
     const page=await browser.newPage()
     await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<main></main>'}))
     await page.goto('http://localhost/contract')
     await page.addScriptTag({content:bundle.outputFiles[0].text})
     assert.equal(await page.evaluate(()=>window.verify()),true)
-    if(file===next)assert.deepEqual(await page.evaluate(()=>window.checkFixture()),{ok:true})
-    else assert.equal(JSON.parse(readFileSync(join(installed,'package.json'))).exports['./testing'],undefined)
+    assert.deepEqual(await page.evaluate(()=>window.checkFixture()),{ok:true})
     await page.close()
     console.log('Verified',version,hash(file))
   }

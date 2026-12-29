@@ -68,6 +68,8 @@ test('schema 1 pinned pages can roll back without permitting schema 2 downgrade'
   const next=manifest('projects','1.0.0',hash)
   const {dependencies,lock,...old}=next
   old.schemaVersion=1
+  expect(()=>validate(old,'projects','1.0.0',hash)).toThrow()
+  old.runtimeRange='0.3.x'
   expect(validate(old,'projects','1.0.0',hash).lock).toEqual(lock)
   expect(()=>validate(old,'projects','1.0.0',hash,2)).toThrow()
   expect(()=>validate({...next,dependencies:[]},'projects','1.0.0',hash,2)).toThrow()

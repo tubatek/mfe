@@ -22,7 +22,7 @@ const result = await runContract(app)</pre>
 <article><h2>03　Connect the host</h2>
 <p>At /access choose North Studio and Reviewer. Read the report and inspect the decision. Switch tenant to verify denial. Select offline to verify the unavailable fallback. Production APIs must enforce their own authorization.</p></article>
 <article><h2>04　Upgrade and roll back</h2>
-<p>Keep the verified Sprint 14 archive and lockfile. Run the command below with its path. It tests old → current → old in a disposable consumer. On failure restore the saved lockfile and archive and run npm ci --offline --ignore-scripts with a populated cache.</p></article>
+<p>Keep the verified Sprint 15 archive and lockfile. Run the command below with its path. It tests old → current → old in a disposable consumer. On failure restore the saved lockfile and archive and run npm ci --offline --ignore-scripts with a populated cache.</p></article>
 </section>
 <section lang="vi">
 <h1>Hướng dẫn phát triển</h1>
@@ -40,7 +40,7 @@ const result = await runContract(app)</pre>
 <article><h2>03　Tích hợp host</h2>
 <p>Tại /access chọn North Studio và Reviewer. Đọc báo cáo và kiểm tra quyết định. Đổi tenant để xác nhận từ chối. Chọn offline để kiểm tra khi mất dịch vụ. API thực tế phải tự kiểm tra quyền.</p></article>
 <article><h2>04　Nâng cấp và khôi phục</h2>
-<p>Giữ gói Sprint 14 đã xác minh và lockfile. Chạy lệnh dưới với đường dẫn gói cũ để thử bản cũ → mới → cũ trong dự án tạm. Nếu lỗi, khôi phục lockfile và gói cũ rồi chạy npm ci --offline --ignore-scripts với cache đầy đủ.</p></article>
+<p>Giữ gói Sprint 15 đã xác minh và lockfile. Chạy lệnh dưới với đường dẫn gói cũ để thử bản cũ → mới → cũ trong dự án tạm. Nếu lỗi, khôi phục lockfile và gói cũ rồi chạy npm ci --offline --ignore-scripts với cache đầy đủ.</p></article>
 </section>
-<pre>npm run test:migration -- path/to/tubatek-mfe-0.3.11-preview.1.tgz</pre>
+<pre>npm run test:migration -- path/to/tubatek-mfe-0.3.12-preview.1.tgz</pre>
 </main></html>

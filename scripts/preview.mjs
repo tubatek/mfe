@@ -28,7 +28,7 @@ try {
     exports:{'./testing':{types:'./testing.d.ts',import:'./testing.js'},'.':{types:'./index.d.ts',import:'./index.js'}}}
   if(github){
     assert.equal(pkg.name,'@tubatek/mfe')
-    assert.match(pkg.version,/^\d+\.\d+\.\d+-preview\.\d+$/)
+    assert.match(pkg.version,/^\d+\.\d+\.\d+-(?:preview|rc)\.\d+$/)
     delete meta.private
     meta.repository={type:'git',url:'git+https://github.com/tubatek/mfe.git'}
     meta.publishConfig={registry,access:'restricted',tag:'preview'}

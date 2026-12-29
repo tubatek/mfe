@@ -1,12 +1,14 @@
 # TubaTek MFE
 
-Private Sprint 15 Developer Preview · v0.3.12-preview.1 · TypeScript, native ESM and Vue 3.
+Private Sprint 16 Release Candidate · v1.0.0-rc.1 · TypeScript, native ESM and Vue 3.
 
 One shell runs a plain TypeScript Contacts app and a Vue Projects app. The core runtime has zero external package dependencies. The [framework adapters](docs/adapters.md) are optional. React loads on the Frameworks route. Angular runs in an isolated test fixture. All npm dependencies here are development dependencies. No public license or npm release yet.
 
 [Quickstart · English / Tiếng Việt](docs/quickstart.md) · [Runtime package](docs/consumer.md) · [Review status](docs/review.md) · [Security](SECURITY.md)
 
-The open-source plan covers the entire MFE repository, including all adapters, CLI, templates, Lab, examples, tests, tooling and documentation. This preview remains private and UNLICENSED pending release approval. The [GitHub Packages rehearsal](docs/private-packages.md) packs the dependency-free runtime separately.
+The open-source plan covers the entire MFE repository, including all adapters, CLI, templates, Lab, examples, tests, tooling and documentation. This candidate remains private and UNLICENSED pending release approval. The [GitHub Packages rehearsal](docs/private-packages.md) packs the dependency-free runtime separately.
+
+[RC compatibility and rollback](docs/release-candidate.md) · [Build evidence](docs/rc-evidence.json) · Run npm run readiness to see the outstanding approval gates. Stable 1.0 remains on hold.
 
 ## Framework plan
 
@@ -14,11 +16,11 @@ The open-source plan covers the entire MFE repository, including all adapters, C
 
 [Testing SDK, host integration and upgrade rehearsal](docs/testing.md) · [Offline developer guides](docs/portal/index.html) · Run npm run docs:build and open dist/portal/index.html. Run npm run test:sdk for a standalone Chromium consumer check.
 
-The v1.0 plan prioritizes framework completion. The current private preview includes shared state, typed commands, versioned session contracts, [Vue and Vanilla CLI templates](docs/cli.md), [multi-app composition](docs/composition.md), [permissions and sandbox](docs/permissions.md), [signed remote delivery](docs/remote.md), [diagnostics](docs/diagnostics.md) and [five framework integrations](docs/adapters.md) through Sprint 15. Independent trials and ownership review remain open.
+The v1.0 plan prioritizes framework completion. The current private candidate includes shared state, typed commands, versioned session contracts, [Vue and Vanilla CLI templates](docs/cli.md), [multi-app composition](docs/composition.md), [permissions and sandbox](docs/permissions.md), [signed remote delivery](docs/remote.md), [diagnostics](docs/diagnostics.md) and [five framework integrations](docs/adapters.md) through Sprint 16. Independent trials and ownership review remain open.
 
 ## Run TubaTek Lab
 
-Use Node.js 24.11.1 and npm 11.18.0 to reproduce the preview. From the repository root run:
+Use Node.js 24.11.1 and npm 11.18.0 to reproduce the candidate. From the repository root run:
 
 ```sh
 npm ci --ignore-scripts

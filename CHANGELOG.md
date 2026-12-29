@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.1 - private
+- Freeze runtime and testing entry points, declaration signatures and source adapter contracts.
+- Emit Lab schema 2 with runtimeRange 1.0.x and preserve the 0.3.x reader. Upgrade hosts first and restore compatible app releases before downgrading hosts.
+- Exercise the Sprint 15 consumer and SDK before upgrade, on the RC and again after rollback.
+- Add a backlog readiness report and cross-platform archive comparison. See [support and release conditions](docs/release-candidate.md). Stable release remains on hold.
+
 ## 0.3.12-preview.1 - private
 - Add an optional browser Testing SDK and a consumer fixture with synthetic tenant checks.
 - Ship offline English and Vietnamese developer guides and an upgrade and rollback rehearsal.

@@ -14,7 +14,7 @@ If a process crashes during promotion, verify that no writer is running and insp
 
 ## Trust boundary
 
-[Schema 2](dependencies.md) adds dependency requirements and a host-approved version lock. The base schema fixes the app id, route, relative entry, one file and runtime ABI 0.3.x. The content SHA-256 is both buildId and file digest. The browser rejects redirects, checks metadata and hashes the downloaded bytes before importing those exact bytes from a temporary blob URL. The Lab allows blob scripts in CSP. Verification failures leave the shell available.
+[Schema 2](dependencies.md) adds dependency requirements and a host-approved version lock. The base schema fixes the app id, route, relative entry, one file and runtime ABI 1.0.x for new builds. The [RC host](release-candidate.md) also accepts the exact 0.3.x preview contract. The content SHA-256 is both buildId and file digest. The browser rejects redirects, checks metadata and hashes the downloaded bytes before importing those exact bytes from a temporary blob URL. The Lab allows blob scripts in CSP. Verification failures leave the shell available.
 
 The host, Vue, release writer and current.json are trusted. A writer able to replace the pointer and assets can authorize different code. This is integrity checking, not publisher authentication or isolation. Require authenticated release approvals, signed provenance, protected storage and a production CSP review before external hosting. Do not load untrusted plugins.
 

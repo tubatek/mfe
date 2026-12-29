@@ -21,7 +21,7 @@ Một sprint kéo dài một tháng. Sprint 5–16 là 12 tháng kế hoạch, g
 | 13 | [DevTools và hiệu năng](diagnostics.md) | Trace đã lọc dữ liệu, ngân sách tải, bộ nhớ và so sánh hồi quy |
 | 14 | [Bộ adapter](adapters.md) | React, Web Components, Angular, Vue và vanilla cùng qua một bộ hợp đồng |
 | 15 | [SDK, portal và tích hợp](testing.md) | Mẫu tích hợp host, migration, ma trận tương thích và hai lượt quickstart độc lập đang chờ phản hồi |
-| 16 | RC và 1.0 | Khóa API, kiểm toán, diễn tập phục hồi, quyết định phát hành nội bộ |
+| 16 | [RC và 1.0](release-candidate.md) | Khóa API, kiểm toán, diễn tập phục hồi, quyết định phát hành nội bộ |
 
 ## Nhịp làm việc
 
@@ -35,4 +35,4 @@ Một sprint kéo dài một tháng. Sprint 5–16 là 12 tháng kế hoạch, g
 
 **S8** hoàn thiện hợp đồng lõi. **S12** kiểm chứng tích hợp và phục hồi. **S15** hoàn thiện trải nghiệm developer. **S16** chỉ gắn v1.0 khi mọi yêu cầu bắt buộc trong backlog đã có bằng chứng, không còn lỗi nghiêm trọng, kiểm thử sạch trên ba engine, kiểm tra bảo mật và phục hồi đạt, tài liệu nâng cấp đã thử và founder chấp thuận. Nếu chưa có môi trường CDN thật được duyệt thì ghi rõ còn thiếu nghiệm thu từ xa.
 
-Trạng thái Done là có bằng chứng kỹ thuật, Review là chờ người xác nhận, Planned là chưa triển khai. Không dùng tỷ lệ phần trăm ước đoán. Theo dõi từng ID trong CSV. Mã MFE-01 đến MFE-09 kế thừa các sprint trước. Các ID TT-xx nằm riêng trong repo framework để không trùng mã tích hợp ERP. Mục tiêu là mở mã nguồn toàn bộ TubaTek MFE, gồm runtime, adapter, CLI, template, Lab, mã ví dụ, công cụ phát hành, kiểm thử và tài liệu. Trong giai đoạn phát triển, kho mã vẫn private. Founder duyệt giấy phép, thời điểm mở repo và phát hành package riêng.
+Dùng npm run readiness để đếm các mục Done và liệt kê các mục P0 còn mở. Trạng thái Done là có bằng chứng kỹ thuật, Review là chờ người xác nhận, Planned là chưa triển khai. Không dùng tỷ lệ phần trăm ước đoán. Theo dõi từng ID trong CSV. Mã MFE-01 đến MFE-09 kế thừa các sprint trước. Các ID TT-xx nằm riêng trong repo framework để không trùng mã tích hợp ERP. Mục tiêu là mở mã nguồn toàn bộ TubaTek MFE, gồm runtime, adapter, CLI, template, Lab, mã ví dụ, công cụ phát hành, kiểm thử và tài liệu. Trong giai đoạn phát triển, kho mã vẫn private. Founder duyệt giấy phép, thời điểm mở repo và phát hành package riêng.

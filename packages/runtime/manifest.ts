@@ -31,7 +31,7 @@ function legacy(id: string, version: string, hash: string) {
 export function manifest(id:string, version:string, hash:string) {
   const base=legacy(id,version,hash)
   const dependencies=policies[id]
-  return {...base,schemaVersion:2,dependencies,
+  return {...base,runtimeRange:'1.0.x',schemaVersion:2,dependencies,
     lock:pins.filter(pin=>dependencies.some(d=>d.name===pin.name))}
 }
 // Only legacy releases without a schema pin can use the pre-S6 manifest.
@@ -44,7 +44,9 @@ export function validate(data: unknown, id: string, version: string, hash: strin
     return Object.keys(actual).length===Object.keys(spec).length &&
       Object.entries(spec).every(([k,v])=>matches((actual as Record<string,unknown>)[k],v))
   }
-  if (schema===undefined && matches(data,legacy(id,version,hash))) return {...expected,schemaVersion:1}
+  if (schema===undefined && matches(data,legacy(id,version,hash))) return {...expected,runtimeRange:'0.3.x',schemaVersion:1}
+  const preview={...expected,runtimeRange:'0.3.x'}
+  if(matches(data,preview))return preview
   if (!matches(data,expected)) throw Error('Manifest mismatch')
   return expected
 }

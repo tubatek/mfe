@@ -6,15 +6,15 @@
 
 ## Architecture and ownership
 
-| Boundary | Implemented through S15 | Required before 1.0 |
+| Boundary | Implemented through S16 | Required before 1.0 |
 | --- | --- | --- |
 | Host and registry | Explicit registrations, one outlet, native History API, nested match, name lookup, async guards, [named slots](composition.md), per-widget retry, Lab focus and title policy | Verify remote widgets under sandbox policies |
-| Runtime | ESM activation, abort and cleanup, one retry, typed events, session maps, shared and private dependency resolution, resource scopes, versioned state and command contracts | Host permission ports and audit integration |
+| Runtime | ESM activation, abort and cleanup, one retry, typed events, session maps, shared and private dependency resolution, resource scopes, versioned state and command contracts | Validate host policies in a real integration |
 | Adapters | [Vanilla, Vue, React, Custom Elements and Angular](adapters.md) with common browser lifecycle tests | External SDK trials and compatibility commitments |
 | Isolation | Trusted same-realm code, local session reset, CSP in Lab, scoped CSS, Shadow DOM, [sandbox bridge and capability revocation](permissions.md) | Hosted origin validation |
 | Delivery | Local immutable versions, single bundle, manifest schema 2, SHA-256, atomic pointer, [signed plans, canary and rollback](remote.md) on loopback | Approved CDN integration and edge recovery drill |
 | Tooling | Lab inspector, example apps, local runtime archive, SBOM, browser suite, [CLI with Vue and Vanilla templates](cli.md), [bounded trace export and performance gates](diagnostics.md), [Testing SDK, offline guides and host ports](testing.md) | Independent user feedback and sign-off |
-| Host services | Demo tenant and local fixtures | Host ports for identity, permissions, configuration, feature flags, audit and telemetry. No credentials in modules |
+| Host services | Synthetic identity, flag, audit and permission ports in Lab | Review production host policies and telemetry. No credentials in modules |
 
 ### Target execution sequence
 
@@ -34,7 +34,7 @@
 
 ## Compatibility decisions
 
-Use additive contracts within the current 0.3.x Lab ABI. Version package, application, manifest schema and adapter compatibility independently. Announce breaking changes with migration fixtures and rollback instructions. Freeze the public API at RC, then require a major version for incompatible stable APIs. Keep Vue and other frameworks optional outside core. No mandatory Azure account, paid resource or telemetry endpoint for local development.
+The [RC](release-candidate.md) emits the 1.0.x Lab ABI and reads approved 0.3.x manifests. Version package, application, manifest schema and adapter compatibility independently. Announce breaking changes with migration fixtures and rollback instructions. Freeze the public API at RC, then require a major version for incompatible stable APIs. Keep Vue and other frameworks optional outside core. No mandatory Azure account, paid resource or telemetry endpoint for local development.
 
 ## Failure and recovery obligations
 
