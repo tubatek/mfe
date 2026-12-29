@@ -30,7 +30,7 @@ Mở [Danh bạ](http://127.0.0.1:4173/contacts). Bản cài mới hiển thị 
 
 Privately record one row per independent developer. No names, credentials or customer information. Success means all steps without assistance in 15 minutes. Automated runs do not count.
 
-| Trial | OS, Node, npm | Minutes | Filter, task, retry | Blocker and suggested improvement |
-| --- | --- | --- | --- | --- |
-| A | Pending | | | |
-| B | Pending | | | |
+| Trial | Commit | OS, Node, npm | Minutes | Unassisted | Filter, task, retry | Blocker, fix and retest |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | Pending | | | | | |
+| B | Pending | | | | | |

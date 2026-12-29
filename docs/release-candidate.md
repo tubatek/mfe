@@ -2,6 +2,8 @@
 
 **HOLD for stable 1.0.** This technical candidate is available for internal evaluation. No stable tag, registry upload, hosted deployment or repository visibility change is part of this rehearsal. No founder signature has been recorded.
 
+[Founder review and free CDN drill](private-v1-review.md) · [Independent trials](quickstart.md)
+
 ## Decision record · TT-16C
 
 The [acceptance backlog](backlog.csv) tracks technical evidence separately from approval. Sprint 16 engineering ran while TT-15D remained open. Completion of the RC work does not waive that dependency. At this review 43 of 47 tickets have technical evidence marked Done, including 38 of 42 P0 tickets. Each ticket counts once regardless of size.

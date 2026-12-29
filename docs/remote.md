@@ -4,6 +4,8 @@
 
 Private preview. The Founder approved TT-11C before this sprint and selected local rehearsal only for TT-12B. No external CDN deployment or public distribution is authorized by this drill. The loopback origin exercises HTTP delivery with a separate Lab host. It does not model edge propagation, provider configuration, TLS certificates or regional outages.
 
+See the [free static CDN rehearsal](private-v1-review.md) for an isolated read-path test. Use node --test scripts/pages-drill.test.mjs after building to run three local snapshots and check browser cache reuse. A loopback pass does not grant TT-12B acceptance.
+
 ## Reproduce the drill
 
 ~~~sh

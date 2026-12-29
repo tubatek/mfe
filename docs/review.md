@@ -2,6 +2,8 @@
 
 **Current status: internal evaluation only.** The intended open-source release covers the full MFE framework and tooling. Keep private on GitHub and UNLICENSED. Do not publish npm packages, send archives outside the organization or open the repository. Apache-2.0 is a candidate for a later decision. This review does not grant a license.
 
+[Private v1.0 decision packet](private-v1-review.md) covers all 16 commits through the RC. The initial review below is historical.
+
 ## Evidence and scope
 
 - History at review: 44e6375 (core), 8c51fea (Vue and Lab), d1bc8e8 (releases). All three carry the TubaTek author label and lack DCO trailers. History alone cannot establish title. The design references in the contract are background. Review AI-assisted code, rights to names, assets, employment and contributor agreements with the founder before external release. Do not backdate attestations.
