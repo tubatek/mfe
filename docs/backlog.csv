@@ -21,9 +21,9 @@ TT-07C,7,P0,Done,Maintainer,TT-07B,Resource manager,Release timers listeners sty
 TT-08A,8,P0,Done,Maintainer,TT-07C,Command bus,Handle timeout cancellation duplicate handler and response typing,tests/services.spec.mjs
 TT-08B,8,P0,Done,Maintainer,TT-08A,Scoped store,Isolate writes by session and abort all prior subscriptions on switch,tests/services.spec.mjs
 TT-08C,8,P1,Done,Maintainer,TT-08B,Context contracts,Version messages and reject invalid payloads before delivery,tests/services.spec.mjs
-TT-09A,9,P0,Planned,Maintainer,TT-08C,CLI create and serve,Generate vanilla and Vue samples from an empty directory without overwriting files,Clean install logs
-TT-09B,9,P0,Planned,Maintainer,TT-09A,CLI build and check,Build an immutable release and return nonzero for invalid manifests,CLI integration suite
-TT-09C,9,P1,Planned,Maintainer,TT-09B,Template portability,Run samples on Windows and Linux without cloud credentials,Platform matrix
+TT-09A,9,P0,Done,Maintainer,TT-08C,CLI create and serve,Generate vanilla and Vue samples from an empty directory without overwriting files,tests/cli.spec.mjs
+TT-09B,9,P0,Done,Maintainer,TT-09A,CLI build and check,Build an immutable release and return nonzero for invalid manifests,tests/cli.spec.mjs
+TT-09C,9,P1,Done,Maintainer,TT-09B,Template portability,Run samples on Windows and Linux without cloud credentials,docs/cli.md + scripts/test-templates.mjs
 TT-10A,10,P0,Planned,Maintainer,TT-09C,Named slots,Mount three apps concurrently with deterministic ownership and ordering,Lab composition demo
 TT-10B,10,P0,Planned,Maintainer,TT-10A,Widget resilience,Fail or retry one slot while sibling input survives,Isolation tests
 TT-10C,10,P1,Planned,Maintainer,TT-10B,Host navigation policy,Restore focus title and keyboard order through history changes,Accessibility report

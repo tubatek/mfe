@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.6-preview.1 - private
+- Scaffold Vue and Vanilla apps with the local TubaTek CLI. Build versioned workspaces, validate release hashes and serve on loopback.
+- Exercise generated workspaces across Chromium, Firefox and WebKit.
+
 ## 0.3.5-preview.1 - private
 - Add typed shared slots, cancellable commands and per-session host services with runtime validation.
 - Check optional event contracts and revoke old views on session changes.

@@ -14,7 +14,7 @@ Một sprint kéo dài một tháng. Sprint 5–16 là 12 tháng kế hoạch, g
 | 6 | Chia sẻ dependency | Lập đồ thị phiên bản, kiểm tra singleton, cô lập xung đột trước khi chạy |
 | 7 | Cô lập CSS và tài nguyên | Kiểm tra style, focus, overlay, timer, observer khi tháo app |
 | 8 | Giao tiếp và state | Command có timeout, store theo phiên, kiểm tra hợp đồng và thu hồi |
-| 9 | CLI và templates | Tạo, chạy, build và kiểm thử dự án mẫu sạch bằng một quy trình |
+| 9 | [CLI và templates](cli.md) | Tạo, chạy, build và kiểm thử dự án mẫu sạch bằng một quy trình |
 | 10 | Nhiều app đồng thời | Layout, slot, widget, lỗi cục bộ và điều hướng bằng bàn phím |
 | 11 | Phân quyền và sandbox | Thu hồi capability, bridge iframe, kiểm thử từ chối mặc định |
 | 12 | Phát hành từ xa | Chữ ký, CDN, canary, rollback và diễn tập vận hành |

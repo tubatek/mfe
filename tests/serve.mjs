@@ -12,5 +12,5 @@ for (const app of ['contacts','projects']) {
   await store.pack(app,'1.0.0')
   store.promote(app,'1.0.0')
 }
-const server=serve(4173,root)
+const server=serve(Number(process.env.TUBATEK_TEST_PORT||4173),root)
 process.on('SIGTERM',()=>server.close())

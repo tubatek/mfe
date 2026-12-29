@@ -1,6 +1,6 @@
 {
   "name": "@tubatek/mfe",
-  "version": "0.3.5-preview.1",
+  "version": "0.3.6-preview.1",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -18,7 +18,9 @@
     "preview": "npm run build && npm run inventory && node scripts/preview.mjs",
     "security": "npm run preview -- --scan && gitleaks git --redact --log-opts=--all . && gitleaks dir --redact . && npm audit --audit-level=low",
     "verify": "npm run security && npm run test:all",
-    "prepack": "node -e \"throw Error('Use npm run preview to pack the isolated runtime')\""
+    "prepack": "node -e \"throw Error('Use npm run preview to pack the isolated runtime')\"",
+    "tubatek": "node cli/tubatek.mjs",
+    "test:templates": "node scripts/test-templates.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -48,5 +50,8 @@
       "types": "./dist/packages/runtime/index.d.ts",
       "import": "./dist/packages/runtime/index.js"
     }
+  },
+  "bin": {
+    "tubatek": "cli/tubatek.mjs"
   }
 }
