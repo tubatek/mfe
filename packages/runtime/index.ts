@@ -1,3 +1,5 @@
+import { services, type Contracts, type SessionServices } from './services.js'
+export type { Slot, Command, Contracts, Invocation, SessionServices } from './services.js'
 import { mountScope, type Isolation, type Resources } from './resources.js'
 export type { Isolation, Resources } from './resources.js'
 import { router, local, type Guard, type Decision, type Route, type RouteMatch } from './router.js'
@@ -13,7 +15,7 @@ export interface Session {
   tenant: string
   locale: string
 }
-export interface Context<E extends object = {}> {
+export interface Context<E extends object = {}> extends SessionServices {
   root: HTMLElement
   resources: Resources
   url: URL
@@ -42,11 +44,12 @@ export interface Transition {
   duration: number
 }
 interface Options<E extends object> {
+  contracts?: Contracts
   guardTimeoutMs?: number
   beforeEach?: Guard
   session?: Session
   observe?: (event: Transition) => void
-  bind?: (events: Events<E>, session: Readonly<Session>, signal: AbortSignal) => void
+  bind?: (events: Events<E>, session: Readonly<Session>, signal: AbortSignal, services: SessionServices) => void
 }
 
 const matches = (prefix: string, path: string) =>
@@ -72,13 +75,14 @@ function scope(app: string) {
   }
 }
 
-function sessionFor<E extends object>({tenant, locale}: Session) {
+function sessionFor<E extends object>({tenant, locale}: Session, contracts?:Contracts) {
   if (!tenant.trim() || !locale.trim()) throw new Error('Invalid session')
   const appState = new Map<string, Map<string, unknown>>()
-  const bus = channel<E>()
+  const bus = channel<E>(contracts?.events)
   const controller = new AbortController()
+  const info=Object.freeze({tenant,locale})
   return {
-    info: Object.freeze({tenant, locale}),
+    info, services:services(info,controller.signal,contracts),
     bus, signal: controller.signal,
     state(id: string) {
       const values = appState.get(id) ?? new Map<string, unknown>()
@@ -113,11 +117,11 @@ export function createWorkspace<E extends object = {}>(
   const routes = router(apps)
   let selected: RouteMatch | undefined
   let pending: AbortController | undefined
-  let session = sessionFor<E>(options.session ?? {tenant:'local', locale:'en'})
+  let session = sessionFor<E>(options.session ?? {tenant:'local', locale:'en'},options.contracts)
   let current: ReturnType<typeof scope> | undefined
   let phase: Phase = 'idle'
   function bind() {
-    options.bind?.(session.bus.view(session.signal), session.info, session.signal)
+    options.bind?.(session.bus.view(session.signal), session.info, session.signal, session.services.view(session.signal))
   }
   function trace(app: string, step: Transition['step'], since: number) {
     try { options.observe?.({ app, step, duration: performance.now() - since }) }
@@ -246,6 +250,7 @@ export function createWorkspace<E extends object = {}>(
         tree instanceof ShadowRoot ? tree : document,run.signal,run.onDispose)
       if (app.styles) resources.style(app.styles)
       const disposeApp = await module.activate({
+        ...session.services.view(run.signal),
         root, resources, url, route:target.route, signal: run.signal, onDispose: run.onDispose,
         session: session.info, state: session.state(app.id),
         events: session.bus.view(run.signal), fail: () => queueMicrotask(fail)
@@ -290,7 +295,7 @@ export function createWorkspace<E extends object = {}>(
     },
     switchSession(next: Session) {
       requireActive()
-      const fresh = sessionFor<E>(next)
+      const fresh = sessionFor<E>(next,options.contracts)
       pending?.abort()
       selected=undefined
       status('loading')

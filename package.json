@@ -1,6 +1,6 @@
 {
   "name": "@tubatek/mfe",
-  "version": "0.3.4-preview.1",
+  "version": "0.3.5-preview.1",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -32,6 +32,8 @@
     "dist/packages/runtime/dependencies.d.ts",
     "dist/packages/runtime/resources.js",
     "dist/packages/runtime/resources.d.ts",
+    "dist/packages/runtime/services.js",
+    "dist/packages/runtime/services.d.ts",
     "dist/packages/runtime/index.js",
     "dist/packages/runtime/index.d.ts",
     "dist/packages/runtime/router.js",

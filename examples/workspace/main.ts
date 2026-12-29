@@ -1,6 +1,6 @@
 import { loader } from '../../packages/runtime/loader.js'
 import { createWorkspace, type Transition, type Events } from '../../packages/runtime/index.js'
-import type { LabEvents } from './events.js'
+import { matches, completed, completeTask, contracts, type LabEvents } from './events.js'
 
 const el = (id: string) => document.getElementById(id)!
 const select = (id: string) => el(id) as HTMLSelectElement
@@ -127,7 +127,18 @@ const workspace = createWorkspace<LabEvents>(el('outlet'), [
   ],load:loader<LabEvents>('projects',guard,verified)}
 ], {
   session: {tenant:select('tenant').value,locale:'en'}, observe,
-  bind(events) {
+  contracts,
+  bind(events, _session, _signal, {shared,commands}) {
+    el('matches').textContent='—'
+    el('completed').textContent='0'
+    shared.subscribe(matches,value=>{el('matches').textContent=String(value)})
+    shared.subscribe(completed,value=>{el('completed').textContent=String(value)})
+    commands.handle(completeTask,(_, {signal})=>{
+      signal.throwIfAborted()
+      const next=(shared.get(completed)??0)+1
+      shared.set(completed,next)
+      return next
+    })
     bus = events
     for (const topic of ['contacts.filtered','projects.completed','app.ready'] as const) {
       events.on(topic, () => {

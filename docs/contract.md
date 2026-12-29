@@ -30,3 +30,7 @@ The stress test warms up 20 times to populate the bounded log, alternates apps 1
 ## Sprint 5 · Advanced routing
 
 The [routing contract](routing.md) extends registration and context. A denied location may enter the blocked phase. One workspace still owns a single outlet.
+
+## Sprint 8 · Session services
+
+[Shared state and commands](session-services.md) extend Context and the host bind callback. Event validation is opt-in for existing channels.

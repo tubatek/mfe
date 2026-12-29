@@ -25,3 +25,19 @@ const policy: Guard = ({to,session})=>{
 const empty: Guard = ()=>{}
 void policy
 void empty
+
+import type { Command, Slot, SessionServices } from '../packages/runtime/index.js'
+function serviceTypes(services:SessionServices, slot:Slot<number>, command:Command<string,number>) {
+  services.shared.set(slot,4)
+  services.shared.subscribe(slot,n=>n.toFixed())
+  services.commands.handle(command,text=>text.length)
+  const result:Promise<number>=services.commands.execute(command,'ok')
+  // @ts-expect-error invalid shared value
+  services.shared.set(slot,'oops')
+  // @ts-expect-error invalid request type
+  services.commands.execute(command,1)
+  // @ts-expect-error invalid response type
+  services.commands.handle(command,async()=>false)
+  return result
+}
+void serviceTypes

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.5-preview.1 - private
+- Add typed shared slots, cancellable commands and per-session host services with runtime validation.
+- Check optional event contracts and revoke old views on session changes.
+- Demonstrate aggregate-only state across Contacts and Projects. Exercise 1,000 A/B switches per browser.
+
 ## 0.3.4-preview.1 - private
 - Add opt-in scoped CSS and Shadow DOM with activation-owned styles, events, timers, frames, observers, dialogs and tasks.
 - Show isolation mode in Lab and demonstrate a keyboard-accessible modal in Vue Projects.

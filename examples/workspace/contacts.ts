@@ -1,5 +1,5 @@
 import type { Context } from '../../packages/runtime/index.js'
-import type { LabEvents } from './events.js'
+import { matches, type LabEvents } from './events.js'
 
 const fixtures = [
   ['An Nguyen', 'Design', 'Active'],
@@ -7,7 +7,7 @@ const fixtures = [
   ['Alex Morgan', 'Operations', 'Invited'],
   ['Kai Park', 'Product', 'Active']
 ]
-export function activate({ root, signal, session, state, events }: Context<LabEvents>) {
+export function activate({ root, signal, session, state, events, shared }: Context<LabEvents>) {
   const rows = session.tenant === 'north' ? fixtures : [['Sam Lee','Product','Active'],['Mai Ho','Design','Invited']]
   root.innerHTML = '<div class="bar"><h2>Contacts</h2><input type="search" aria-label="Filter contacts" placeholder="Search contacts…"></div><table><thead><tr><th>Name</th><th>Team</th><th>Status</th></tr></thead><tbody></tbody></table><p hidden>No matching contacts</p>'
   const input = root.querySelector('input')!
@@ -30,6 +30,7 @@ export function activate({ root, signal, session, state, events }: Context<LabEv
       row.insertCell().append(chip)
     }
     root.querySelector('p')!.hidden = !!body.rows.length
+    if (shared?.supports(matches)) shared.set(matches,body.rows.length)
     return body.rows.length
   }
   input.addEventListener('input', () => {
