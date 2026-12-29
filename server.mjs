@@ -4,12 +4,15 @@ import { checkOrigin } from './dist/packages/runtime/remote.js'
 import { readFile } from 'node:fs/promises'
 
 const assets = new Map([
-  ...['runtime/index','runtime/remote','runtime/permissions','runtime/services','runtime/resources','runtime/dependencies','runtime/router','runtime/events','runtime/loader','runtime/manifest','vue/index','elements/index'].map(name => ['/packages/'+name+'.js','dist/packages/'+name+'.js']),
+  ...['runtime/testing','runtime/index','runtime/remote','runtime/permissions','runtime/services','runtime/resources','runtime/dependencies','runtime/router','runtime/events','runtime/loader','runtime/manifest','vue/index','elements/index'].map(name => ['/packages/'+name+'.js','dist/packages/'+name+'.js']),
   ['/vue.js','node_modules/vue/dist/vue.runtime.esm-browser.prod.js'],
   ['/lab.css','examples/workspace/lab.css'],
   ['/events.js','dist/examples/workspace/events.js'],
   ['/element-demo.js','dist/examples/workspace/element-demo.js'],
   ['/react-demo.js','dist/examples/workspace/react-demo.js'],
+  ['/host.js','dist/examples/workspace/host.js'],
+  ['/docs/index.html','dist/portal/index.html'],
+  ['/docs/style.css','dist/portal/style.css'],
   ['/main.js','dist/examples/workspace/main.js']
 ])
 const port = Number(process.env.PORT || 4173)
@@ -51,7 +54,7 @@ export function serve(port,root=process.env.RELEASE_DIR || 'dist/releases',deliv
         data=data.toString().replace('<head>','<head><meta name="delivery" content="'+encoded+'">')
       }
       res.writeHead(200, {
-        'Content-Type': path.endsWith('.json') ? 'application/json' : path === '/lab.css' ? 'text/css' : asset ? 'text/javascript' : 'text/html; charset=utf-8',
+        'Content-Type': path.endsWith('.json') ? 'application/json' : path.endsWith('.css') ? 'text/css' : path==='/docs/index.html' ? 'text/html; charset=utf-8' : asset ? 'text/javascript' : 'text/html; charset=utf-8',
         'Cache-Control':'no-store',
         'Content-Security-Policy':"default-src 'self'; script-src 'self' blob: 'sha256-R7Vc92Mc4NhXqssm/Bk3/nWfXmFbpqcCpSpZc/sJULI='; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; worker-src 'none'; connect-src 'self' "+[...connect].join(' ')
       }).end(data)

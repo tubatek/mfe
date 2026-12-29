@@ -20,7 +20,7 @@ Một sprint kéo dài một tháng. Sprint 5–16 là 12 tháng kế hoạch, g
 | 12 | [Phát hành từ xa](remote.md) | Đã diễn tập chữ ký, canary và rollback cục bộ. TT-12B chờ CDN thật được duyệt. |
 | 13 | [DevTools và hiệu năng](diagnostics.md) | Trace đã lọc dữ liệu, ngân sách tải, bộ nhớ và so sánh hồi quy |
 | 14 | [Bộ adapter](adapters.md) | React, Web Components, Angular, Vue và vanilla cùng qua một bộ hợp đồng |
-| 15 | SDK, portal và tích hợp | Mẫu tích hợp host, migration, quickstart độc lập và ma trận tương thích |
+| 15 | [SDK, portal và tích hợp](testing.md) | Mẫu tích hợp host, migration, ma trận tương thích và hai lượt quickstart độc lập đang chờ phản hồi |
 | 16 | RC và 1.0 | Khóa API, kiểm toán, diễn tập phục hồi, quyết định phát hành nội bộ |
 
 ## Nhịp làm việc

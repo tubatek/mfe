@@ -2,7 +2,7 @@
 
 ## Sprint 1 · MFE-01 to MFE-04
 
-Private design experiment. We wrote this API from the following use cases. Background reading includes [application lifecycles](https://single-spa.js.org/docs/building-applications/) and [browser modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules/Modules_on_the_web). Runtime code and tests are independently implemented. Vue is a development dependency for the adapter and Lab. No compatibility promise with third-party APIs.
+Private design experiment. We wrote this API from the following use cases. Background reading includes [browser modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules/Modules_on_the_web). Runtime code and tests are independently implemented. Vue is a development dependency for the adapter and Lab. No compatibility promise with third-party APIs.
 
 * MFE-01. One workspace owns one outlet. Only trusted local ESM loaders are registered by the host. No evaluation of user input, remote manifests, business data, credentials, cloud services or global router patches. Apps share the browser origin and are not security boundaries.
 * MFE-02. Before starting, validate unique lowercase IDs and non-overlapping route segments. Each activation receives its own root, URL and AbortSignal. Register partial work via onDispose. Return an optional final disposer. Synchronous disposers run once in reverse order even if another throws.

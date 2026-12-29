@@ -39,10 +39,10 @@ TT-13C,13,P0,Done,Maintainer,TT-13B,Performance gates,Record cold and warm basel
 TT-14A,14,P0,Done,Maintainer,TT-13C,React adapter,Pass strict mount cleanup and error recovery under repeated renders,tests/adapters.spec.mjs
 TT-14B,14,P0,Done,Maintainer,TT-14A,Custom Elements adapter,Connect disconnect and reuse elements without leaked handlers,tests/adapters.spec.mjs
 TT-14C,14,P0,Done,Maintainer,TT-14B,Angular adapter,Run all five adapter fixtures through the common lifecycle suite without adding core dependencies,docs/adapters.md + scripts/stress-adapters.mjs
-TT-15A,15,P0,Planned,Maintainer,TT-14C,Testing SDK,Validate external fixtures with documented positive and negative contracts,SDK sample project
-TT-15B,15,P0,Planned,Maintainer,TT-15A,Documentation portal,Build offline bilingual guides and migrate the prior preview with rollback,Migration exercise
-TT-15C,15,P0,Planned,Maintainer,TT-15B,Host integration,Demonstrate identity audit feature flag and permission ports with synthetic tenants and a fallback,Integration report
-TT-15D,15,P0,Planned,Founder,TT-15C MFE-09,Independent trials,Close preview feedback and rerun quickstart on two independent installations,Anonymized trial records
+TT-15A,15,P0,Done,Maintainer,TT-14C,Testing SDK,Validate external fixtures with documented positive and negative contracts,examples/sdk/fixture.mjs + tests/sdk.spec.mjs
+TT-15B,15,P0,Done,Maintainer,TT-15A,Documentation portal,Build offline bilingual guides and migrate the prior preview with rollback,docs/testing.md + scripts/migration.mjs
+TT-15C,15,P0,Done,Maintainer,TT-15B,Host integration,Demonstrate identity audit feature flag and permission ports with synthetic tenants and a fallback,docs/testing.md + examples/workspace/host.ts
+TT-15D,15,P0,Review,Founder,TT-15C MFE-09,Independent trials,Close preview feedback and rerun quickstart on two independent installations,docs/quickstart.md pending A and B
 TT-16A,16,P0,Planned,Maintainer,TT-15D,Release candidate,Freeze API and document browser adapter and manifest compatibility plus support window,RC changelog
 TT-16B,16,P0,Planned,Maintainer,TT-16A,Release rehearsal,Reproduce artifact from two clean builds and pass security SBOM rollback and three-engine suites,Release evidence bundle
 TT-16C,16,P0,Planned,Founder,TT-16B,Private v1.0 decision,Resolve all mandatory tickets and critical defects then record explicit go or hold decision,Signed release decision

@@ -6,14 +6,14 @@
 
 ## Architecture and ownership
 
-| Boundary | Implemented through S14 | Required before 1.0 |
+| Boundary | Implemented through S15 | Required before 1.0 |
 | --- | --- | --- |
 | Host and registry | Explicit registrations, one outlet, native History API, nested match, name lookup, async guards, [named slots](composition.md), per-widget retry, Lab focus and title policy | Verify remote widgets under sandbox policies |
 | Runtime | ESM activation, abort and cleanup, one retry, typed events, session maps, shared and private dependency resolution, resource scopes, versioned state and command contracts | Host permission ports and audit integration |
 | Adapters | [Vanilla, Vue, React, Custom Elements and Angular](adapters.md) with common browser lifecycle tests | External SDK trials and compatibility commitments |
 | Isolation | Trusted same-realm code, local session reset, CSP in Lab, scoped CSS, Shadow DOM, [sandbox bridge and capability revocation](permissions.md) | Hosted origin validation |
 | Delivery | Local immutable versions, single bundle, manifest schema 2, SHA-256, atomic pointer, [signed plans, canary and rollback](remote.md) on loopback | Approved CDN integration and edge recovery drill |
-| Tooling | Lab inspector, example apps, local runtime archive, SBOM, browser suite, [CLI with Vue and Vanilla templates](cli.md), [bounded trace export and performance gates](diagnostics.md) | Test SDK and docs portal |
+| Tooling | Lab inspector, example apps, local runtime archive, SBOM, browser suite, [CLI with Vue and Vanilla templates](cli.md), [bounded trace export and performance gates](diagnostics.md), [Testing SDK, offline guides and host ports](testing.md) | Independent user feedback and sign-off |
 | Host services | Demo tenant and local fixtures | Host ports for identity, permissions, configuration, feature flags, audit and telemetry. No credentials in modules |
 
 ### Target execution sequence

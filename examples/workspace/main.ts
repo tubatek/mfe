@@ -1,3 +1,4 @@
+import {reportHost} from './host.js'
 import {policies,labDependencies} from '../../packages/runtime/manifest.js'
 import { loader } from '../../packages/runtime/loader.js'
 import { createComposition, createWorkspace, type Transition, type Events } from '../../packages/runtime/index.js'
@@ -181,6 +182,12 @@ const integrations=createComposition<LabEvents>([
   {id:'draft',slot:'draft',label:'Custom Element',load:async()=>(await import('./element-demo.js')).draft}
 ])
 let role='viewer'
+let flag='enabled'
+const host=reportHost({
+  identity:()=>({tenant:select('tenant').value,locale:'en',role}),
+  enabled:()=>{if(flag==='offline')throw Error();return flag==='enabled'},
+  audit:decision=>{el('decision').textContent='Last decision · '+decision}
+})
 const workspace = createWorkspace<LabEvents>(el('outlet'), [
   {id:'integrations',path:'/integrations',load:async()=>integrations},
   {id:'access',path:'/access',load:async()=>({
@@ -195,6 +202,13 @@ const workspace = createWorkspace<LabEvents>(el('outlet'), [
       selector.add(new Option('Reviewer','reviewer'))
       selector.value=session.role!
       resources.listen(selector,'change',()=>{role=selector.value;resetSession()})
+      const toggle=document.createElement('select')
+      toggle.setAttribute('aria-label','Report feature')
+      for(const mode of ['enabled','disabled','offline'])toggle.add(new Option(mode,mode))
+      toggle.value=flag
+      resources.listen(toggle,'change',()=>{flag=toggle.value;resetSession()})
+      const audit=document.createElement('p')
+      audit.id='decision'
       const action=document.createElement('button')
       action.textContent='Read report'
       const result=document.createElement('p')
@@ -202,13 +216,13 @@ const workspace = createWorkspace<LabEvents>(el('outlet'), [
       result.textContent=permissions.allows('report.read')?'Allowed':'Denied'
       resources.listen(action,'click',()=>{
         void permissions.invoke('report.read',null).then(value=>{
-          if(!signal.aborted)result.textContent=String(value)
-        },()=>{if(!signal.aborted)result.textContent='Permission denied'})
+          if(!signal.aborted)result.textContent=host.record(true)==='allowed'?String(value):'Report unavailable'
+        },()=>{if(!signal.aborted)result.textContent=host.record(false)==='unavailable'?'Report unavailable':'Permission denied'})
       })
       const controls=document.createElement('div')
       controls.className='actions'
-      controls.append(selector,action)
-      root.append(title,description,controls,result)
+      controls.append(selector,toggle,action)
+      root.append(title,description,controls,result,audit)
     }
   })},
   {id:'board',path:'/board',load:async()=>board},
@@ -221,15 +235,8 @@ const workspace = createWorkspace<LabEvents>(el('outlet'), [
     {name:'legacy',path:'overview',beforeEnter:()=>'/projects'}
   ],load:loader<LabEvents>('projects',guard,verified,remote('projects'))}
 ], {
-  session: {tenant:select('tenant').value,locale:'en',role}, observe,
-  capabilities:[{
-    name:'report.read',
-    authorize:({session,path})=>path.length===1 && path[0]==='access' &&
-      session.tenant==='north' && session.role==='reviewer',
-    request:value=>value===null,
-    response:value=>typeof value==='string',
-    handle:()=> 'Sample report · 3 open tasks'
-  }],
+  session: host.identity(), observe,
+  capabilities:[host.capability],
   contracts,
   bind(events, _session, _signal, {shared,commands}) {
     el('matches').textContent='—'
@@ -319,7 +326,7 @@ function resetSession(){
   el('events').textContent = '0'
   select('filter').value = ''
   replacing = true
-  try { void workspace.switchSession({tenant:select('tenant').value,locale:'en',role}) }
+  try { void workspace.switchSession(host.identity()) }
   finally { replacing = false }
 }
 for (const [id,value] of [['theme','dark'],['density','compact']]) {

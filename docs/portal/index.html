@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TubaTek MFE · Developer guides</title>
+<link rel="stylesheet" href="./style.css">
+<main>
+<header><b>TubaTek / MFE</b><span>PRIVATE · {{version}}</span></header>
+<input id="en" type="radio" name="lang" checked><label for="en">English</label>
+<input id="vi" type="radio" name="lang"><label lang="vi" for="vi">Tiếng Việt</label>
+<section lang="en">
+<h1>Developer guides</h1>
+<p>From a clean checkout to a verified fixture. Use synthetic data throughout.</p>
+<article><h2>01　Start the Lab</h2>
+<p>Use Node 22+ and npm 11. In the repo root run</p>
+<pre>npm ci --ignore-scripts
+npm start</pre>
+<p>Open http://127.0.0.1:4173/contacts and search for Linh. Complete a task in Projects and return to Contacts. Check the filter, simulate load failure and retry.</p></article>
+<article><h2>02　Test an app</h2>
+<p>Run <code>npm run preview</code> and install the verified archive in a separate project. Bundle examples/sdk/fixture.mjs and invoke checkFixture on a fresh page at /contract.</p>
+<pre>import {runContract} from '@tubatek/mfe/testing'
+const result = await runContract(app)</pre>
+<p>Check result.ok. For render failures inspect the mounted root. For cleanup failures check disposers and subscriptions. Use rendered and released probes for app-specific assertions. Close the page on timeout.</p></article>
+<article><h2>03　Connect the host</h2>
+<p>At /access choose North Studio and Reviewer. Read the report and inspect the decision. Switch tenant to verify denial. Select offline to verify the unavailable fallback. Production APIs must enforce their own authorization.</p></article>
+<article><h2>04　Upgrade and roll back</h2>
+<p>Keep the verified Sprint 14 archive and lockfile. Run the command below with its path. It tests old → current → old in a disposable consumer. On failure restore the saved lockfile and archive and run npm ci --offline --ignore-scripts with a populated cache.</p></article>
+</section>
+<section lang="vi">
+<h1>Hướng dẫn phát triển</h1>
+<p>Từ bản cài sạch đến kiểm thử ứng dụng. Chỉ dùng dữ liệu giả lập.</p>
+<article><h2>01　Khởi động Lab</h2>
+<p>Dùng Node 22+ và npm 11. Chạy tại thư mục gốc của repo.</p>
+<pre>npm ci --ignore-scripts
+npm start</pre>
+<p>Mở http://127.0.0.1:4173/contacts và tìm Linh. Hoàn thành một việc tại Projects rồi quay lại Contacts. Kiểm tra bộ lọc, bấm Simulate load failure rồi thử lại.</p></article>
+<article><h2>02　Kiểm thử ứng dụng</h2>
+<p>Chạy <code>npm run preview</code> rồi cài gói đã xác minh vào dự án riêng. Đóng gói examples/sdk/fixture.mjs và gọi checkFixture trên trang mới tại /contract.</p>
+<pre>import {runContract} from '@tubatek/mfe/testing'
+const result = await runContract(app)</pre>
+<p>Kiểm tra result.ok. Nếu gặp render, kiểm tra DOM. Với cleanup, kiểm tra hàm dọn dẹp và đăng ký sự kiện. Dùng rendered và released để kiểm tra riêng từng app. Đóng trang khi hết thời gian.</p></article>
+<article><h2>03　Tích hợp host</h2>
+<p>Tại /access chọn North Studio và Reviewer. Đọc báo cáo và kiểm tra quyết định. Đổi tenant để xác nhận từ chối. Chọn offline để kiểm tra khi mất dịch vụ. API thực tế phải tự kiểm tra quyền.</p></article>
+<article><h2>04　Nâng cấp và khôi phục</h2>
+<p>Giữ gói Sprint 14 đã xác minh và lockfile. Chạy lệnh dưới với đường dẫn gói cũ để thử bản cũ → mới → cũ trong dự án tạm. Nếu lỗi, khôi phục lockfile và gói cũ rồi chạy npm ci --offline --ignore-scripts với cache đầy đủ.</p></article>
+</section>
+<pre>npm run test:migration -- path/to/tubatek-mfe-0.3.11-preview.1.tgz</pre>
+</main></html>

@@ -1,6 +1,6 @@
 # TubaTek MFE
 
-Private Sprint 14 Developer Preview · v0.3.11-preview.1 · TypeScript, native ESM and Vue 3.
+Private Sprint 15 Developer Preview · v0.3.12-preview.1 · TypeScript, native ESM and Vue 3.
 
 One shell runs a plain TypeScript Contacts app and a Vue Projects app. The core runtime has zero external package dependencies. The [framework adapters](docs/adapters.md) are optional. React loads on the Frameworks route. Angular runs in an isolated test fixture. All npm dependencies here are development dependencies. No public license or npm release yet.
 
@@ -12,7 +12,9 @@ The open-source plan covers the entire MFE repository, including all adapters, C
 
 [Blueprint](docs/blueprint.md) · [Roadmap to 1.0](docs/roadmap.md) · [Acceptance backlog](docs/backlog.csv) · [Advanced routing](docs/routing.md) · [Dependency sharing](docs/dependencies.md) · [Isolation and cleanup](docs/isolation.md) · [State and commands](docs/session-services.md)
 
-The v1.0 plan prioritizes framework completion. The current private preview includes shared state, typed commands, versioned session contracts, [Vue and Vanilla CLI templates](docs/cli.md), [multi-app composition](docs/composition.md), [permissions and sandbox](docs/permissions.md), [signed remote delivery](docs/remote.md), [diagnostics](docs/diagnostics.md) and [five framework integrations](docs/adapters.md) through Sprint 14. Independent trials and ownership review remain open.
+[Testing SDK, host integration and upgrade rehearsal](docs/testing.md) · [Offline developer guides](docs/portal/index.html) · Run npm run docs:build and open dist/portal/index.html. Run npm run test:sdk for a standalone Chromium consumer check.
+
+The v1.0 plan prioritizes framework completion. The current private preview includes shared state, typed commands, versioned session contracts, [Vue and Vanilla CLI templates](docs/cli.md), [multi-app composition](docs/composition.md), [permissions and sandbox](docs/permissions.md), [signed remote delivery](docs/remote.md), [diagnostics](docs/diagnostics.md) and [five framework integrations](docs/adapters.md) through Sprint 15. Independent trials and ownership review remain open.
 
 ## Run TubaTek Lab
 

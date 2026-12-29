@@ -12,7 +12,7 @@ const temp=mkdtempSync(join(tmpdir(),'tubatek-pack-'))
 const github=process.argv.includes('--github')
 const registry='https://npm.pkg.github.com'
 const out=resolve(github?'dist/github-packages':'dist/preview')
-const files=['remote.js','remote.d.ts','manifest.js','manifest.d.ts','permissions.js','permissions.d.ts','index.js','index.d.ts','events.js','events.d.ts','router.js','router.d.ts','dependencies.js','dependencies.d.ts','resources.js','resources.d.ts','services.js','services.d.ts']
+const files=['testing.js','testing.d.ts','remote.js','remote.d.ts','manifest.js','manifest.d.ts','permissions.js','permissions.d.ts','index.js','index.d.ts','events.js','events.d.ts','router.js','router.d.ts','dependencies.js','dependencies.d.ts','resources.js','resources.d.ts','services.js','services.d.ts']
 const npm=(cwd,...args)=>execFileSync(process.execPath,[process.env.npm_execpath,...args],
   {cwd,encoding:'utf8',env:{...process.env,npm_config_ignore_scripts:'true'}})
 
@@ -25,7 +25,7 @@ try {
   copyText('docs/consumer.md',join(stage,'README.md'))
   copyText('SECURITY.md',join(stage,'SECURITY.md'))
   const meta={name:pkg.name,version:pkg.version,private:true,license:'UNLICENSED',type:'module',
-    exports:{'.':{types:'./index.d.ts',import:'./index.js'}}}
+    exports:{'./testing':{types:'./testing.d.ts',import:'./testing.js'},'.':{types:'./index.d.ts',import:'./index.js'}}}
   if(github){
     assert.equal(pkg.name,'@tubatek/mfe')
     assert.match(pkg.version,/^\d+\.\d+\.\d+-preview\.\d+$/)
@@ -46,7 +46,7 @@ try {
     assert.deepEqual(readFileSync(join(consumer,'node_modules',pkg.name,file)),readFileSync(join(stage,file)))
   if (process.argv.includes('--scan'))
     execFileSync('gitleaks',['dir','--redact',stage],{stdio:'inherit'})
-  const source="import { createWorkspace, createDependencies } from '@tubatek/mfe'; if (typeof createWorkspace !== 'function' || typeof createDependencies !== 'function') throw Error('Missing export')"
+  const source="import { runContract } from '@tubatek/mfe/testing'; if(typeof runContract!=='function') throw Error(); import { createWorkspace, createDependencies } from '@tubatek/mfe'; if (typeof createWorkspace !== 'function' || typeof createDependencies !== 'function') throw Error('Missing export')"
   writeFileSync(join(consumer,'check.ts'),source)
   execFileSync(process.execPath,['--input-type=module','-e',source],{cwd:consumer})
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'--noEmit','--strict','--target','es2022','--module','NodeNext','check.ts'],{cwd:consumer})

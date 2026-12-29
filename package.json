@@ -1,6 +1,6 @@
 {
   "name": "@tubatek/mfe",
-  "version": "0.3.11-preview.1",
+  "version": "0.3.12-preview.1",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && esbuild examples/workspace/react-demo.ts --bundle --format=esm --target=es2022 --minify --outfile=dist/examples/workspace/react-demo.js && node release.mjs init",
+    "build": "tsc -p tsconfig.json && esbuild examples/workspace/react-demo.ts --bundle --format=esm --target=es2022 --minify --outfile=dist/examples/workspace/react-demo.js && node release.mjs init && npm run docs:build",
     "start": "npm run build && node server.mjs",
     "test": "npm run build && playwright test",
     "test:all": "npm run build && playwright test --browser all",
@@ -26,7 +26,10 @@
     "test:templates": "node scripts/test-templates.mjs",
     "test:gate": "node --test scripts/performance-gate.test.mjs",
     "perf:baseline": "node scripts/benchmark.mjs --baseline",
-    "perf:check": "node scripts/benchmark.mjs"
+    "perf:check": "node scripts/benchmark.mjs",
+    "docs:build": "node scripts/portal.mjs",
+    "test:sdk": "npm run preview && node scripts/migration.mjs --current-only",
+    "test:migration": "npm run preview && node scripts/migration.mjs"
   },
   "devDependencies": {
     "@angular/common": "21.2.28",
@@ -58,12 +61,18 @@
     "dist/packages/runtime/events.js",
     "dist/packages/runtime/events.d.ts",
     "SECURITY.md",
-    "docs/consumer.md"
+    "docs/consumer.md",
+    "dist/packages/runtime/testing.js",
+    "dist/packages/runtime/testing.d.ts"
   ],
   "exports": {
     ".": {
       "types": "./dist/packages/runtime/index.d.ts",
       "import": "./dist/packages/runtime/index.js"
+    },
+    "./testing": {
+      "types": "./dist/packages/runtime/testing.d.ts",
+      "import": "./dist/packages/runtime/testing.js"
     }
   },
   "bin": {

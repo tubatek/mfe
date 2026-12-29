@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.12-preview.1 - private
+- Add an optional browser Testing SDK and a consumer fixture with synthetic tenant checks.
+- Ship offline English and Vietnamese developer guides and an upgrade and rollback rehearsal.
+- Exercise identity, permissions, feature availability and audit decisions in the Lab.
+
 ## 0.3.11-preview.1 - private
 - Add React 19, Custom Elements and Angular 21 adapters and a five-way lifecycle suite.
 - Add a lazy Lab integration demo and an offline rehearsal for a restricted GitHub Packages runtime.
