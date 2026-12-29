@@ -1,0 +1,51 @@
+{
+  "strictGate": "REVIEW",
+  "edgeStatus": "not reported",
+  "results": [
+    {
+      "deployment": "4d0f86c4",
+      "browserCache": true,
+      "cache": "public, max-age=31536000, immutable",
+      "conditional": 304,
+      "previousConditional": null,
+      "edgeHit": false,
+      "origin": "https://tubatek-mfe-cache-trial.pages.dev",
+      "step": 1,
+      "tag": "W/\"6305e6c86ef33b7b33e2a32db0684929\"",
+      "edge": null,
+      "version": "1.0.0",
+      "hash": "c635c93aaa6be01f5cfd72e29b40d46d299cf2d6063e369eb9d0a11a4c08d09f",
+      "checked": "2026-12-29T18:40:25.168Z"
+    },
+    {
+      "deployment": "407d2dfc",
+      "browserCache": true,
+      "cache": "public, max-age=31536000, immutable",
+      "conditional": 304,
+      "previousConditional": 200,
+      "edgeHit": false,
+      "origin": "https://tubatek-mfe-cache-trial.pages.dev",
+      "step": 2,
+      "tag": "W/\"a0979682c19a69c0c3c45c1661b88c99\"",
+      "edge": null,
+      "version": "2.0.0",
+      "hash": "618fc17d56cfd52f061732ea4bdf07053225177bb8c2e827bcf180b12ad63de2",
+      "checked": "2026-12-29T18:41:53.033Z"
+    },
+    {
+      "deployment": "1f4b0e40",
+      "browserCache": true,
+      "cache": "public, max-age=31536000, immutable",
+      "conditional": 304,
+      "previousConditional": 200,
+      "edgeHit": false,
+      "origin": "https://tubatek-mfe-cache-trial.pages.dev",
+      "step": 3,
+      "tag": "W/\"fbe9a8545b3207ecf171fe7a74f0b5e6\"",
+      "edge": null,
+      "version": "1.0.0",
+      "hash": "c635c93aaa6be01f5cfd72e29b40d46d299cf2d6063e369eb9d0a11a4c08d09f",
+      "checked": "2026-12-29T18:43:28.673Z"
+    }
+  ]
+}

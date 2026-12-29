@@ -31,7 +31,7 @@ TT-11A,11,P0,Done,Maintainer,TT-10C,Permission context,Default deny and revoke s
 TT-11B,11,P0,Done,Maintainer,TT-11A,Sandbox bridge,Reject wrong source origin protocol and capability without exposing tokens,tests/permissions.spec.mjs
 TT-11C,11,P0,Done,Founder,TT-11B,Trust review,Review threat model and verify denial of undeclared services and payloads,docs/permissions.md
 TT-12A,12,P0,Done,Maintainer,TT-11C,Signed manifests,Verify trusted signatures expiry and key rotation before execution,tests/remote.spec.mjs
-TT-12B,12,P0,Pending,Maintainer,TT-12A,Static delivery,Exercise immutable caching and pointer revalidation on approved CDN with offline parity,docs/private-v1-review.md + scripts/pages-drill.mjs pending hosted run
+TT-12B,12,P0,Review,Maintainer,TT-12A,Static delivery,Exercise immutable caching and pointer revalidation on approved CDN with offline parity,docs/pages-evidence.json + docs/private-v1-review.md edge HIT unreported
 TT-12C,12,P0,Done,Maintainer,TT-12B,Canary and rollback,Keep cohorts stable and revert a failed rollout without changing healthy apps,docs/remote.md - local recovery timings
 TT-13A,13,P0,Done,Maintainer,TT-12C,Trace API,Export timings and safe reason codes without tenant or URL values,tests/diagnostics.spec.mjs
 TT-13B,13,P1,Done,Maintainer,TT-13A,DevTools,Inspect dependency graph slots guard outcomes and disposal through Lab,docs/diagnostics.png

@@ -83,7 +83,7 @@ async function checkLab(trust,version){
   }
 }
 
-export async function probe(root,step){
+export async function probe(root,step,observe=false){
   assert([1,2,3].includes(step))
   const trust=read(join(root,'trust.json'))
   const hosted=new URL(trust.origin).protocol==='https:'
@@ -112,6 +112,7 @@ export async function probe(root,step){
   }
   const load=signedDelivery('contacts',trust,'synthetic')
   const {release,data}=await load(options.signal)
+  assert.deepEqual(release,plan.stable)
   const path=assetPath(release)
   assert.deepEqual(Buffer.from(data),readFileSync(join(root,String(step),path)))
   const asset=await fetch(trust.origin+path,options)
@@ -125,10 +126,10 @@ export async function probe(root,step){
   const edge=asset.headers.get('cf-cache-status')
   if(hosted){
     assert(asset.headers.get('cf-ray'))
-    assert.equal(edge,'HIT','Repeat after the edge is warm')
+    if(!observe || edge!==null)assert.equal(edge,'HIT','Repeat after the edge is warm')
   }
   await checkLab(trust,release.version)
-  const result={browserCache:true,origin:trust.origin,step,tag,edge,version:release.version,hash:release.buildId,checked:new Date().toISOString()}
+  const result={browserCache:true,cache,conditional:304,previousConditional:step>1?200:null,edgeHit:edge==='HIT',origin:trust.origin,step,tag,edge,version:release.version,hash:release.buildId,checked:new Date().toISOString()}
   if(step===3)assert.equal(result.hash,read(join(root,'result-1.json')).hash)
   writeFileSync(join(root,'result-'+step+'.json'),JSON.stringify(result))
   return result
@@ -141,8 +142,8 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
     mkdirSync('dist',{recursive:true})
     console.log(await createDrill('dist',target))
   }else{
-    assert.equal(action,'probe')
+    assert(['probe','observe'].includes(action))
     assert.match(read(join(target,'trust.json')).origin,/^https:\/\/[a-z0-9-]+\.pages\.dev$/)
-    console.log(await probe(target,Number(step)))
+    console.log(await probe(target,Number(step),action==='observe'))
   }
 }

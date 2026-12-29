@@ -28,9 +28,23 @@ Registry quản lý phiên bản package. CDN phân phối tệp qua HTTPS. Tuba
 | [jsDelivr](https://www.jsdelivr.com/) | [Vue 3.5.48](https://cdn.jsdelivr.net/npm/vue@3.5.48/package.json) trả 200, immutable một năm và 304 với ETag trùng | [Vue 3](https://cdn.jsdelivr.net/npm/vue@3/package.json) trả 200, max-age 604800 và s-maxage 43200 | Hợp với module công khai cố định. Alias không đáp ứng yêu cầu tái xác thực mỗi lần mount. |
 | [UNPKG](https://unpkg.com/) | [Vue 3.5.48](https://unpkg.com/vue@3.5.48/package.json) trả 200, max-age 31536000, không thấy ETag trong HEAD | [Vue 3](https://unpkg.com/vue@3/package.json) trả 302 | Hợp với package npm công khai ghim phiên bản. Loader từ chối redirect. |
 | [GitHub Packages](https://docs.github.com/en/packages/learn-github-packages/introduction-to-github-packages) | Registry private yêu cầu xác thực và có hạn mức | Chỉ diễn tập đóng gói cục bộ | Không đưa token registry vào trình duyệt. |
-| [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/headers/) | Có thể cấu hình _headers riêng theo đường dẫn | Có thể giữ URL signed.json cố định qua các lần triển khai | Phương án chờ duyệt. Phải đo lại trên môi trường thật. |
+| [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/headers/) | Có thể cấu hình _headers riêng theo đường dẫn | Có thể giữ URL signed.json cố định qua các lần triển khai | Đã thử trên pages.dev. Xem kết quả dưới đây. |
 
-Đề xuất một dự án [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) riêng trên tài khoản Free với tên miền pages.dev mặc định. Chỉ dùng [tài sản tĩnh](https://developers.cloudflare.com/pages/functions/pricing/). Không kết nối GitHub, dùng Functions, cấu hình DNS, mua gói hay sử dụng Azure Front Door. Dừng nếu cần nâng cấp hoặc thanh toán. Chỉ được tải tệp thử công khai sau khi được duyệt. Tên dự án, URL, tệp thử và metadata ký số có thể được truy cập công khai.
+Đã tạo một dự án [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) riêng trên tài khoản Free với tên miền pages.dev mặc định. Chỉ dùng [tài sản tĩnh](https://developers.cloudflare.com/pages/functions/pricing/). Không kết nối GitHub, dùng Functions, cấu hình DNS, mua gói hay sử dụng Azure Front Door. Dừng nếu cần nâng cấp hoặc thanh toán. Chỉ được tải tệp thử công khai sau khi được duyệt. Tên dự án, URL, tệp thử và metadata ký số có thể được truy cập công khai.
+
+### Kết quả thực tế · Review
+
+[Ba bản triển khai](pages-evidence.json) dùng chung origin tubatek-mfe-cache-trial.pages.dev. Chỉ hai module hiển thị chuỗi giả lập và metadata đã ký được công khai. Không tải mã runtime hay khóa riêng. Khóa ký tạm chỉ tồn tại khi tạo snapshot. Thời hạn xác thực 24 giờ không tự xóa các tệp đã tải.
+
+| Revision | Deployment | Phiên bản | ETag hiện tại | ETag trước | Chromium |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 4d0f86c4 | 1.0.0 | 304 | — | Dùng lại module |
+| 2 | 407d2dfc | 2.0.0 | 304 | 200 | Dùng lại module |
+| 3 | 1f4b0e40 | 1.0.0 | 304 | 200 | Dùng lại module |
+
+Mỗi dòng ghi nhận lần kiểm tra thành công. Khi khởi tạo có phản hồi 522. Khi đổi phiên bản, các yêu cầu riêng lẻ cùng hostname có lúc nhận revision cũ hoặc 304 cho ETag trước. Sau rollback có một lần Chromium hết thời gian chờ 12 giây. Đo lại thành công, hash revision 3 trùng revision 1. Khi triển khai thực tế cần xác nhận phiên bản đã đồng bộ trước khi chuyển tiếp và giữ mức revision tối thiểu trên host để từ chối bản cũ.
+
+Phản hồi mang CF-Ray ở HKG và SIN nhưng không có CF-Cache-Status. Không có bằng chứng trực tiếp edge HIT. Lệnh probe vẫn yêu cầu HIT. Chế độ observe chỉ ghi bằng chứng khi thiếu header, không chấp nhận trạng thái MISS được báo rõ. Dùng cùng cú pháp bên dưới và thay probe bằng observe để chẩn đoán. Đây không phải kết quả đạt kiểm tra nghiêm ngặt. Chờ đánh giá tiêu chí này hoặc bằng chứng bổ sung.
 
 ### Chuẩn bị và kiểm tra ngoại tuyến
 
@@ -67,7 +81,7 @@ GitHub Issues không có issue mở tại lần kiểm tra ứng viên. Đây l�
 | Trường | Trạng thái |
 | --- | --- |
 | Kết quả A/B và xác nhận quyền | Chờ |
-| CDN thật | Chờ |
+| CDN thật | Đã chạy. Chờ xác nhận bằng chứng cache tại edge |
 | Commit stable, hash và báo cáo cuối | Chưa tạo |
 | Người duyệt, ngày, bằng chứng ký | Chưa có |
 | Quyết định của founder | Chưa ghi nhận |

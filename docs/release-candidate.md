@@ -11,7 +11,7 @@ The [acceptance backlog](backlog.csv) tracks technical evidence separately from 
 | Gate | Evidence still required | Owner |
 | --- | --- | --- |
 | MFE-09 | Review rights, provenance, notices and the independent trial records in [review](review.md) | Founder |
-| TT-12B | Exercise immutable asset caching, pointer revalidation and rollback on an approved real CDN. The existing [local rehearsal](remote.md) covers loopback only. | Maintainer |
+| TT-12B | Exercise immutable asset caching, pointer revalidation and rollback on an approved real CDN. The [hosted drill](private-v1-review.md) verified browser caching and rollback. Edge HIT remains unconfirmed. | Maintainer |
 | TT-15D | Two independent, unassisted [quickstarts](quickstart.md) within 15 minutes. Record anonymous feedback and retest fixes. | Founder |
 | TT-16C | Review the gates above, unresolved defects and final verification at a specific commit. Record the decision, approver, date and signed evidence. | Founder |
 
