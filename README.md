@@ -1,10 +1,10 @@
 # TubaTek MFE
 
-Private Sprint 1 preview · v0.1.0-alpha.1 · TypeScript and native ES modules.
+Private Sprint 2 preview · v0.2.0-alpha.1 · TypeScript, native ESM and Vue 3.
 
-A browser workspace that activates one trusted app per URL. The runtime has no package dependencies. TypeScript and Playwright are development tools. There is no npm release or public license yet.
+One shell runs a plain TypeScript Contacts app and a Vue Projects app. The core runtime has zero external package dependencies. Vue is required only for the adapter and the example. All npm dependencies here are development dependencies. No public license or npm release yet.
 
-## Run the lab
+## Run TubaTek Lab
 
 Use Node.js 22+ and npm. From the repository root run:
 
@@ -15,26 +15,49 @@ npm test
 npm start
 ```
 
-Open [the workspace](http://127.0.0.1:4173/contacts). Stop the dev server before running tests on the same port. Try typing a filter, switching to Projects, using browser history and simulating a failed import. Retry once or navigate away. Refresh resets sample state. No API or account required.
+Open [the workspace](http://127.0.0.1:4173/contacts). Set PORT to change the local server port. Tests require port 4173 to be free. For the full suite install the other two engines as well.
+
+```sh
+npx playwright install firefox webkit
+npm run test:all
+```
+
+The server only listens on loopback. It serves an allowlist of compiled modules, the Vue browser runtime, a stylesheet and the demo HTML. No CDN or API is used.
+
+## Try the lab
+
+1. Filter Contacts. Switch to Projects, complete a task, then go Back. Per-app state survives navigation.
+2. Set a 1.5 second loader delay, switch apps and change tenant. The new session gets a fresh cache and channel. All contact names and projects are local fixtures.
+3. Simulate a failure. Retry once or navigate elsewhere. The shell remains usable.
+4. Filter the timeline or clear it. Toggle dark theme and compact density independently. Touch devices keep larger targets.
+
+The inspector reports the last activation, live bus subscription count and application events received by the host. The rolling timeline keeps 60 entries, newest first. Timings are elapsed from navigation start, except disposal measured from cleanup start. Single-run timings include instrumentation and any artificial delay.
 
 ## Integration
 
 ```ts
 import { createWorkspace } from './packages/runtime/index.js'
+import type { LabEvents } from './examples/workspace/events.js'
 
-const app = createWorkspace(document.querySelector('main')!, [
+const app = createWorkspace<LabEvents>(document.querySelector('main')!, [
   { id: 'contacts', path: '/contacts', load: () => import('./examples/workspace/contacts.js') },
   { id: 'projects', path: '/projects', load: () => import('./examples/workspace/projects.js') }
-])
+], {
+  session: { tenant: 'north', locale: 'en' },
+  bind(events) {
+    events.on('projects.completed', ({ count }) => console.log(count))
+  }
+})
 await app.start()
 await app.open('/projects/42')
+await app.switchSession({ tenant: 'south', locale: 'vi' })
 app.stop()
 ```
 
-A trusted module exports activate(context). Its root stays detached until activation completes. Use signal for abortable work, onDispose for partial setup and an optional returned function for final teardown. Avoid module-level side effects. The shell isolates lifecycle failures, but cannot contain arbitrary JS, timers or rogue DOM writes.
-
-See [design and acceptance contract](docs/contract.md). The loopback server serves this demo only. Production hosting, Vue integration, independent remote deployments and publishing are out of scope for this sprint.
+See the [contract](docs/contract.md), [Vue example](examples/workspace/projects.ts), [typed events](examples/workspace/events.ts) and [compatibility tests](tests/check.spec.mjs). The loopback example resolves Vue with an import map. Consumers can use a bundler instead.
 
 ## Chạy thử bằng tiếng Việt
 
-Cài theo bốn lệnh trên. Mở Contacts, nhập bộ lọc rồi chuyển sang Projects. Dùng nút quay lại để kiểm tra bộ lọc. Chọn Simulate load failure rồi Retry để thử phục hồi. Không dùng dữ liệu khách hàng. Chạy npm test khi cổng 4173 đang trống.
+Cài các công cụ theo hướng dẫn trên. Trong Contacts, lọc danh sách và chuyển sang Projects. Thử hoàn thành một công việc rồi quay lại. Đổi North Studio sang South Studio để kiểm tra xóa dữ liệu phiên. Chọn Loader delay để mô phỏng mạng chậm hoặc Simulate load failure để thử phục hồi. Đây là bản thử nội bộ với dữ liệu giả. Không nhập dữ liệu khách hàng.
+
+Sprint 3 will test independent builds, versioned artifacts, integrity and rollback.

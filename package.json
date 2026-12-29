@@ -1,6 +1,6 @@
 {
   "name": "@tubatek/mfe",
-  "version": "0.1.0-alpha.1",
+  "version": "0.2.0-alpha.1",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -10,10 +10,13 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "npm run build && node server.mjs",
-    "test": "npm run build && playwright test"
+    "test": "npm run build && playwright test",
+    "test:all": "npm run build && playwright test --browser all"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.62.1",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vue": "3.5.48"
   }
 }

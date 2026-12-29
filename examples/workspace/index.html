@@ -1,25 +1,54 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TubaTek MFE · Workspace</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6f9;color:#16263e;font:16px/1.55 system-ui,sans-serif}
-header{background:#112442;color:white;padding:22px 6%;display:flex;gap:14px;align-items:center}
-strong{font-size:20px;letter-spacing:-.5px}header span{color:#adc1da}svg{width:30px}
-main{max-width:1024px;width:90%;margin:7vh auto}h1{font-size:clamp(28px,5vw,48px);line-height:1.15;letter-spacing:-.04em;margin:8px 0}
-p{color:#516178}small{font-weight:700;color:#185d54;letter-spacing:.1em}
-nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-nav{margin:32px 0 14px}button,a{border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
-button{background:#fff;border:1px solid #91a2b6;color:#18355e}
-a{color:#294567}a[aria-current=page]{background:#193e79;color:white}
-button:hover,a:hover{box-shadow:inset 0 0 0 2px #4885c6}
-#outlet{padding:clamp(18px,4vw,40px);border:1px solid #d8dfe7;border-radius:16px;background:white;min-height:245px}
-h2{margin:0}input{font:inherit;padding:10px;border:1px solid #8393a6;border-radius:6px;width:100%;max-width:320px;display:block;margin-top:6px}
-footer{justify-content:space-between;margin-top:20px;font-size:14px}output{font:14px monospace;color:#17584b;overflow-wrap:anywhere}
-</style>
-<header><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#70ebcb" d="M1 2h30v7H20v21h-8V9H1z"/><path fill="#68a5ff" d="M1 13h7v17H1zm23 0h7v17h-7z"/></svg><strong>TubaTek</strong><span>/ MFE Lab</span></header>
-<main><small>LOCAL WORKSPACE · 0.1</small><h1>Two apps, one shell</h1>
-<p>Switch between independent modules or simulate a loader failure. Nothing leaves this browser.</p>
-<nav aria-label="Workspace"><a href="/contacts">Contacts</a><a href="/projects">Projects</a></nav>
-<div id="outlet" aria-live="polite"></div>
-<footer><output id="status"></output><button id="fault">Simulate load failure</button></footer></main>
-<script type="module" src="/main.js"></script></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TubaTek Lab · Runtime inspector</title>
+<link rel="stylesheet" href="/lab.css">
+<script type="importmap">{"imports":{"vue":"/vue.js"}}</script>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 32 32" width="32" aria-hidden="true"><path fill="#65e0b1" d="M1 2h30l-5 7H19v21h-7V9H1z"/><path fill="#fff" d="M1 13h7v17H1zm22 0h7v17h-7z"/></svg>TubaTek <span>Lab</span></div>
+<div class="tools">
+<label class="company"><svg class="icon" aria-hidden="true"><use href="#office"/></svg><select id="tenant" aria-label="Demo tenant"><option value="north">North Studio</option><option value="south">South Studio</option></select></label>
+<button id="density" aria-label="Compact density" aria-pressed="false" title="Compact density"><svg class="icon" aria-hidden="true"><use href="#lines"/></svg></button>
+<button id="theme" aria-label="Dark theme" aria-pressed="false" title="Dark theme"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg></button>
+</div></div></header>
+<main class="wrap">
+<div class="heading bar"><div><div class="kicker">MICRO FRONTENDS　 /　 v0.2.0-alpha.1</div>
+<h1>Runtime lab</h1></div>
+<div class="actions"><button id="fault"><svg class="icon" aria-hidden="true"><use href="#bolt"/></svg>Simulate load failure</button>
+<button class="primary" id="reload"><svg class="icon" aria-hidden="true"><use href="#reload-icon"/></svg>Reload app</button></div></div>
+<p id="navigation-error" role="alert" hidden></p>
+<div class="layout">
+<div class="panel preview">
+<div class="bar tabs"><nav aria-label="Applications"><a href="/contacts"><svg class="icon" aria-hidden="true"><use href="#person"/></svg>Contacts</a>
+<a href="/projects"><svg class="icon" aria-hidden="true"><use href="#folder"/></svg>Projects</a></nav><span class="sample">Local demo</span></div>
+<div id="outlet" aria-live="polite"></div></div>
+<aside class="panel" aria-label="Runtime inspector">
+<div class="bar pane-title"><h2><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg>Inspector</h2><span id="phase" role="status"></span></div>
+<div class="inspect">
+<dl><dt>Active app</dt><dd id="app"></dd><dt>Framework</dt><dd id="framework"></dd>
+<dt>Route</dt><dd><code id="path"></code></dd><dt>Bus listeners</dt><dd id="listeners"></dd></dl>
+<div class="metrics"><div>Activation<strong id="duration"></strong></div><div>Bus events<strong id="events">0</strong></div></div>
+<label class="bar delay">Loader delay<select id="delay"><option value="0">None</option><option value="300">300 ms</option><option value="1500">1.5 s</option></select></label>
+</div></aside></div>
+<section class="panel log" aria-labelledby="timeline"><div class="bar pane-title">
+<h2 id="timeline"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>Lifecycle timeline</h2>
+<div class="actions"><select id="filter" aria-label="Filter timeline"><option value="">All apps</option><option value="contacts">Contacts</option><option value="projects">Projects</option></select><button id="clear">Clear</button></div></div>
+<div class="track" role="region" aria-label="Recent runtime events" tabindex="0"><table><thead><tr><th>Time (UTC)</th><th>Application</th><th>Event</th><th>Elapsed</th></tr></thead><tbody id="history"></tbody></table><p id="empty" hidden>No events to display.</p></div>
+</section><footer>Local fixtures only · Switching tenants resets the workspace and timeline.</footer>
+</main>
+<svg class="defs" aria-hidden="true"><defs>
+<symbol id="office" viewBox="0 0 24 24"><path d="M3 21h18M5 21V3h10v18m0-12h5v12M9 7h2m-2 4h2m-2 4h2"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></symbol>
+<symbol id="reload-icon" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 6V4h8l3 3h9v13H2z"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></symbol>
+<symbol id="lines" viewBox="0 0 24 24"><path d="M3 5h18M3 10h18M3 15h18M3 20h18"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+</defs></svg>
+<script type="module" src="/main.js"></script>
+</body></html>
