@@ -18,7 +18,7 @@ Một sprint kéo dài một tháng. Sprint 5–16 là 12 tháng kế hoạch, g
 | 10 | [Nhiều app đồng thời](composition.md) | Layout, slot, widget, lỗi cục bộ và điều hướng bằng bàn phím |
 | 11 | [Phân quyền và sandbox](permissions.md) | Thu hồi capability, bridge iframe, kiểm thử từ chối mặc định |
 | 12 | [Phát hành từ xa](remote.md) | Đã diễn tập chữ ký, canary và rollback cục bộ. TT-12B chờ CDN thật được duyệt. |
-| 13 | DevTools và hiệu năng | Trace đã lọc dữ liệu, ngân sách tải, bộ nhớ và so sánh hồi quy |
+| 13 | [DevTools và hiệu năng](diagnostics.md) | Trace đã lọc dữ liệu, ngân sách tải, bộ nhớ và so sánh hồi quy |
 | 14 | Bộ adapter hoàn chỉnh | React, Web Components, Angular, Vue và vanilla cùng qua một bộ hợp đồng |
 | 15 | SDK, portal và tích hợp | Mẫu tích hợp host, migration, quickstart độc lập và ma trận tương thích |
 | 16 | RC và 1.0 | Khóa API, kiểm toán, diễn tập phục hồi, quyết định phát hành nội bộ |

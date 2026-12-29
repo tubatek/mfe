@@ -63,11 +63,37 @@ interface Options<E extends object> {
 const matches = (prefix: string, path: string) =>
   path === prefix || path.startsWith(prefix + '/')
 
-function scope(app: string) {
+// The recorder is private to a workspace. No free-form strings cross the export boundary.
+type TraceCode = 'guard.allow'|'guard.redirect'|'guard.deny'|'guard.timeout'|'guard.error'|
+  'route.missing'|'navigation.error'|'load'|'activate'|'active'|'dispose'|
+  'load.error'|'activate.error'|'runtime.error'|'cleanup.error'|'retry'
+
+function diagnostics(){
+  const entries:{span:number,parent:number,index:number,code:TraceCode,ms:number}[]=[]
+  let next=0,dropped=0,generation=0
+  function span(index:number,parent=0){
+    const id=++next, epoch=generation
+    const start=performance.now()
+    function record(code:TraceCode,since=start){
+      if(epoch!==generation)return
+      if(entries.length===256){entries.shift();dropped++}
+      entries.push({span:id,parent,index,code,ms:Math.max(0,Math.round(performance.now()-since))})
+    }
+    return {record,child:(position:number):Span=>span(position,id)}
+  }
+  type Span={record:(code:TraceCode,since?:number)=>void,child:(position:number)=>Span}
+  function clear(){entries.length=0;dropped=0}
+  function reset(){generation++;next=0;clear()}
+  function snapshot(){return {schema:1,dropped,entries:entries.map(entry=>({...entry}))}}
+  return {span,reset,api:Object.freeze({clear,snapshot,exportJSON:()=>JSON.stringify(snapshot())})}
+}
+type TraceSpan=ReturnType<ReturnType<typeof diagnostics>['span']>
+
+function scope(app: string, span:TraceSpan) {
   const controller = new AbortController()
   const releases: Dispose[] = []
   function release(fn: Dispose) {
-    try { fn() } catch { console.warn('TubaTek MFE cleanup failed') }
+    try { fn() } catch { span.record('cleanup.error'); console.warn('TubaTek MFE cleanup failed') }
   }
   return {
     app,
@@ -77,8 +103,11 @@ function scope(app: string) {
       else releases.push(fn)
     },
     close() {
+      if(controller.signal.aborted)return
+      const since=performance.now()
       controller.abort()
       while (releases.length) release(releases.pop()!)
+      span.record('dispose',since)
     }
   }
 }
@@ -108,6 +137,7 @@ function sessionFor<E extends object>({tenant, locale, role}: Session, grants:Re
 export function createWorkspace<E extends object = {}>(
   outlet: HTMLElement, entries: readonly Registration<E>[], options: Options<E> = {}
 ) {
+  const recorder=diagnostics()
   const apps: Registration<E>[] = []
   for (const app of entries) {
     if (!/^[a-z][a-z0-9-]*$/.test(app.id) ||
@@ -157,7 +187,9 @@ export function createWorkspace<E extends object = {}>(
     const {signal}=request
     const seen=new Set<string>()
     const previousURL=location.href
-    function deny() {
+    const guardSpan=recorder.span(0)
+    function deny(reason:'guard.timeout'|'guard.deny'|'guard.error'='guard.deny') {
+      if(!signal.aborted)guardSpan.record(reason)
       if (signal.aborted) return
       if (mode==='location' || mode==='retry' || selected?.href!==location.pathname+location.search+location.hash) {
         const old=current
@@ -176,7 +208,7 @@ export function createWorkspace<E extends object = {}>(
         cancel=()=>resolve(false)
         signal.addEventListener('abort',cancel,{once:true})
         timer=window.setTimeout(()=>{
-          deny()
+          deny('guard.timeout')
           request.abort()
         },guardTimeout)
       })
@@ -199,6 +231,7 @@ export function createWorkspace<E extends object = {}>(
           const decision=typeof result==='object' ? await waitForGuard(result) : result
           if (signal.aborted) return
           if (typeof decision==='string') {
+            guardSpan.record('guard.redirect')
             url=local(decision)
             target=routes.resolve(url)
             if (!target) return deny()
@@ -206,7 +239,8 @@ export function createWorkspace<E extends object = {}>(
             break
           }
           if (decision!==true) return deny()
-        } catch { return deny() }
+          guardSpan.record('guard.allow')
+        } catch { return deny('guard.error') }
       }
       if (!redirected) break
     }
@@ -221,23 +255,29 @@ export function createWorkspace<E extends object = {}>(
   async function render(url: URL, target:ReturnType<typeof routes.resolve>, retried:boolean) {
     const app = target?.app
     const previous = current
-    const run = scope(app?.id ?? '')
+    const span=recorder.span(app?apps.findIndex(a=>a.id===app.id)+1:0)
+    const run = scope(app?.id ?? '',span)
+    if(retried)span.record('retry')
     current = run
     dispose(previous)
     if (run.signal.aborted) return
     const since = performance.now()
     if (!app || !target) {
+      span.record('route.missing')
       status('missing', 'Page not found')
       trace('', 'missing', since)
       return
     }
     status('loading', 'Loading…')
+    span.record('load')
+    let failure:TraceCode='load.error'
     trace(app.id, 'load', since)
     const host = document.createElement('section')
     host.dataset.app = app.id
     host.dataset.isolation = app.isolation ?? 'light'
     function fail() {
       if (run.signal.aborted) return
+      span.record(failure)
       run.close()
       if (current !== run) return
       status('error', 'App unavailable. ')
@@ -252,6 +292,8 @@ export function createWorkspace<E extends object = {}>(
     try {
       const module = await app.load(run.signal)
       if (run.signal.aborted) return
+      failure='activate.error'
+      span.record('activate')
       trace(app.id, 'activate', since)
       if (run.signal.aborted) return
       const tree=outlet.getRootNode()
@@ -265,12 +307,14 @@ export function createWorkspace<E extends object = {}>(
         session: session.info, state: session.state(app.id),
         events: session.bus.view(run.signal), fail: () => queueMicrotask(fail)
       }
-      owners.set(context,{session,path:[app.id]})
+      owners.set(context,{session,path:[app.id],span})
       run.onDispose(()=>owners.delete(context))
       const disposeApp = await module.activate(context)
       if (disposeApp) run.onDispose(disposeApp)
       if (run.signal.aborted) return
       outlet.replaceChildren(host)
+      failure='runtime.error'
+      span.record('active')
       status('active')
       trace(app.id, 'active', since)
     } catch { fail() }
@@ -278,6 +322,7 @@ export function createWorkspace<E extends object = {}>(
   const onPop = () => { void navigate(new URL(location.href),'location').catch(()=>{
     selected=undefined
     dispose(current)
+    recorder.span(0).record('navigation.error')
     status('error','Navigation unavailable')
     trace('', 'error', performance.now())
   }) }
@@ -285,6 +330,7 @@ export function createWorkspace<E extends object = {}>(
     if (phase === 'idle' || phase === 'stopped') throw new Error('Inactive workspace')
   }
   return {
+    diagnostics:recorder.api,
     href: routes.href,
     resolve(path:string) { return routes.resolve(local(path))?.route },
     get route() { return selected },
@@ -317,6 +363,7 @@ export function createWorkspace<E extends object = {}>(
       outlet.replaceChildren()
       session.clear()
       dispose(active)
+      recorder.reset()
       session = fresh
       bind()
       return navigate(new URL(location.href),'location')
@@ -330,6 +377,7 @@ export function createWorkspace<E extends object = {}>(
       status('stopped', '')
       session.clear()
       dispose(previous)
+      recorder.reset()
     }
   }
 }
@@ -341,7 +389,7 @@ export interface Widget<E extends object = {}> extends Omit<Registration<E>,'pat
 
 // Keep session authority in the host. Children receive revocable views only.
 type Owner<E extends object> = ReturnType<typeof sessionFor<E>>
-const owners=new WeakMap<object,{session:unknown,path:string[]}>()
+const owners=new WeakMap<object,{session:unknown,path:string[],span:TraceSpan}>()
 
 export function createComposition<E extends object = {}>(widgets:readonly Widget<E>[]):Application<E>{
   const names=new Set<string>()
@@ -360,11 +408,12 @@ export function createComposition<E extends object = {}>(widgets:readonly Widget
   return {activate(parent){
     const binding=owners.get(parent)
     if(!binding || parent.signal.aborted)throw Error('Inactive composition')
+    const parentSpan=binding.span
     const owner=binding.session as Owner<E>
     const grid=document.createElement('div')
     grid.dataset.composition=''
     parent.root.append(grid)
-    const starts=plan.map(widget=>{
+    const starts=plan.map((widget,index)=>{
       const path=[...binding.path,widget.slot,widget.id]
       const region=document.createElement('section')
       region.dataset.slot=widget.slot
@@ -379,11 +428,16 @@ export function createComposition<E extends object = {}>(widgets:readonly Widget
       parent.onDispose(()=>{current?.close();region.remove()})
       async function start(){
         if(parent.signal.aborted || (current && !current.signal.aborted))return
-        const run=current=scope(widget.id)
+        const span=parentSpan.child(index+1)
+        if(current)span.record('retry')
+        const run=current=scope(widget.id,span)
+        span.record('load')
+        let failure:TraceCode='load.error'
         region.dataset.phase='loading'
         body.textContent='Loading…'
         function fail(){
           if(run.signal.aborted)return
+          span.record(failure)
           const focused=region.contains(region.getRootNode() instanceof ShadowRoot ?
             (region.getRootNode() as ShadowRoot).activeElement : document.activeElement)
           run.close()
@@ -403,6 +457,8 @@ export function createComposition<E extends object = {}>(widgets:readonly Widget
         try{
           const app=await widget.load(run.signal)
           if(run.signal.aborted)return
+          failure='activate.error'
+          span.record('activate')
           const host=document.createElement('div')
           host.dataset.app=widget.id
           const tree=grid.getRootNode()
@@ -416,12 +472,14 @@ export function createComposition<E extends object = {}>(widgets:readonly Widget
             root,resources,url:new URL(parent.url),route:parent.route,signal:run.signal,
             onDispose:run.onDispose,fail:()=>queueMicrotask(fail)
           }
-          owners.set(ctx,{session:owner,path})
+          owners.set(ctx,{session:owner,path,span})
           run.onDispose(()=>owners.delete(ctx))
           const dispose=await app.activate(ctx)
           if(dispose)run.onDispose(dispose)
           if(run.signal.aborted)return
           body.replaceChildren(host)
+          failure='runtime.error'
+          span.record('active')
           region.dataset.phase='active'
         }catch{fail()}
       }

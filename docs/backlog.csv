@@ -33,9 +33,9 @@ TT-11C,11,P0,Done,Founder,TT-11B,Trust review,Review threat model and verify den
 TT-12A,12,P0,Done,Maintainer,TT-11C,Signed manifests,Verify trusted signatures expiry and key rotation before execution,tests/remote.spec.mjs
 TT-12B,12,P0,Pending,Maintainer,TT-12A,Static delivery,Exercise immutable caching and pointer revalidation on approved CDN with offline parity,docs/remote.md - local only pending approved CDN
 TT-12C,12,P0,Done,Maintainer,TT-12B,Canary and rollback,Keep cohorts stable and revert a failed rollout without changing healthy apps,docs/remote.md - local recovery timings
-TT-13A,13,P0,Planned,Maintainer,TT-12C,Trace API,Export timings and safe reason codes without tenant or URL values,Redaction fixtures
-TT-13B,13,P1,Planned,Maintainer,TT-13A,DevTools,Inspect dependency graph slots guard outcomes and disposal through Lab,Inspector screenshots
-TT-13C,13,P0,Planned,Maintainer,TT-13B,Performance gates,Record cold and warm baselines and flag over 20 percent median p95 regression across five equivalent runs,Benchmark report
+TT-13A,13,P0,Done,Maintainer,TT-12C,Trace API,Export timings and safe reason codes without tenant or URL values,tests/diagnostics.spec.mjs
+TT-13B,13,P1,Done,Maintainer,TT-13A,DevTools,Inspect dependency graph slots guard outcomes and disposal through Lab,docs/diagnostics.png
+TT-13C,13,P0,Done,Maintainer,TT-13B,Performance gates,Record cold and warm baselines and flag over 20 percent median p95 regression across five equivalent runs,docs/diagnostics.md + scripts/performance-gate.test.mjs
 TT-14A,14,P0,Planned,Maintainer,TT-13C,React adapter,Pass strict mount cleanup and error recovery under repeated renders,React contract
 TT-14B,14,P0,Planned,Maintainer,TT-14A,Custom Elements adapter,Connect disconnect and reuse elements without leaked handlers,Custom element contract
 TT-14C,14,P0,Planned,Maintainer,TT-14B,Angular adapter,Run all five adapter fixtures through the common lifecycle suite without adding core dependencies,Framework matrix

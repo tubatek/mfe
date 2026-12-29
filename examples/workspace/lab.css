@@ -125,3 +125,11 @@ code{font-size:13px;color:var(--action)}
 [data-slot][data-phase=error]{border-top-color:var(--error)}
 [data-slot][data-phase=error] button{margin-top:10px}
 @media(max-width:600px){nav{gap:8px;font-size:14px}nav .icon{display:none}}
+
+.diagnostics{margin-top:20px}
+.diagnostics .pane-title{flex-wrap:wrap;padding-block:12px}
+.diag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px;padding:20px 24px}
+.diag-grid>div{border-left:3px solid var(--line);padding-left:14px}
+.diag-grid strong{font-size:13px;color:var(--action)}
+.diag-grid p{white-space:pre-line;font:13px/1.7 ui-monospace,monospace;margin:4px 0;overflow-wrap:anywhere}
+@media(max-width:600px){.diag-grid{padding:14px}}

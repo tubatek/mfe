@@ -5,6 +5,18 @@
 <title>TubaTek Lab · Runtime inspector</title>
 <link rel="stylesheet" href="/lab.css">
 <script type="importmap">{"imports":{"vue":"/vue.js"}}</script>
+<link rel="modulepreload" href="/main.js">
+<link rel="modulepreload" href="/events.js">
+<link rel="modulepreload" href="/packages/runtime/index.js">
+<link rel="modulepreload" href="/packages/runtime/manifest.js">
+<link rel="modulepreload" href="/packages/runtime/loader.js">
+<link rel="modulepreload" href="/packages/runtime/remote.js">
+<link rel="modulepreload" href="/packages/runtime/dependencies.js">
+<link rel="modulepreload" href="/packages/runtime/permissions.js">
+<link rel="modulepreload" href="/packages/runtime/router.js">
+<link rel="modulepreload" href="/packages/runtime/resources.js">
+<link rel="modulepreload" href="/packages/runtime/services.js">
+<link rel="modulepreload" href="/packages/runtime/events.js">
 </head>
 <body>
 <header><div class="wrap bar">
@@ -15,7 +27,7 @@
 <button id="theme" aria-label="Dark theme" aria-pressed="false" title="Dark theme"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg></button>
 </div></div></header>
 <main class="wrap">
-<div class="heading bar"><div><div class="kicker">MICRO FRONTENDS　 /　 v0.3.9-preview.1</div>
+<div class="heading bar"><div><div class="kicker">MICRO FRONTENDS　 /　 v0.3.10-preview.1</div>
 <h1>Runtime lab</h1></div>
 <div class="actions"><button id="fault"><svg class="icon" aria-hidden="true"><use href="#bolt"/></svg>Simulate load failure</button>
 <button class="primary" id="reload"><svg class="icon" aria-hidden="true"><use href="#reload-icon"/></svg>Reload app</button></div></div>
@@ -34,9 +46,18 @@
 <div class="metrics"><div>Activation<strong id="duration"></strong></div><div>Bus events<strong id="events">0</strong></div></div>
 <label class="bar delay">Loader delay<select id="delay"><option value="0">None</option><option value="300">300 ms</option><option value="1500">1.5 s</option></select></label>
 </div></aside></div>
+<section class="panel diagnostics" aria-labelledby="diag-title">
+<div class="bar pane-title"><h2 id="diag-title">Runtime diagnostics</h2><button id="export-trace" class="primary">Export trace</button></div>
+<div class="diag-grid">
+<div><strong>Dependency graph</strong><p id="graph"></p></div>
+<div><strong>Board slots</strong><p id="slot-status"></p></div>
+<div><strong>Last guard</strong><p id="guard-status"></p><strong>Disposals</strong><p id="disposals"></p></div>
+<div><strong>Last failure</strong><p id="last-error"></p><strong>Trace buffer</strong><p id="buffer"></p></div>
+</div>
+</section>
 <section class="panel log" aria-labelledby="timeline"><div class="bar pane-title">
 <h2 id="timeline"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>Lifecycle timeline</h2>
-<div class="actions"><select id="filter" aria-label="Filter timeline"><option value="">All apps</option><option value="contacts">Contacts</option><option value="projects">Projects</option><option value="board">Board</option></select><button id="clear">Clear</button></div></div>
+<div class="actions"><select id="filter" aria-label="Filter timeline"><option value="">All apps</option><option value="contacts">Contacts</option><option value="projects">Projects</option><option value="board">Board</option><option value="access">Access</option></select><button id="clear">Clear</button></div></div>
 <div class="track" role="region" aria-label="Recent runtime events" tabindex="0"><table><thead><tr><th>Time (UTC)</th><th>Application</th><th>Event</th><th>Elapsed</th></tr></thead><tbody id="history"></tbody></table><p id="empty" hidden>No events to display.</p></div>
 </section><footer>Local fixtures only · Switching tenants or roles resets the workspace and timeline.</footer>
 </main>

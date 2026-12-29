@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.10-preview.1 - private
+- Add workspace diagnostics, bounded session-local JSON traces and Lab inspection of slots, guards, dependencies and disposal.
+- Add five-run Chromium latency and heap baselines with a 20 percent regression threshold.
+
 ## 0.3.9-preview.1 - private
 - Add signed remote delivery with pinned public keys, expiry, key overlap and revocation, stable cohort selection and conditional publication.
 - Exercise cache revalidation and timed per-app rollback with a loopback HTTP origin. Hosted CDN acceptance remains pending.

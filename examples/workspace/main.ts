@@ -1,3 +1,4 @@
+import {policies,labDependencies} from '../../packages/runtime/manifest.js'
 import { loader } from '../../packages/runtime/loader.js'
 import { createComposition, createWorkspace, type Transition, type Events } from '../../packages/runtime/index.js'
 import { matches, completed, completeTask, contracts, type LabEvents } from './events.js'
@@ -51,6 +52,7 @@ function record(app: string, step: string, ms?: number) {
   el('empty').hidden = !!body.rows.length
 }
 function observe({app,step,duration}:Transition) {
+  scheduleDiagnostics()
   if (step==='blocked' && workspace.phase!=='blocked') {
     const alert=el('navigation-error')
     alert.textContent='Navigation blocked. Project settings require North Studio.'
@@ -72,7 +74,7 @@ function observe({app,step,duration}:Transition) {
     el('framework').textContent = app === 'projects' ? 'Vue 3' : app ? 'TypeScript' : '—'
     el('isolation').textContent = phase==='active' ? (el('outlet').firstElementChild as HTMLElement).dataset.isolation! : '—'
     el('matched').textContent = workspace.route?.name ?? '—'
-    el('path').textContent = location.pathname
+    el('path').textContent = app && labels[app] ? '/'+app : '—'
     el('listeners').textContent = String(workspace.listeners)
     el('duration').textContent = step === 'active' ? duration.toFixed(1) + ' ms' : '—'
     for (const link of links) {
@@ -239,7 +241,7 @@ const workspace = createWorkspace<LabEvents>(el('outlet'), [
     for (const topic of ['contacts.filtered','projects.completed','app.ready'] as const) {
       events.on(topic, () => {
         el('events').textContent = String(++count)
-        record(location.pathname.split('/')[1],topic)
+        record(workspace.route?.app??'',topic)
       })
     }
   }
@@ -267,7 +269,42 @@ el('fault').onclick = () => {
   navigate(location.pathname.startsWith('/projects') ? '/contacts' : '/projects')
 }
 el('reload').onclick = () => { navigate(location.pathname + location.search + location.hash) }
-el('clear').onclick = () => { log.length=0; showLog() }
+const pins=labDependencies(()=>undefined).lock
+el('graph').textContent=Object.entries(policies).map(([id,needs])=>
+  labels[id]+' → '+(needs.map(n=>n.name+' '+pins.find(p=>p.name===n.name)?.version).join(', ')||'Standalone')
+).join('\n')
+let scheduled=false
+function scheduleDiagnostics(){
+  if(scheduled)return
+  scheduled=true
+  requestAnimationFrame(()=>{
+    scheduled=false
+    refreshDiagnostics()
+  })
+}
+function refreshDiagnostics(){
+  const {entries,dropped}=workspace.diagnostics.snapshot()
+  const recent=entries.reverse()
+  el('guard-status').textContent=recent.find(e=>e.code.startsWith('guard.'))?.code??'No guard run'
+  el('last-error').textContent=recent.find(e=>e.code.endsWith('.error'))?.code??'None'
+  el('disposals').textContent=String(entries.filter(e=>e.code==='dispose').length)
+  el('buffer').textContent=entries.length+' / 256 · '+dropped+' dropped'
+  const slots=Array.from(el('outlet').querySelectorAll<HTMLElement>('[data-slot]'))
+  el('slot-status').textContent=slots.map((slot,i)=>{
+    const state=['loading','active','error'].find(s=>s===slot.dataset.phase)??'unknown'
+    return (['Draft','Progress','Health'][i]??'Slot')+' · '+state
+  }).join('\n')||'No mounted slots'
+}
+new MutationObserver(scheduleDiagnostics).observe(el('outlet'),{subtree:true,attributes:true,attributeFilter:['data-phase']})
+el('export-trace').onclick=()=>{
+  const file=new Blob([workspace.diagnostics.exportJSON()],{type:'application/json'})
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(file)
+  link.download='tubatek-trace.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+el('clear').onclick = () => { workspace.diagnostics.clear(); refreshDiagnostics();log.length=0; showLog() }
 select('filter').onchange = showLog
 select('tenant').onchange = resetSession
 function resetSession(){
