@@ -63,7 +63,7 @@ Send requests with parent.postMessage(request, pinnedHostOrigin). IDs start at 1
 
 Reproduce with npm run build, npx playwright test tests/permissions.spec.mjs --browser all and node scripts/stress-permissions.mjs. The Chromium stress run alternates 250 role downgrades and 250 tenant switches with re-grants. On Windows 11 and Ubuntu 24.04 WSL2 each run observed 1,000 session replacements, 500 aborted handlers, 1,500 rejected promises and zero stale successes.
 
-Technical review completed for the private preview. Founder review remains open for TT-11C. No production identity provider, hosted extension or external security assessment was used.
+Technical review completed for the private preview. Founder approved TT-11C before Sprint 12 for the private preview. No production identity provider, hosted extension or external security assessment was used.
 
 Browser references include [postMessage](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage) and [iframe sandbox](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe).
 

@@ -1,3 +1,5 @@
+export {signedDelivery,verifyRollout,cohortBucket} from './remote.js'
+export type {Trust,Rollout,Envelope} from './remote.js'
 import {policy,type Capability,type Permissions} from './permissions.js'
 export {createSandbox} from './permissions.js'
 export type {Capability,Principal,Permissions,SandboxOptions} from './permissions.js'

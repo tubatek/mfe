@@ -2,6 +2,15 @@ import { loader } from '../../packages/runtime/loader.js'
 import { createComposition, createWorkspace, type Transition, type Events } from '../../packages/runtime/index.js'
 import { matches, completed, completeTask, contracts, type LabEvents } from './events.js'
 
+const delivery=document.querySelector<HTMLMetaElement>('meta[name=delivery]')
+const trust=delivery?JSON.parse(atob(delivery.content)):undefined
+function remote(id:string){
+  if(!trust || !Object.hasOwn(trust,id))return
+  const key='tubatek.cohort'
+  const cohort=localStorage.getItem(key)||crypto.randomUUID()
+  localStorage.setItem(key,cohort)
+  return {...trust[id],cohort}
+}
 const el = (id: string) => document.getElementById(id)!
 const select = (id: string) => el(id) as HTMLSelectElement
 const links = document.querySelectorAll('nav a')
@@ -196,14 +205,14 @@ const workspace = createWorkspace<LabEvents>(el('outlet'), [
     }
   })},
   {id:'board',path:'/board',load:async()=>board},
-  {id:'contacts',path:'/contacts',isolation:'scoped',styles:contactStyles,load:loader<LabEvents>('contacts',guard,verified)},
+  {id:'contacts',path:'/contacts',isolation:'scoped',styles:contactStyles,load:loader<LabEvents>('contacts',guard,verified,remote('contacts'))},
   {id:'projects',path:'/projects',isolation:'shadow',styles:projectStyles,routes:[
     {name:'project',path:':projectId',children:[
       {name:'tasks',path:'tasks',children:[{name:'task',path:':taskId'}]}
     ]},
     {name:'settings',path:'settings',beforeEnter:({session})=>session.tenant==='north'},
     {name:'legacy',path:'overview',beforeEnter:()=>'/projects'}
-  ],load:loader<LabEvents>('projects',guard,verified)}
+  ],load:loader<LabEvents>('projects',guard,verified,remote('projects'))}
 ], {
   session: {tenant:select('tenant').value,locale:'en',role}, observe,
   capabilities:[{

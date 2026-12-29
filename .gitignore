@@ -4,3 +4,9 @@ test-results/
 playwright-report/
 .env*
 *.log
+
+# Local release signing material
+*.pem
+*.key
+*.p12
+*.pfx

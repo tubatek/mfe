@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.9-preview.1 - private
+- Add signed remote delivery with pinned public keys, expiry, key overlap and revocation, stable cohort selection and conditional publication.
+- Exercise cache revalidation and timed per-app rollback with a loopback HTTP origin. Hosted CDN acceptance remains pending.
+
 ## 0.3.8-preview.1 - private
 - Add host-defined capabilities, role-aware session replacement and revocable app and widget handles.
 - Add a dedicated-origin iframe adapter, a two-origin test fixture and a local Access demo.

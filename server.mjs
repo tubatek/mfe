@@ -1,16 +1,27 @@
 import { pathToFileURL } from 'node:url'
 import http from 'node:http'
+import { checkOrigin } from './dist/packages/runtime/remote.js'
 import { readFile } from 'node:fs/promises'
 
 const assets = new Map([
-  ...['runtime/index','runtime/permissions','runtime/services','runtime/resources','runtime/dependencies','runtime/router','runtime/events','runtime/loader','runtime/manifest','vue/index'].map(name => ['/packages/'+name+'.js','dist/packages/'+name+'.js']),
+  ...['runtime/index','runtime/remote','runtime/permissions','runtime/services','runtime/resources','runtime/dependencies','runtime/router','runtime/events','runtime/loader','runtime/manifest','vue/index'].map(name => ['/packages/'+name+'.js','dist/packages/'+name+'.js']),
   ['/vue.js','node_modules/vue/dist/vue.runtime.esm-browser.prod.js'],
   ['/lab.css','examples/workspace/lab.css'],
   ['/events.js','dist/examples/workspace/events.js'],
   ['/main.js','dist/examples/workspace/main.js']
 ])
 const port = Number(process.env.PORT || 4173)
-export function serve(port,root=process.env.RELEASE_DIR || 'dist/releases') {
+export function serve(port,root=process.env.RELEASE_DIR || 'dist/releases',delivery) {
+  const connect=new Set()
+  const config={}
+  if(delivery){
+    if(!Object.keys(delivery).length)throw Error('Empty delivery config')
+    for(const [id,{origin,keys,minimum}] of Object.entries(delivery)){
+      if(!['contacts','projects'].includes(id))throw Error('Invalid remote app')
+      connect.add(checkOrigin(origin))
+      config[id]={origin,keys,minimum}
+    }
+  }
   return http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options','nosniff')
     res.setHeader('Referrer-Policy','no-referrer')
@@ -32,14 +43,18 @@ export function serve(port,root=process.env.RELEASE_DIR || 'dist/releases') {
       return
     }
     try {
-      const data = await readFile(asset || 'examples/workspace/index.html')
+      let data = await readFile(asset || 'examples/workspace/index.html')
+      if(!asset && delivery){
+        const encoded=Buffer.from(JSON.stringify(config)).toString('base64')
+        data=data.toString().replace('<head>','<head><meta name="delivery" content="'+encoded+'">')
+      }
       res.writeHead(200, {
         'Content-Type': path.endsWith('.json') ? 'application/json' : path === '/lab.css' ? 'text/css' : asset ? 'text/javascript' : 'text/html; charset=utf-8',
         'Cache-Control':'no-store',
-        'Content-Security-Policy':"default-src 'self'; script-src 'self' blob: 'sha256-R7Vc92Mc4NhXqssm/Bk3/nWfXmFbpqcCpSpZc/sJULI='; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; worker-src 'none'"
+        'Content-Security-Policy':"default-src 'self'; script-src 'self' blob: 'sha256-R7Vc92Mc4NhXqssm/Bk3/nWfXmFbpqcCpSpZc/sJULI='; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; worker-src 'none'; connect-src 'self' "+[...connect].join(' ')
       }).end(data)
     } catch { res.writeHead(release ? 404 : 500).end('Run npm run build') }
   }).listen(port,'127.0.0.1')
 }
 if (import.meta.url===pathToFileURL(process.argv[1]).href)
-  serve(port).on('listening',()=>console.log('TubaTek Lab http://127.0.0.1:'+port))
+  serve(port,undefined,process.env.TUBATEK_TRUST_FILE?JSON.parse(await readFile(process.env.TUBATEK_TRUST_FILE,'utf8')):undefined).on('listening',()=>console.log('TubaTek Lab http://127.0.0.1:'+port))

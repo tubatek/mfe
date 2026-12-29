@@ -29,10 +29,10 @@ TT-10B,10,P0,Done,Maintainer,TT-10A,Widget resilience,Fail or retry one slot whi
 TT-10C,10,P1,Done,Maintainer,TT-10B,Host navigation policy,Restore focus title and keyboard order through history changes,docs/composition.md + tests/composition.spec.mjs
 TT-11A,11,P0,Done,Maintainer,TT-10C,Permission context,Default deny and revoke stale handles on role and tenant changes,tests/permissions.spec.mjs + scripts/stress-permissions.mjs
 TT-11B,11,P0,Done,Maintainer,TT-11A,Sandbox bridge,Reject wrong source origin protocol and capability without exposing tokens,tests/permissions.spec.mjs
-TT-11C,11,P0,Review,Founder,TT-11B,Trust review,Review threat model and verify denial of undeclared services and payloads,docs/permissions.md
-TT-12A,12,P0,Planned,Maintainer,TT-11C,Signed manifests,Verify trusted signatures expiry and key rotation before execution,Offline verification fixtures
-TT-12B,12,P0,Planned,Maintainer,TT-12A,Static delivery,Exercise immutable caching and pointer revalidation on approved CDN with offline parity,CDN evidence
-TT-12C,12,P0,Planned,Maintainer,TT-12B,Canary and rollback,Keep cohorts stable and revert a failed rollout without changing healthy apps,Timed recovery report
+TT-11C,11,P0,Done,Founder,TT-11B,Trust review,Review threat model and verify denial of undeclared services and payloads,docs/permissions.md
+TT-12A,12,P0,Done,Maintainer,TT-11C,Signed manifests,Verify trusted signatures expiry and key rotation before execution,tests/remote.spec.mjs
+TT-12B,12,P0,Pending,Maintainer,TT-12A,Static delivery,Exercise immutable caching and pointer revalidation on approved CDN with offline parity,docs/remote.md - local only pending approved CDN
+TT-12C,12,P0,Done,Maintainer,TT-12B,Canary and rollback,Keep cohorts stable and revert a failed rollout without changing healthy apps,docs/remote.md - local recovery timings
 TT-13A,13,P0,Planned,Maintainer,TT-12C,Trace API,Export timings and safe reason codes without tenant or URL values,Redaction fixtures
 TT-13B,13,P1,Planned,Maintainer,TT-13A,DevTools,Inspect dependency graph slots guard outcomes and disposal through Lab,Inspector screenshots
 TT-13C,13,P0,Planned,Maintainer,TT-13B,Performance gates,Record cold and warm baselines and flag over 20 percent median p95 regression across five equivalent runs,Benchmark report
