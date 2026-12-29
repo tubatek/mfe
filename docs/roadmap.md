@@ -16,7 +16,7 @@ Một sprint kéo dài một tháng. Sprint 5–16 là 12 tháng kế hoạch, g
 | 8 | Giao tiếp và state | Command có timeout, store theo phiên, kiểm tra hợp đồng và thu hồi |
 | 9 | [CLI và templates](cli.md) | Tạo, chạy, build và kiểm thử dự án mẫu sạch bằng một quy trình |
 | 10 | [Nhiều app đồng thời](composition.md) | Layout, slot, widget, lỗi cục bộ và điều hướng bằng bàn phím |
-| 11 | Phân quyền và sandbox | Thu hồi capability, bridge iframe, kiểm thử từ chối mặc định |
+| 11 | [Phân quyền và sandbox](permissions.md) | Thu hồi capability, bridge iframe, kiểm thử từ chối mặc định |
 | 12 | Phát hành từ xa | Chữ ký, CDN, canary, rollback và diễn tập vận hành |
 | 13 | DevTools và hiệu năng | Trace đã lọc dữ liệu, ngân sách tải, bộ nhớ và so sánh hồi quy |
 | 14 | Bộ adapter hoàn chỉnh | React, Web Components, Angular, Vue và vanilla cùng qua một bộ hợp đồng |

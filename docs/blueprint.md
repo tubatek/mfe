@@ -6,12 +6,12 @@
 
 ## Architecture and ownership
 
-| Boundary | Implemented through S10 | Required before 1.0 |
+| Boundary | Implemented through S11 | Required before 1.0 |
 | --- | --- | --- |
 | Host and registry | Explicit registrations, one outlet, native History API, nested match, name lookup, async guards, [named slots](composition.md), per-widget retry, Lab focus and title policy | Verify remote widgets under sandbox policies |
 | Runtime | ESM activation, abort and cleanup, one retry, typed events, session maps, shared and private dependency resolution, resource scopes, versioned state and command contracts | Host permission ports and audit integration |
 | Adapters | Vanilla TypeScript, Vue 3 | React, Custom Elements and Angular adapters with a common conformance kit |
-| Isolation | Trusted same-realm code, local session reset, CSP in Lab, scoped CSS and Shadow DOM | Sandboxed cross-origin frame bridge, capability revocation |
+| Isolation | Trusted same-realm code, local session reset, CSP in Lab, scoped CSS, Shadow DOM, [sandbox bridge and capability revocation](permissions.md) | Founder trust review and hosted origin validation |
 | Delivery | Local immutable versions, single bundle, manifest schema 2, SHA-256, atomic pointer and rollback | Signed metadata, canary promotion, static CDN integration with offline rehearsal |
 | Tooling | Lab inspector, example apps, local runtime archive, SBOM, browser suite and [CLI with Vue and Vanilla templates](cli.md) | Test SDK, docs portal, trace export and performance budgets |
 | Host services | Demo tenant and local fixtures | Host ports for identity, permissions, configuration, feature flags, audit and telemetry. No credentials in modules |

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.8-preview.1 - private
+- Add host-defined capabilities, role-aware session replacement and revocable app and widget handles.
+- Add a dedicated-origin iframe adapter, a two-origin test fixture and a local Access demo.
+
 ## 0.3.7-preview.1 - private
 - Add createComposition and Widget for ordered, concurrent named slots with per-widget state, resource cleanup and retry.
 - Add the Lab Board with three local widgets, history focus restoration and keyboard checks.

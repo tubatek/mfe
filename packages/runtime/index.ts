@@ -1,3 +1,6 @@
+import {policy,type Capability,type Permissions} from './permissions.js'
+export {createSandbox} from './permissions.js'
+export type {Capability,Principal,Permissions,SandboxOptions} from './permissions.js'
 import { services, type Contracts, type SessionServices } from './services.js'
 export type { Slot, Command, Contracts, Invocation, SessionServices } from './services.js'
 import { mountScope, type Isolation, type Resources } from './resources.js'
@@ -12,10 +15,12 @@ export type { Events } from './events.js'
 export type Dispose = () => void
 export type Phase = 'idle' | 'loading' | 'active' | 'missing' | 'blocked' | 'error' | 'stopped'
 export interface Session {
+  role?: string
   tenant: string
   locale: string
 }
 export interface Context<E extends object = {}> extends SessionServices {
+  readonly permissions: Permissions
   root: HTMLElement
   resources: Resources
   url: URL
@@ -44,6 +49,7 @@ export interface Transition {
   duration: number
 }
 interface Options<E extends object> {
+  capabilities?: readonly Capability[]
   contracts?: Contracts
   guardTimeoutMs?: number
   beforeEach?: Guard
@@ -75,14 +81,14 @@ function scope(app: string) {
   }
 }
 
-function sessionFor<E extends object>({tenant, locale}: Session, contracts?:Contracts) {
-  if (!tenant.trim() || !locale.trim()) throw new Error('Invalid session')
+function sessionFor<E extends object>({tenant, locale, role}: Session, grants:ReturnType<typeof policy>, contracts?:Contracts) {
+  if ((role!==undefined && (typeof role!=='string'||!role.trim())) || !tenant.trim() || !locale.trim()) throw new Error('Invalid session')
   const appState = new Map<string, Map<string, unknown>>()
   const bus = channel<E>(contracts?.events)
   const controller = new AbortController()
-  const info=Object.freeze({tenant,locale})
+  const info=Object.freeze(role===undefined?{tenant,locale}:{tenant,locale,role})
   return {
-    info, services:services(info,controller.signal,contracts),
+    info, grants, services:services(info,controller.signal,contracts),
     bus, signal: controller.signal,
     state(id: string) {
       const values = appState.get(id) ?? new Map<string, unknown>()
@@ -117,7 +123,8 @@ export function createWorkspace<E extends object = {}>(
   const routes = router(apps)
   let selected: RouteMatch | undefined
   let pending: AbortController | undefined
-  let session = sessionFor<E>(options.session ?? {tenant:'local', locale:'en'},options.contracts)
+  const grants=policy(options.capabilities)
+  let session = sessionFor<E>(options.session ?? {tenant:'local', locale:'en'},grants,options.contracts)
   let current: ReturnType<typeof scope> | undefined
   let phase: Phase = 'idle'
   function bind() {
@@ -251,6 +258,7 @@ export function createWorkspace<E extends object = {}>(
       if (app.styles) resources.style(app.styles)
       const context:Context<E> = {
         ...session.services.view(run.signal),
+        permissions:grants(session.info,[app.id],run.signal,session.signal),
         root, resources, url, route:target.route, signal: run.signal, onDispose: run.onDispose,
         session: session.info, state: session.state(app.id),
         events: session.bus.view(run.signal), fail: () => queueMicrotask(fail)
@@ -298,7 +306,7 @@ export function createWorkspace<E extends object = {}>(
     },
     switchSession(next: Session) {
       requireActive()
-      const fresh = sessionFor<E>(next,options.contracts)
+      const fresh = sessionFor<E>(next,grants,options.contracts)
       pending?.abort()
       selected=undefined
       status('loading')
@@ -400,6 +408,7 @@ export function createComposition<E extends object = {}>(widgets:readonly Widget
             tree instanceof ShadowRoot?tree:document,run.signal,run.onDispose)
           if(widget.styles)resources.style(widget.styles)
           const ctx:Context<E>={
+            permissions:owner.grants(owner.info,path,run.signal,owner.signal),
             ...owner.services.view(run.signal),session:owner.info,events:owner.bus.view(run.signal),
             state:owner.state(JSON.stringify(path)),
             root,resources,url:new URL(parent.url),route:parent.route,signal:run.signal,

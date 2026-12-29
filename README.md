@@ -1,6 +1,6 @@
 # TubaTek MFE
 
-Private Sprint 10 Developer Preview · v0.3.7-preview.1 · TypeScript, native ESM and Vue 3.
+Private Sprint 11 Developer Preview · v0.3.8-preview.1 · TypeScript, native ESM and Vue 3.
 
 One shell runs a plain TypeScript Contacts app and a Vue Projects app. The core runtime has zero external package dependencies. Vue is required only for the adapter and the example. All npm dependencies here are development dependencies. No public license or npm release yet.
 
@@ -12,7 +12,7 @@ Only the core runtime is included in the local npm archive. Use the private sour
 
 [Blueprint](docs/blueprint.md) · [Roadmap to 1.0](docs/roadmap.md) · [Acceptance backlog](docs/backlog.csv) · [Advanced routing](docs/routing.md) · [Dependency sharing](docs/dependencies.md) · [Isolation and cleanup](docs/isolation.md) · [State and commands](docs/session-services.md)
 
-The v1.0 plan prioritizes framework completion. The current private preview includes shared state, typed commands, versioned session contracts, [Vue and Vanilla CLI templates](docs/cli.md) and [multi-app composition](docs/composition.md) through Sprint 10. Independent trials and ownership review remain open.
+The v1.0 plan prioritizes framework completion. The current private preview includes shared state, typed commands, versioned session contracts, [Vue and Vanilla CLI templates](docs/cli.md), [multi-app composition](docs/composition.md) and [permissions and sandbox](docs/permissions.md) through Sprint 11. Independent trials and ownership review remain open.
 
 ## Run TubaTek Lab
 
@@ -25,7 +25,7 @@ npm test
 npm start
 ```
 
-Open [the workspace](http://127.0.0.1:4173/contacts) or [Board](http://127.0.0.1:4173/board). Set PORT to change the local server port. Tests require port 4173 to be free. For the full suite install the other two engines as well.
+Open [the workspace](http://127.0.0.1:4173/contacts) or [Board](http://127.0.0.1:4173/board). Try the [Access demo](http://127.0.0.1:4173/access) to change mock roles. Set PORT to change the local server port. Tests require port 4173 to be free. For the full suite install the other two engines as well.
 
 ```sh
 npx playwright install firefox webkit

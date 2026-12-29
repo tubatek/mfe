@@ -7,3 +7,5 @@ Only the current private preview is evaluated. Report suspected issues directly 
 - Install with npm ci --ignore-scripts. Review new dependency sources, hooks, licenses, lockfile and SBOM before merging. The Lab requires the platform esbuild optional binary.
 - Run npm run verify on a trusted checkout with full Git history. Never grant external pull requests credentials, write access, cloud identity or publish permissions. Review untrusted changes before running scripts.
 - Stop release on a failed check. Investigate alerts with redacted output. Do not suppress findings globally. Rebuild from a reviewed commit and recheck integrity before resuming.
+
+See the [permissions and sandbox trust review](docs/permissions.md) for origin isolation, capability policy, session replacement, server enforcement and outstanding review.

@@ -10,7 +10,7 @@ assert.equal(pkg.private,true)
 assert.equal(pkg.license,'UNLICENSED')
 const temp=mkdtempSync(join(tmpdir(),'tubatek-pack-'))
 const out=resolve('dist/preview')
-const files=['index.js','index.d.ts','events.js','events.d.ts','router.js','router.d.ts','dependencies.js','dependencies.d.ts','resources.js','resources.d.ts','services.js','services.d.ts']
+const files=['permissions.js','permissions.d.ts','index.js','index.d.ts','events.js','events.d.ts','router.js','router.d.ts','dependencies.js','dependencies.d.ts','resources.js','resources.d.ts','services.js','services.d.ts']
 const npm=(cwd,...args)=>execFileSync(process.execPath,[process.env.npm_execpath,...args],
   {cwd,encoding:'utf8',env:{...process.env,npm_config_ignore_scripts:'true'}})
 

@@ -5,7 +5,7 @@ import { matches, completed, completeTask, contracts, type LabEvents } from './e
 const el = (id: string) => document.getElementById(id)!
 const select = (id: string) => el(id) as HTMLSelectElement
 const links = document.querySelectorAll('nav a')
-const labels: Record<string,string> = {contacts:'Contacts',projects:'Projects',board:'Board'}
+const labels: Record<string,string> = {contacts:'Contacts',projects:'Projects',board:'Board',access:'Access'}
 type RecordLine = { time: string; app: string; step: string; ms?: number }
 const log: RecordLine[] = []
 let count = 0
@@ -165,7 +165,36 @@ const board=createComposition<LabEvents>([
     }
   })}
 ])
+let role='viewer'
 const workspace = createWorkspace<LabEvents>(el('outlet'), [
+  {id:'access',path:'/access',load:async()=>({
+    activate({root,permissions,resources,session,signal}){
+      const title=document.createElement('h2')
+      title.textContent='Permission check'
+      const description=document.createElement('p')
+      description.textContent='Demo only · Reviewers at North Studio can read the sample report.'
+      const selector=document.createElement('select')
+      selector.setAttribute('aria-label','Demo role')
+      selector.add(new Option('Viewer','viewer'))
+      selector.add(new Option('Reviewer','reviewer'))
+      selector.value=session.role!
+      resources.listen(selector,'change',()=>{role=selector.value;resetSession()})
+      const action=document.createElement('button')
+      action.textContent='Read report'
+      const result=document.createElement('p')
+      result.setAttribute('role','status')
+      result.textContent=permissions.allows('report.read')?'Allowed':'Denied'
+      resources.listen(action,'click',()=>{
+        void permissions.invoke('report.read',null).then(value=>{
+          if(!signal.aborted)result.textContent=String(value)
+        },()=>{if(!signal.aborted)result.textContent='Permission denied'})
+      })
+      const controls=document.createElement('div')
+      controls.className='actions'
+      controls.append(selector,action)
+      root.append(title,description,controls,result)
+    }
+  })},
   {id:'board',path:'/board',load:async()=>board},
   {id:'contacts',path:'/contacts',isolation:'scoped',styles:contactStyles,load:loader<LabEvents>('contacts',guard,verified)},
   {id:'projects',path:'/projects',isolation:'shadow',styles:projectStyles,routes:[
@@ -176,7 +205,15 @@ const workspace = createWorkspace<LabEvents>(el('outlet'), [
     {name:'legacy',path:'overview',beforeEnter:()=>'/projects'}
   ],load:loader<LabEvents>('projects',guard,verified)}
 ], {
-  session: {tenant:select('tenant').value,locale:'en'}, observe,
+  session: {tenant:select('tenant').value,locale:'en',role}, observe,
+  capabilities:[{
+    name:'report.read',
+    authorize:({session,path})=>path.length===1 && path[0]==='access' &&
+      session.tenant==='north' && session.role==='reviewer',
+    request:value=>value===null,
+    response:value=>typeof value==='string',
+    handle:()=> 'Sample report · 3 open tasks'
+  }],
   contracts,
   bind(events, _session, _signal, {shared,commands}) {
     el('matches').textContent='—'
@@ -223,14 +260,15 @@ el('fault').onclick = () => {
 el('reload').onclick = () => { navigate(location.pathname + location.search + location.hash) }
 el('clear').onclick = () => { log.length=0; showLog() }
 select('filter').onchange = showLog
-select('tenant').onchange = () => {
+select('tenant').onchange = resetSession
+function resetSession(){
   log.length = 0
   showLog()
   count = 0
   el('events').textContent = '0'
   select('filter').value = ''
   replacing = true
-  try { void workspace.switchSession({tenant:select('tenant').value,locale:'en'}) }
+  try { void workspace.switchSession({tenant:select('tenant').value,locale:'en',role}) }
   finally { replacing = false }
 }
 for (const [id,value] of [['theme','dark'],['density','compact']]) {
