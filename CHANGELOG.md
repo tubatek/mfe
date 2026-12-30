@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.4
+
+- Avoid flashing the loading label on fast workspace switches. Slow transitions still show progress after 120 ms. Initial loads and route guards are unchanged.
+- Generate changelog and GitHub release notes from merged PRs ([#10](https://github.com/tubatek/mfe/pull/10))
+
+[Compare v1.1.3...v1.1.4](https://github.com/tubatek/mfe/compare/v1.1.3...v1.1.4)
+
 ## 1.1.3
 
 - Prepare release PRs from a patch, minor or major selection ([#8](https://github.com/tubatek/mfe/pull/8))

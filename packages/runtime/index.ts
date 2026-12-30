@@ -288,7 +288,17 @@ export function createWorkspace<E extends object = {}>(
       trace('', 'missing', since)
       return
     }
-    status('loading', 'Loading…')
+    // Clear outgoing content immediately, but avoid flashing a label on fast switches.
+    const switching = phase === 'active' && !!previous
+    status('loading', switching ? '' : 'Loading…')
+    let loadingTimer: ReturnType<typeof setTimeout> | undefined
+    if (switching) {
+      loadingTimer = setTimeout(() => {
+        if (current === run && !run.signal.aborted && phase === 'loading')
+          outlet.textContent = 'Loading…'
+      }, 120)
+      run.onDispose(() => clearTimeout(loadingTimer))
+    }
     span.record('load')
     let failure:TraceCode='load.error'
     trace(app.id, 'load', since)
@@ -352,7 +362,7 @@ export function createWorkspace<E extends object = {}>(
       span.record('active')
       status('active')
       trace(app.id, 'active', since)
-    } catch { fail() }
+    } catch { fail() } finally { clearTimeout(loadingTimer) }
   }
   // Traversal can fire popstate followed by hashchange for the same URL.
   let eventURL: string | undefined
