@@ -1,54 +1,54 @@
-# TubaTek MFE · Hồ sơ duyệt v1.0 nội bộ
+# TubaTek MFE · Internal v1.0 review
 
 > Historical sprint record. See [v1.0.0](stable.md) for current distribution, acceptance and licensing.
 
-**HOLD** · Ứng viên 1.0.0-rc.1 tại 03f0475. Chưa gắn tag chính thức. Giữ kho private và UNLICENSED. Duyệt nội bộ không cấp quyền mở kho, xuất bản registry hoặc phân phối ra ngoài.
+**HOLD** · Candidate 1.0.0-rc.1 at 03f0475 had no official tag. The repository remained private and UNLICENSED. Internal approval did not authorize public access, registry publication or external distribution.
 
-## MFE-09 · Quyền sử dụng và nguồn gốc
+## MFE-09 · Rights and provenance
 
-| Đã kiểm tra | Kết quả | Còn cần xác nhận |
+| Scope | Findings | Required follow-up |
 | --- | --- | --- |
-| Lịch sử đến 03f0475 | 16 commit có nhãn tác giả TubaTek. Không có chữ ký Git hoặc dòng Signed-off-by. | Founder xác nhận quyền sử dụng nội bộ đối với các đóng góp, mã có hỗ trợ AI, tên, hình ảnh và ràng buộc hợp đồng. Không ký lùi ngày. |
-| [Danh sách giấy phép](licenses.csv) và [SBOM](sbom.cdx.json) | 68 thành phần khóa phiên bản. 57 MIT, 5 Apache-2.0, 2 MPL-2.0 và 4 giấy phép khác. | Rà soát nghĩa vụ tương ứng với phạm vi sử dụng. Kiểm tra lại trước khi thay đổi phạm vi phân phối. |
-| [Gói runtime](rc-evidence.json) | 23 tệp, không có dependency npm khi chạy. Không gồm Lab, CLI, adapter hoặc bộ thử CDN. | Duyệt riêng phạm vi phát hành toàn bộ repo sau này. |
-| Lab và công cụ | Đã tìm thấy tệp giấy phép cài đặt của Vue, React, React DOM, scheduler, Angular core, RxJS và hai gói axe. React đóng gói trong Lab, Vue được nạp riêng. | Lưu thông báo cần thiết theo từng gói. Rà soát các tệp nhúng và phụ thuộc bắc cầu trước khi phân phối. |
+| History through 03f0475 | 16 commits attributed to TubaTek without signatures or Signed-off-by trailers | Founder to verify internal rights covering contributions, AI-assisted code, names, images and contractual restrictions. Never backdate approval. |
+| [Licenses](licenses.csv) and [SBOM](sbom.cdx.json) | 68 pinned components including 57 MIT, five Apache-2.0, two MPL-2.0 and four others | Review obligations for each distribution scope and repeat before expanding it. |
+| [Runtime archive](rc-evidence.json) | 23 files without runtime npm dependencies. Excludes Lab, CLI, adapters and CDN drills. | Review repository distribution separately. |
+| Lab and tooling | Installed licenses found for Vue, React, React DOM, scheduler, Angular core, RxJS and two axe packages. Lab bundles React and loads Vue separately. | Preserve required notices and review embedded files and transitive dependencies. |
 
-Chưa có xác nhận của chủ sở hữu. Xem [quy trình đóng góp](../CONTRIBUTING.md) và [phạm vi rà soát](review.md). Hoàn tất thêm hai lượt thử trước khi đóng MFE-09.
+Owner confirmation and two trials were outstanding for MFE-09. See [contribution guidelines](../CONTRIBUTING.md) and [review scope](review.md).
 
-## TT-15D · Hai lượt thử độc lập
+## TT-15D · Independent trials
 
-Dùng [hướng dẫn song ngữ và bảng A/B](quickstart.md). Mỗi người bắt đầu trên một bản cài sạch, tự thực hiện trong 15 phút. Ghi mã commit, OS, Node/npm, thời gian, kết quả lọc Linh, hoàn thành tác vụ, quay lại, Retry, vướng mắc và xác nhận không có trợ giúp. Không ghi tên, email, thông tin đăng nhập hoặc dữ liệu thật. Nếu lỗi, ghi cách sửa và kết quả thử lại. Hai lần chạy tự động không tính vào A/B. Không cấp quyền truy cập repo khi chưa được duyệt.
+Use the [quickstart and A/B table](quickstart.md). Each participant has 15 minutes on a clean installation. Record commit, OS, Node/npm, elapsed time, Linh filter, task completion, return navigation, Retry, blockers and confirmation of independent work. Record fixes and retests. Exclude identities, credentials and real data. Automated runs do not qualify. Obtain approval before granting access.
 
-## TT-12B · CDN miễn phí
+## TT-12B · Free CDN trial
 
-### Vì sao cân nhắc thêm dịch vụ lưu trữ tĩnh
+### Why evaluate static hosting?
 
-Registry quản lý phiên bản package. CDN phân phối tệp qua HTTPS. TubaTek cần tệp module bất biến và một con trỏ ký số cập nhật được ở cùng URL. Đã đo bằng HEAD chỉ đọc trên metadata Vue công khai. Các kết quả sau phản ánh điểm truy cập lúc thử, chưa nghiệm thu nội dung riêng của TubaTek.
+Registries manage package versions. CDNs serve files over HTTPS. We need immutable modules and an updatable signed pointer at a stable URL. Read-only HEAD requests against public Vue metadata measured endpoint behavior at the time of testing. TubaTek assets required separate validation.
 
-| Dịch vụ | URL cố định | URL chọn phiên bản | Đánh giá |
+| Service | Pinned URL | Version alias | Assessment |
 | --- | --- | --- | --- |
-| [jsDelivr](https://www.jsdelivr.com/) | [Vue 3.5.48](https://cdn.jsdelivr.net/npm/vue@3.5.48/package.json) trả 200, immutable một năm và 304 với ETag trùng | [Vue 3](https://cdn.jsdelivr.net/npm/vue@3/package.json) trả 200, max-age 604800 và s-maxage 43200 | Hợp với module công khai cố định. Alias không đáp ứng yêu cầu tái xác thực mỗi lần mount. |
-| [UNPKG](https://unpkg.com/) | [Vue 3.5.48](https://unpkg.com/vue@3.5.48/package.json) trả 200, max-age 31536000, không thấy ETag trong HEAD | [Vue 3](https://unpkg.com/vue@3/package.json) trả 302 | Hợp với package npm công khai ghim phiên bản. Loader từ chối redirect. |
-| [GitHub Packages](https://docs.github.com/en/packages/learn-github-packages/introduction-to-github-packages) | Registry private yêu cầu xác thực và có hạn mức | Chỉ diễn tập đóng gói cục bộ | Không đưa token registry vào trình duyệt. |
-| [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/headers/) | Có thể cấu hình _headers riêng theo đường dẫn | Có thể giữ URL signed.json cố định qua các lần triển khai | Đã thử trên pages.dev. Xem kết quả dưới đây. |
+| [jsDelivr](https://www.jsdelivr.com/) | [Vue 3.5.48](https://cdn.jsdelivr.net/npm/vue@3.5.48/package.json) returned 200, one year immutable and 304 on matching ETag | [Vue 3](https://cdn.jsdelivr.net/npm/vue@3/package.json) returned 200, max-age 604800 and s-maxage 43200 | Suitable for pinned public modules. Aliases lack per-mount revalidation. |
+| [UNPKG](https://unpkg.com/) | [Vue 3.5.48](https://unpkg.com/vue@3.5.48/package.json) returned 200, max-age 31536000 and no visible ETag | [Vue 3](https://unpkg.com/vue@3/package.json) returned 302 | Suitable for pinned public npm packages. The loader rejects redirects. |
+| [GitHub Packages](https://docs.github.com/en/packages/learn-github-packages/introduction-to-github-packages) | Private registry requires authentication and has quotas | Local packaging drill only | Keep registry tokens out of browsers. |
+| [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/headers/) | Per-path `_headers` | Stable `signed.json` across deployments | Tested on pages.dev below. |
 
-Đã tạo một dự án [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) riêng trên tài khoản Free với tên miền pages.dev mặc định. Chỉ dùng [tài sản tĩnh](https://developers.cloudflare.com/pages/functions/pricing/). Không kết nối GitHub, dùng Functions, cấu hình DNS, mua gói hay sử dụng Azure Front Door. Dừng nếu cần nâng cấp hoặc thanh toán. Chỉ được tải tệp thử công khai sau khi được duyệt. Tên dự án, URL, tệp thử và metadata ký số có thể được truy cập công khai.
+A dedicated free [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) project used the default pages.dev domain and [static assets](https://developers.cloudflare.com/pages/functions/pricing/) only. No GitHub connection, Functions, DNS changes, purchases or Azure Front Door. Stop if payment is required. Obtain approval before uploading public fixtures. Project identifiers, URLs, fixtures and signature metadata can become public.
 
-### Kết quả thực tế · Review
+### Observed results under review
 
-[Ba bản triển khai](pages-evidence.json) dùng chung origin tubatek-mfe-cache-trial.pages.dev. Chỉ hai module hiển thị chuỗi giả lập và metadata đã ký được công khai. Không tải mã runtime hay khóa riêng. Khóa ký tạm chỉ tồn tại khi tạo snapshot. Thời hạn xác thực 24 giờ không tự xóa các tệp đã tải.
+[Three deployments](pages-evidence.json) shared tubatek-mfe-cache-trial.pages.dev. Only two synthetic text modules and signed metadata were public. The runtime and ephemeral private key stayed local. The 24-hour validity window does not remove uploaded files.
 
-| Revision | Deployment | Phiên bản | ETag hiện tại | ETag trước | Chromium |
+| Revision | Deployment | Version | Current ETag | Previous ETag | Chromium |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 4d0f86c4 | 1.0.0 | 304 | — | Dùng lại module |
-| 2 | 407d2dfc | 2.0.0 | 304 | 200 | Dùng lại module |
-| 3 | 1f4b0e40 | 1.0.0 | 304 | 200 | Dùng lại module |
+| 1 | 4d0f86c4 | 1.0.0 | 304 | — | Reused module |
+| 2 | 407d2dfc | 2.0.0 | 304 | 200 | Reused module |
+| 3 | 1f4b0e40 | 1.0.0 | 304 | 200 | Reused module |
 
-Mỗi dòng ghi nhận lần kiểm tra thành công. Khi khởi tạo có phản hồi 522. Khi đổi phiên bản, các yêu cầu riêng lẻ cùng hostname có lúc nhận revision cũ hoặc 304 cho ETag trước. Sau rollback có một lần Chromium hết thời gian chờ 12 giây. Đo lại thành công, hash revision 3 trùng revision 1. Khi triển khai thực tế cần xác nhận phiên bản đã đồng bộ trước khi chuyển tiếp và giữ mức revision tối thiểu trên host để từ chối bản cũ.
+The table shows successful probes. Initial requests included a 522. During propagation the same hostname sometimes returned older revisions or 304 for the previous ETag. Chromium timed out once after 12 seconds during rollback. A retry succeeded and revision 3 matched the original hash. Confirm propagation before advancing and enforce a minimum revision on the host.
 
-Phản hồi mang CF-Ray ở HKG và SIN nhưng không có CF-Cache-Status. Không có bằng chứng trực tiếp edge HIT. Lệnh probe vẫn yêu cầu HIT. Chế độ observe chỉ ghi bằng chứng khi thiếu header, không chấp nhận trạng thái MISS được báo rõ. Dùng cùng cú pháp bên dưới và thay probe bằng observe để chẩn đoán. Đây không phải kết quả đạt kiểm tra nghiêm ngặt. Chờ đánh giá tiêu chí này hoặc bằng chứng bổ sung.
+CF-Ray identified HKG and SIN. Missing CF-Cache-Status left edge HIT unverified. `probe` requires HIT. Substitute `observe` to collect diagnostics when the header is absent. An explicit MISS still fails. Strict acceptance requires further evidence or review.
 
-### Chuẩn bị và kiểm tra ngoại tuyến
+### Offline preparation
 
 ~~~sh
 npm ci --ignore-scripts
@@ -57,15 +57,15 @@ npx playwright install chromium
 node --test scripts/pages-drill.test.mjs
 ~~~
 
-Bộ thử tạo hai module giả lập chỉ hiện chuỗi Cache probe, khóa tạm trong bộ nhớ và ba snapshot. Chỉ khóa công khai được lưu ở thư mục cha. Từng snapshot chứa hai module theo hash, signed.json và _headers. Không dùng source app, runtime, dữ liệu khách hàng hay secret thật. Mô phỏng từ chối byte bị sửa và con trỏ sai phiên bản. Thiết lập này kiểm tra đường đọc tĩnh. Quy trình ghi có điều kiện và xung đột ghi vẫn được kiểm tra riêng theo [remote](remote.md).
+The drill generates two synthetic Cache probe modules, an in-memory key and three snapshots. Only the public key persists in the parent directory. Each snapshot contains two hash-addressed modules, signed.json and _headers. No app source, runtime, customer data or live secrets are required. Tests reject altered bytes and incorrect pointer versions. See [remote delivery](remote.md) for conditional writes and conflicts.
 
-### Chỉ chạy sau khi duyệt công khai
+### After public upload approval
 
-1. Xác nhận tài khoản và dự án Pages Free dành riêng cho thử nghiệm. Dùng đúng origin HTTPS do Pages cấp. Tạo bộ mới cho từng lượt, hiệu lực tối đa 24 giờ.
-2. Chạy lệnh create bên dưới và giữ nguyên thư mục vừa tạo. Mỗi lần chỉ tải **nội dung của một thư mục con** 1, 2 hoặc 3 lên cùng origin chính. Không tải thư mục cha hoặc toàn bộ dist.
-3. Sau mỗi lần tải, chạy probe tương ứng và giữ kết quả cục bộ. Nếu edge chưa ấm, đợi và kiểm tra lại cùng bước. Không chuyển bước khi kết quả chưa đạt.
-4. Kiểm tra lần lượt 1.0.0 → 2.0.0 → 1.0.0 với revision tăng từ 1 lên 3. Chỉ chấp nhận tài sản có hash đúng, immutable một năm, CORS, Cloudflare HIT và pointer no-cache. ETag hiện tại phải cho 304, ETag trước đó phải trả 200 với nội dung mới. Phiên bản khôi phục phải có hash gốc.
-5. Probe tự chạy Lab trong Chromium, chuyển qua màn hình quyền rồi quay lại để xác nhận sử dụng cache trình duyệt. Đối chiếu hành vi phát lại với bài thử cục bộ. Lưu kết quả đã loại bỏ thông tin tài khoản, thời gian truyền, mã phản hồi và hash. Duyệt dọn dự án thử sau nghiệm thu. Không cam kết thu hồi bản sao công khai trong cache.
+1. Confirm the dedicated free Pages account and project. Use its exact HTTPS origin and fresh fixtures valid for up to 24 hours.
+2. Run `create` below. Preserve the generated tree. Upload only the **contents of one numbered directory** at a time to the same primary origin. Never upload the parent or all of dist.
+3. Run the matching probe after each upload and retain results locally. Wait for edge warmup and retry until the step passes.
+4. Verify 1.0.0 → 2.0.0 → 1.0.0 across revisions 1–3. Require correct hashes, one year immutable caching, CORS, Cloudflare HIT and a no-cache pointer. Expect 304 for the current ETag and 200 with fresh content for the previous one. Verify the original hash after rollback.
+5. The Chromium probe visits permissions and returns to check browser cache reuse. Compare replay behavior with local tests. Save sanitized timings, response codes and hashes. Obtain cleanup approval after acceptance. Public caches may retain copies.
 
 ~~~sh
 node scripts/pages-drill.mjs create https://PROJECT.pages.dev
@@ -74,18 +74,18 @@ node scripts/pages-drill.mjs probe dist/drill-XXXXXX 2
 node scripts/pages-drill.mjs probe dist/drill-XXXXXX 3
 ~~~
 
-Thay PROJECT bằng tên thực viết thường và XXXXXX bằng phần hậu tố do create trả về. Mỗi lệnh probe chỉ chạy sau lần tải snapshot tương ứng. [Tài liệu cache Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/) mô tả ETag và revalidation. Phải đo thực tế trên origin được phê duyệt.
+Replace PROJECT with the lowercase project name and XXXXXX with the generated suffix. Probe each snapshot after upload. Verify [Pages caching](https://developers.cloudflare.com/pages/configuration/serving-pages/) on the approved origin.
 
-## TT-16C · Quyết định cuối
+## TT-16C · Final decision
 
-GitHub Issues không có issue mở tại lần kiểm tra ứng viên. Đây là một nguồn thông tin để rà soát lỗi. Cần kiểm tra cả phản hồi A/B và kết quả CDN. Xem [báo cáo RC](release-candidate.md) về dao động hiệu năng. Chạy lại kiểm thử, quét secret, kiểm kê dependency, so sánh gói và diễn tập rollback trên commit phát hành cuối cùng. Bản stable đổi version phải có digest mới.
+No GitHub issues were open at candidate review. Also check trial feedback, CDN results and [RC performance variability](release-candidate.md). Repeat tests, secret scanning, dependency inventory, archive comparison and rollback on the final release commit. A stable version change requires a new digest.
 
-| Trường | Trạng thái |
+| Field | Status at review |
 | --- | --- |
-| Kết quả A/B và xác nhận quyền | Chờ |
-| CDN thật | Đã chạy. Chờ xác nhận bằng chứng cache tại edge |
-| Commit stable, hash và báo cáo cuối | Chưa tạo |
-| Người duyệt, ngày, bằng chứng ký | Chưa có |
-| Quyết định của founder | Chưa ghi nhận |
+| Trial results and rights | Pending |
+| Live CDN | Tested, edge cache evidence pending |
+| Stable commit, hash and report | Pending |
+| Approver, date and signature evidence | Pending |
+| Founder decision | Unrecorded |
 
-Sau khi các mục trên có bằng chứng, founder quyết định GO hoặc HOLD cho một commit cụ thể. Chỉ GO cho phép tạo tag stable nội bộ. Không tự động phát hành hoặc chuyển trạng thái dựa vào kết quả CI.
+Once evidence is available, the founder records GO or HOLD for a specific commit. Only GO permits an internal stable tag. CI alone cannot change status or authorize publication.
