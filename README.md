@@ -50,6 +50,12 @@ For a separate application, replace the inline loader with a dynamic import of a
 - [Vue and Vanilla CLI templates](docs/cli.md), [Testing SDK](docs/testing.md) and [offline guides](docs/portal/index.html)
 - [Blueprint](docs/blueprint.md), [roadmap](docs/roadmap.md) and [backlog](docs/backlog.csv)
 
+## Verify a release
+
+The [release workflow](.github/workflows/npm-publish.yml) compares the npm archive with `cdn/SHA256SUMS` on pull requests. Merge the reviewed archive checksum in `.github/npm-release.sha256` and publish the matching stable GitHub Release with its tarball and `SHA256SUMS`. Both events start checks on `main`. The release tag must match the version in `package.json`.
+
+Before npm publication, CI checks the release checksum list and every versioned jsDelivr file, then loads the verified modules in Chromium. If files are still propagating, CI retries downloads. A checksum mismatch stops publication. Inspect the tag and release assets before retrying on `main`. Existing npm versions are checked by anonymous installation without another upload.
+
 ## Run TubaTek Lab
 
 Use Node.js 24.11.1 and npm 11.18.0 to reproduce the release. From the repository root run:

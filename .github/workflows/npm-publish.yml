@@ -1,18 +1,43 @@
-name: Publish public npm package
+name: Verify jsDelivr and publish npm
 on:
   pull_request:
     branches: [main]
-    paths: [.github/npm-release.sha256, .github/workflows/npm-publish.yml]
+    paths: [.github/npm-release.sha256, .github/workflows/npm-publish.yml, scripts/verify-cdn.mjs]
   push:
     branches: [main]
     paths: [.github/npm-release.sha256]
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Stable release tag to check against main
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 jobs:
+  # Release events run on a tag. Keep OIDC and npm-public on main.
+  dispatch:
+    if: github.event_name == 'release' && github.repository == 'tubatek/mfe' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Start the main workflow for this stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh workflow run npm-publish.yml -R "$GITHUB_REPOSITORY" --ref main -f release_tag="$TAG"
+
   verify:
+    if: github.event_name != 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     outputs:
@@ -41,10 +66,13 @@ jobs:
       - run: npm run readiness -- --require-ready
       - run: npm run verify
       - name: Check reviewed archive and rehearse public upload
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
         id: package
         run: |
           version=$(node -p 'require("./package.json").version')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ -z "$RELEASE_TAG" || "$RELEASE_TAG" == "v$version" ]]
           file="tubatek-mfe-$version.tgz"
           cd dist/preview
           digest=$(sha256sum "$file" | cut -d' ' -f1)
@@ -55,6 +83,22 @@ jobs:
           npm publish "./$file" --dry-run --offline --ignore-scripts --access public --registry=https://registry.npmjs.org/
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Compare CDN manifest with npm archive
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          mkdir dist/preview-unpacked
+          tar -xzf "dist/preview/tubatek-mfe-$VERSION.tgz" -C dist/preview-unpacked
+          node scripts/verify-cdn.mjs --local
+      - name: Verify jsDelivr against release checksums and npm archive
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        timeout-minutes: 13
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          node scripts/verify-cdn.mjs
+          echo "Verified [jsDelivr v$VERSION](https://cdn.jsdelivr.net/gh/tubatek/mfe@v$VERSION/cdn/SHA256SUMS) against the npm archive and release checksums." >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     if: github.event_name != 'pull_request' && github.repository == 'tubatek/mfe' && github.ref == 'refs/heads/main'
