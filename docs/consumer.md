@@ -1,8 +1,8 @@
-# TubaTek MFE core - 1.1.0-alpha.2
+# TubaTek MFE core - 1.1.0
 
 This local package contains the browser runtime, optional testing entry point and its TypeScript declarations. TubaTek code is licensed under Apache-2.0. The core has no mandatory npm dependencies. The optional Vue entry uses your Vue 3.4+ peer. Lab, the server and the release CLI are separate. Use a modern browser and a bundler that resolves npm ESM imports. Serve a fallback to the host page for deep links.
 
-From the source checkout run npm run preview. In a separate project run npm install --ignore-scripts /path/to/dist/preview/tubatek-mfe-1.1.0-alpha.2.tgz. Compare its SHA-256 with the trusted build output before installation.
+From the source checkout run npm run preview. In a separate project run npm install --ignore-scripts /path/to/dist/preview/tubatek-mfe-1.1.0.tgz. Compare its SHA-256 with the trusted build output before installation.
 
 Mount a trusted application at /hello with an empty main element in the host.
 
@@ -115,3 +115,28 @@ recovery. Vue errors also reach the host when a plugin has installed an error ha
 
 Omit update to remount on every navigation. The original vueApp(ctx => component) factory
 remains available. Keep mutable state scoped to a single activation.
+
+## Native import maps
+
+A browser host can resolve bare module names with a native import map.
+Place the map before the first module script. Serve the complete versioned
+runtime directory so its relative imports resolve. These are example paths
+on your own origin. Use trusted immutable assets.
+
+```html
+<script type="importmap">
+{"imports":{"@tubatek/mfe":"/runtime/1.1.0/index.js","@tubatek/mfe/vue":"/runtime/1.1.0/vue.js","vue":"/vendor/vue.js","@example/orders":"/orders/3/app.js"}}
+</script>
+<main></main>
+<script type="module">
+  import { createWorkspace } from '@tubatek/mfe'
+  const host = createWorkspace(document.querySelector('main'), [
+    { id: 'orders', path: '/orders', load: () => import('@example/orders') }
+  ])
+  await host.start()
+</script>
+```
+
+The host owns URL resolution. Direct URL loaders work without a map.
+A bundler may resolve these imports at build time unless marked external.
+An import map alone does not verify application integrity or grant isolation.
