@@ -74,6 +74,12 @@ The [release workflow](.github/workflows/npm-publish.yml) tests the PR without p
 
 CI checks versioned jsDelivr files and browser imports before publishing to npm with OIDC. It then installs the exact npm version anonymously and checks integrity and exports. A failure after GitHub publication leaves the tag and assets in place. Retry failed jobs on the original run after resolving the cause. Existing tags are never moved. A manual run on `main` checks an existing release and can resume npm publication if the version is missing.
 
+## Navigation feedback
+
+The runtime removes the outgoing application immediately and reserves its rendered height while the next application loads. After 120 ms, a small spinner appears in the current text color. Fast loads finish without showing it. The spinner has an accessible Loading label and stays still when reduced motion is requested.
+
+Use `[data-mfe-pending]` to style the temporary container. Widget slots use the same delay independently. Success, failure, navigation away and workspace shutdown remove the indicator. Error messages and retry controls remain available.
+
 ## Run TubaTek Lab
 
 Use Node.js 24.11.1 and npm 11.18.0 to reproduce the release. From the repository root run:

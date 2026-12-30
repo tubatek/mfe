@@ -93,6 +93,46 @@ function diagnostics(){
 }
 type TraceSpan=ReturnType<ReturnType<typeof diagnostics>['span']>
 
+// Keep geometry, never the outgoing application's DOM or session data.
+function pendingView(container: HTMLElement, signal: AbortSignal, height = 0) {
+  const doc = container.ownerDocument
+  const placeholder = doc.createElement('div')
+  placeholder.dataset.mfePending = ''
+  if (height) placeholder.style.height = height + 'px'
+  container.replaceChildren(placeholder)
+  let motion: Animation | undefined
+  const timer = setTimeout(() => {
+    if (signal.aborted || placeholder.parentNode !== container) return
+    const frame = doc.createElement('div')
+    frame.setAttribute('role', 'status')
+    frame.setAttribute('aria-label', 'Loading')
+    frame.style.position = 'sticky'
+    frame.style.top = '0'
+    frame.style.display = 'grid'
+    frame.style.placeItems = 'center'
+    frame.style.height = height ? 'min(100%, 100vh)' : '48px'
+    const ring = doc.createElement('span')
+    ring.setAttribute('aria-hidden', 'true')
+    Object.assign(ring.style, {
+      boxSizing: 'border-box', width: '24px', height: '24px',
+      maxHeight: '100%', border: '3px solid currentColor', borderRightColor: 'transparent', borderRadius: '50%'
+    })
+    frame.append(ring)
+    placeholder.append(frame)
+    if (!doc.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      motion = ring.animate?.([{transform: 'rotate(0deg)'}, {transform: 'rotate(360deg)'}],
+        {duration: 800, iterations: Infinity})
+  }, 120)
+  function finish() {
+    clearTimeout(timer)
+    motion?.cancel()
+    signal.removeEventListener('abort', finish)
+    placeholder.remove()
+  }
+  signal.addEventListener('abort', finish, {once: true})
+  return finish
+}
+
 function scope(app: string, span:TraceSpan) {
   const controller = new AbortController()
   const releases: Dispose[] = []
@@ -278,6 +318,8 @@ export function createWorkspace<E extends object = {}>(
     const run = scope(app?.id ?? '',span)
     if(retried)span.record('retry')
     refresh=undefined
+    const height = previous && (phase === 'active' || phase === 'loading')
+      ? (outlet.firstElementChild as HTMLElement | null)?.offsetHeight : 0
     current = run
     dispose(previous)
     if (run.signal.aborted) return
@@ -288,17 +330,8 @@ export function createWorkspace<E extends object = {}>(
       trace('', 'missing', since)
       return
     }
-    // Clear outgoing content immediately, but avoid flashing a label on fast switches.
-    const switching = phase === 'active' && !!previous
-    status('loading', switching ? '' : 'Loading…')
-    let loadingTimer: ReturnType<typeof setTimeout> | undefined
-    if (switching) {
-      loadingTimer = setTimeout(() => {
-        if (current === run && !run.signal.aborted && phase === 'loading')
-          outlet.textContent = 'Loading…'
-      }, 120)
-      run.onDispose(() => clearTimeout(loadingTimer))
-    }
+    status('loading')
+    const finishLoading = pendingView(outlet, run.signal, height)
     span.record('load')
     let failure:TraceCode='load.error'
     trace(app.id, 'load', since)
@@ -362,7 +395,7 @@ export function createWorkspace<E extends object = {}>(
       span.record('active')
       status('active')
       trace(app.id, 'active', since)
-    } catch { fail() } finally { clearTimeout(loadingTimer) }
+    } catch { fail() } finally { finishLoading() }
   }
   // Traversal can fire popstate followed by hashchange for the same URL.
   let eventURL: string | undefined
@@ -496,7 +529,7 @@ export function createComposition<E extends object = {}>(widgets:readonly Widget
         span.record('load')
         let failure:TraceCode='load.error'
         region.dataset.phase='loading'
-        body.textContent='Loading…'
+        const finishLoading = pendingView(body, run.signal)
         function fail(){
           if(run.signal.aborted)return
           span.record(failure)
@@ -543,7 +576,7 @@ export function createComposition<E extends object = {}>(widgets:readonly Widget
           failure='runtime.error'
           span.record('active')
           region.dataset.phase='active'
-        }catch{fail()}
+        }catch{fail()}finally{finishLoading()}
       }
       return start
     })
