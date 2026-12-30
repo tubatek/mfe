@@ -54,13 +54,15 @@ For a separate application, replace the inline loader with a dynamic import of a
 
 1. Open [Prepare release PR](https://github.com/tubatek/mfe/actions/workflows/prepare-release.yml). Choose **Run workflow** on **main**, select **patch**, **minor** or **major**, and start the run.
 2. Follow the PR link in the run summary. The workflow links an existing release PR instead of opening a second one.
-3. Review the version, inventory, documentation, CDN files, checksum and CI results. Merge the PR when ready. The workflow never approves or merges its own PR.
+3. Review the changelog, version, inventory, documentation, CDN files, checksum and CI results. Merge the PR when ready. The workflow never approves or merges its own PR.
 
 The GitHub App opens the PR so that normal PR checks run. Its credential is scoped to the `release-pr` environment on `main`. The repository token pushes the generated branch. Only the later npm publication job requests an OIDC token. If `main` changes during preparation, start a fresh run. Close an unwanted release PR before choosing a different increment.
 
+The release PR adds a section to **CHANGELOG.md** using titles and links from PRs merged into main between the current version tag and the preparation commit. The release PR itself is excluded. Review or edit that section before merging. If other PRs land while the release PR is open, close it and prepare a fresh one to include those changes. GitHub Release notes use the reviewed section verbatim.
+
 ### Prepare locally
 
-Use Node.js 24.11.1 and npm 11.18.0 on a feature branch with dependencies installed.
+Use Node.js 24.11.1 and npm 11.18.0 on a feature branch with dependencies installed, the previous version tag and its Git history available, and access to the GitHub API.
 
 ```sh
 npm run bump -- patch
@@ -68,7 +70,7 @@ npm run bump -- patch
 
 Use `minor` or `major` for a larger change. Review the generated version, lockfile, SBOM, documentation, CDN files and `.github/npm-release.sha256`. Commit the changes together and open a PR to `main`. The command creates no commit or tag. Editing only the version string leaves the checksums and inventory out of date.
 
-The [release workflow](.github/workflows/npm-publish.yml) tests the PR without publishing. After a merged PR increases the stable version, CI rebuilds and verifies the archive, creates the GitHub tag and Release at the merge commit, generates release notes and attaches the archive, SHA-256 file, CDN checksums and SBOM.
+The [release workflow](.github/workflows/npm-publish.yml) tests the PR without publishing. After a merged PR increases the stable version, CI rebuilds and verifies the archive, creates the GitHub tag and Release at the merge commit, uses the changelog section as release notes and attaches the archive, SHA-256 file, CDN checksums and SBOM.
 
 CI checks versioned jsDelivr files and browser imports before publishing to npm with OIDC. It then installs the exact npm version anonymously and checks integrity and exports. A failure after GitHub publication leaves the tag and assets in place. Retry failed jobs on the original run after resolving the cause. Existing tags are never moved. A manual run on `main` checks an existing release and can resume npm publication if the version is missing.
 
