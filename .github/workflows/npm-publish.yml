@@ -1,0 +1,114 @@
+name: Publish public npm package
+on:
+  pull_request:
+    branches: [main]
+    paths: [.github/npm-release.sha256, .github/workflows/npm-publish.yml]
+  push:
+    branches: [main]
+    paths: [.github/npm-release.sha256]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      digest: ${{ steps.package.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.11.1
+      - run: npm install --global npm@11.18.0 --ignore-scripts
+      - run: npm ci --ignore-scripts --no-fund
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install checksum-verified Gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          base=https://github.com/gitleaks/gitleaks/releases/download/v8.24.3
+          file=gitleaks_8.24.3_linux_x64.tar.gz
+          curl -fsSLO "$base/$file"
+          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  $file" | sha256sum -c -
+          tar xzf "$file" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: npm run readiness -- --require-ready
+      - run: npm run verify
+      - name: Check reviewed archive and rehearse public upload
+        id: package
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          file="tubatek-mfe-$version.tgz"
+          cd dist/preview
+          digest=$(sha256sum "$file" | cut -d' ' -f1)
+          echo "$digest  $file" | diff - ../../.github/npm-release.sha256
+          tar xOf "$file" package/package.json | jq -e --arg v "$version" '
+            .name == "@tubatek/mfe" and .version == $v and
+            (.private or .scripts or .publishConfig or .dependencies or .bin | not)'
+          npm publish "./$file" --dry-run --offline --ignore-scripts --access public --registry=https://registry.npmjs.org/
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  publish:
+    if: github.event_name != 'pull_request' && github.repository == 'tubatek/mfe' && github.ref == 'refs/heads/main'
+    needs: verify
+    environment: npm-public
+    concurrency: npm-public
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      DIGEST: ${{ needs.verify.outputs.digest }}
+      NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.11.1
+      - run: npm install --global npm@11.18.0 --ignore-scripts
+      - name: Fetch matching stable release without executing repository code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="tubatek-mfe-$VERSION.tgz"
+          gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '(.isDraft or .isPrerelease) | not'
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p "$file"
+          echo "$DIGEST  $file" | sha256sum -c -
+          status=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@tubatek%2fmfe/$VERSION")
+          case "$status" in
+            200) echo "Already present. Checking installed package." ;;
+            404) echo "UPLOAD=true" >> "$GITHUB_ENV" ;;
+            *) exit 1 ;;
+          esac
+      - name: Publish via trusted publisher or initial environment credential
+        if: env.UPLOAD == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+        run: |
+          if [[ -n "$NODE_AUTH_TOKEN" ]]; then
+            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npm-bootstrap"
+            trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
+            echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+            npm whoami
+          fi
+          npm publish "./tubatek-mfe-$VERSION.tgz" --ignore-scripts --provenance --access public --tag latest
+      - name: Install anonymously and verify registry bytes and exports
+        run: |
+          mkdir consumer && cd consumer
+          echo '{"private":true}' > package.json
+          for attempt in {1..12}; do
+            if npm install --ignore-scripts --no-audit --no-fund --prefer-online --fetch-retries=0 "@tubatek/mfe@$VERSION"; then break; fi
+            sleep 5
+          done
+          expected="sha512-$(openssl dgst -sha512 -binary "../tubatek-mfe-$VERSION.tgz" | openssl base64 -A)"
+          jq -e --arg v "$VERSION" --arg hash "$expected" '.packages["node_modules/@tubatek/mfe"] | .version == $v and .integrity == $hash' package-lock.json
+          node --input-type=module -e 'import {createWorkspace} from "@tubatek/mfe"; import {runContract} from "@tubatek/mfe/testing"; if ([createWorkspace,runContract].some(x=>typeof x!=="function")) process.exit(1)'
