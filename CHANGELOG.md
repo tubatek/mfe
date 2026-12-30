@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+- Add TubaTek author, package description, keywords and project links to npm.
+- Document npm installation and the runtime, testing and optional Vue entry points.
+- Publish through GitHub Actions with npm Trusted Publishing. Runtime code and types are unchanged.
+
 ## 1.1.0
 - Add the optional Vue entry with per-mount plugins, asynchronous setup, route updates and cleanup.
 - Keep the original component factory. Vue stays an optional peer dependency.

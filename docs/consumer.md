@@ -1,8 +1,20 @@
-# TubaTek MFE core - 1.1.0
+# TubaTek MFE
 
-This local package contains the browser runtime, optional testing entry point and its TypeScript declarations. TubaTek code is licensed under Apache-2.0. The core has no mandatory npm dependencies. The optional Vue entry uses your Vue 3.4+ peer. Lab, the server and the release CLI are separate. Use a modern browser and a bundler that resolves npm ESM imports. Serve a fallback to the host page for deep links.
+TubaTek MFE lets one browser host route between independently deployed web apps. Each app controls how it mounts, updates and cleans up. The core ships as native ES modules with TypeScript declarations and no required runtime dependencies.
 
-From the source checkout run npm run preview. In a separate project run npm install --ignore-scripts /path/to/dist/preview/tubatek-mfe-1.1.0.tgz. Compare its SHA-256 with the trusted build output before installation.
+[Source](https://github.com/tubatek/mfe) · [Release notes](https://github.com/tubatek/mfe/releases/tag/v1.1.1) · [Issues](https://github.com/tubatek/mfe/issues) · [Apache-2.0](https://github.com/tubatek/mfe/blob/main/LICENSE)
+
+## Install
+
+```sh
+npm install @tubatek/mfe
+```
+
+Import the runtime from `@tubatek/mfe` and the contract test helpers from `@tubatek/mfe/testing`. For the optional `@tubatek/mfe/vue` adapter, install Vue 3.4 or later in the Vue 3 series.
+
+## Mount your first application
+
+Use a modern browser and an ESM bundler. Configure your server to return the host page for deep links.
 
 Mount a trusted application at /hello with an empty main element in the host.
 
@@ -29,7 +41,7 @@ All code runs with host privileges. Only load reviewed applications. Never use c
 
 Use the separate @tubatek/mfe/testing entry point in a disposable browser page at /contract. Call await runContract(app) and check result.ok. The SDK exercises two synthetic tenants. Only run trusted fixtures.
 
-## Advanced routing (development preview)
+## Advanced routing
 
 Register the root explicitly. Without fallback it matches only /. With fallback it also handles
 otherwise unclaimed paths. Prefixes match whole segments. Aliases share application identity,
@@ -125,7 +137,7 @@ on your own origin. Use trusted immutable assets.
 
 ```html
 <script type="importmap">
-{"imports":{"@tubatek/mfe":"/runtime/1.1.0/index.js","@tubatek/mfe/vue":"/runtime/1.1.0/vue.js","vue":"/vendor/vue.js","@example/orders":"/orders/3/app.js"}}
+{"imports":{"@tubatek/mfe":"/runtime/1.1.1/index.js","@tubatek/mfe/vue":"/runtime/1.1.1/vue.js","vue":"/vendor/vue.js","@example/orders":"/orders/3/app.js"}}
 </script>
 <main></main>
 <script type="module">
