@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+- Automate GitHub tags, release assets, jsDelivr checks and npm publication from merged version bumps.
+- Update installation examples to 1.1.2. Runtime code, public APIs and dependencies are unchanged.
+
 ## 1.1.1
 - Add TubaTek author, package description, keywords and project links to npm.
 - Document npm installation and the runtime, testing and optional Vue entry points.

@@ -2,7 +2,7 @@
 
 TubaTek MFE lets one browser host route between independently deployed web apps. Each app controls how it mounts, updates and cleans up. The core ships as native ES modules with TypeScript declarations and no required runtime dependencies.
 
-[Source](https://github.com/tubatek/mfe) · [Release notes](https://github.com/tubatek/mfe/releases/tag/v1.1.1) · [Issues](https://github.com/tubatek/mfe/issues) · [Apache-2.0](https://github.com/tubatek/mfe/blob/main/LICENSE)
+[Source](https://github.com/tubatek/mfe) · [Release notes](https://github.com/tubatek/mfe/releases/tag/v1.1.2) · [Issues](https://github.com/tubatek/mfe/issues) · [Apache-2.0](https://github.com/tubatek/mfe/blob/main/LICENSE)
 
 ## Install
 
@@ -137,7 +137,7 @@ on your own origin. Use trusted immutable assets.
 
 ```html
 <script type="importmap">
-{"imports":{"@tubatek/mfe":"/runtime/1.1.1/index.js","@tubatek/mfe/vue":"/runtime/1.1.1/vue.js","vue":"/vendor/vue.js","@example/orders":"/orders/3/app.js"}}
+{"imports":{"@tubatek/mfe":"/runtime/1.1.2/index.js","@tubatek/mfe/vue":"/runtime/1.1.2/vue.js","vue":"/vendor/vue.js","@example/orders":"/orders/3/app.js"}}
 </script>
 <main></main>
 <script type="module">
