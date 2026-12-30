@@ -69,6 +69,7 @@ jobs:
           const version=file=>JSON.parse(readFileSync(file)).version
           console.log('bump='+isBump(version(process.env.RUNNER_TEMP+'/previous.json'),version('package.json')))
           JS
+          fi
       - run: npm install --global npm@11.18.0 --ignore-scripts
       - run: npm ci --ignore-scripts --no-fund
       - run: npx playwright install --with-deps chromium firefox webkit
