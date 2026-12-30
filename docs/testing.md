@@ -4,9 +4,9 @@
 
 [Quickstart and feedback](quickstart.md) · [Runtime contract](contract.md) · [Integration matrix](adapters.md)
 
-## Host và app con
+## Host and child applications
 
-Host sở hữu định tuyến, phiên đăng nhập và quyền. Mỗi app con có thể nằm trong thư mục hoặc dự án riêng. Host bên dưới cần một phần tử main và máy chủ trả trang host cho đường dẫn /orders. Bản Lab dùng [workspace](../examples/workspace/main.ts) với các app Contacts và Projects.
+The host manages routing, authentication and permissions. Each app can live in its own directory or project. Provide a `main` element and serve the host page at `/orders`. The Lab [workspace](../examples/workspace/main.ts) mounts Contacts and Projects.
 
 ~~~js
 // host.js
@@ -14,23 +14,23 @@ import {createWorkspace} from '@tubatek/mfe'
 
 const workspace = createWorkspace(document.querySelector('main'), [
   {id:'orders', path:'/orders', load:()=>import('./orders.js')}
-], {session:{tenant:'demo',role:'viewer',locale:'vi'}})
+], {session:{tenant:'demo',role:'viewer',locale:'en'}})
 await workspace.start()
-// Khi gỡ host, gọi workspace.stop()
+// Call workspace.stop() when removing the host.
 ~~~
 
 ~~~js
 // orders.js
 export function activate({root,resources}) {
   const button = document.createElement('button')
-  button.textContent = 'Đơn hàng'
-  resources.listen(button,'click',()=>{ button.textContent = 'Đã chọn' })
+  button.textContent = 'Orders'
+  resources.listen(button,'click',()=>{ button.textContent = 'Selected' })
   root.append(button)
   return ()=>button.remove()
 }
 ~~~
 
-Tải app theo đường dẫn qua load. Hàm activate nhận vùng DOM riêng cho lần chạy đó. Dùng signal để hủy tác vụ mạng, onDispose để dọn tài nguyên đã tạo trước khi có lỗi. Đổi tenant hoặc vai trò qua workspace.switchSession. Xem [triển khai độc lập](remote.md) khi cần phát hành từng app theo phiên bản.
+Use `load` to resolve apps by path. Each call to `activate` receives a dedicated DOM container. Use `signal` to cancel requests and `onDispose` to release resources even if setup fails. Call `workspace.switchSession` when the tenant or role changes. See [independent deployments](remote.md) for per-app versioning.
 
 ## TT-15A · Browser contract
 

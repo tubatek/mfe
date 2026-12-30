@@ -4,7 +4,7 @@
 
 Use one host to route between independently released applications, mount widgets side by side and clean up resources when the active tenant changes. The runtime has no npm dependencies. Source integrations cover Vanilla, Vue, React, Angular and Custom Elements.
 
-[Release notes](CHANGELOG.md) · [Quickstart / Bắt đầu](docs/quickstart.md) · [Download runtime](https://github.com/tubatek/mfe/releases/download/v1.1.5/tubatek-mfe-1.1.5.tgz) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Release notes](CHANGELOG.md) · [Quickstart](docs/quickstart.md) · [Download runtime](https://github.com/tubatek/mfe/releases/download/v1.1.5/tubatek-mfe-1.1.5.tgz) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ## Install from npm
 
@@ -126,15 +126,15 @@ const app = createWorkspace<LabEvents>(document.querySelector('main')!, [
 })
 await app.start()
 await app.open('/projects/42')
-await app.switchSession({ tenant: 'south', locale: 'vi' })
+await app.switchSession({ tenant: 'south', locale: 'en' })
 app.stop()
 ```
 
 See the [contract](docs/contract.md), [Vue example](examples/workspace/projects.ts), [typed events](examples/workspace/events.ts) and [compatibility tests](tests/check.spec.mjs). The loopback example resolves Vue with an import map. Consumers can use a bundler instead.
 
-## Chạy thử bằng tiếng Việt
+## Try the workspace
 
-Cài các công cụ theo hướng dẫn trên. Trong Contacts, lọc danh sách và chuyển sang Projects. Thử hoàn thành một công việc rồi quay lại. Đổi North Studio sang South Studio để kiểm tra xóa dữ liệu phiên. Chọn Loader delay để mô phỏng mạng chậm hoặc Simulate load failure để thử phục hồi. Đây là bản thử với dữ liệu giả. Không nhập dữ liệu khách hàng.
+Filter Contacts, switch to Projects, complete a task and return. Switch from North Studio to South Studio to check that the session resets. Use **Loader delay** to simulate a slow connection or **Simulate load failure** to practice recovery. Use only demo data.
 
 ## Independent releases
 

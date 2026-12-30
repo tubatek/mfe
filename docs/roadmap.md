@@ -1,38 +1,39 @@
-# Roadmap · TubaTek MFE 1.0
+# TubaTek MFE 1.0 roadmap
 
-Một sprint kéo dài một tháng. Sprint 5–16 là 12 tháng kế hoạch, gồm Sprint 5. Không suy ra ngày phát hành từ số sprint. Ưu tiên MFE đến khi đạt chuẩn v1.0. Dùng Lab để kiểm chứng các tích hợp. Chưa chuyển hệ thống ERP đang chạy hoặc cấp tài nguyên cloud.
+This historical plan allocates one month per sprint. Sprints 5–16 span twelve months. Sprint numbers do not predict release dates. Validate integrations in the Lab before moving live ERP workloads or provisioning cloud resources.
 
-[Blueprint](blueprint.md) · [Backlog CSV](backlog.csv) · [Hướng dẫn trải nghiệm](quickstart.md)
+[Blueprint](blueprint.md) · [Backlog CSV](backlog.csv) · [Quickstart](quickstart.md)
 
-| Sprint | Kết quả bàn giao | Điều kiện nghiệm thu chính |
-| --- | --- | --- |
-| 1 | Runtime và lifecycle | Một root, dọn tác vụ cũ, deep link và retry |
-| 2 | Vue, event bus, Lab | Hai app, ba trình duyệt, 100 lượt chuyển ổn định |
-| 3 | Phát hành từng app | Nâng và phục hồi Contacts, hash Shell và Projects giữ nguyên |
-| 4 | Developer Preview nội bộ | SBOM, gói độc lập, kiểm tra bí mật. Còn hai lượt thử bên ngoài và duyệt quyền |
-| 5 | Advanced Routing | Route lồng, tham số, guard, redirect và lịch sử qua ba trình duyệt |
-| 6 | Chia sẻ dependency | Lập đồ thị phiên bản, kiểm tra singleton, cô lập xung đột trước khi chạy |
-| 7 | Cô lập CSS và tài nguyên | Kiểm tra style, focus, overlay, timer, observer khi tháo app |
-| 8 | Giao tiếp và state | Command có timeout, store theo phiên, kiểm tra hợp đồng và thu hồi |
-| 9 | [CLI và templates](cli.md) | Tạo, chạy, build và kiểm thử dự án mẫu sạch bằng một quy trình |
-| 10 | [Nhiều app đồng thời](composition.md) | Layout, slot, widget, lỗi cục bộ và điều hướng bằng bàn phím |
-| 11 | [Phân quyền và sandbox](permissions.md) | Thu hồi capability, bridge iframe, kiểm thử từ chối mặc định |
-| 12 | [Phát hành từ xa](remote.md) | Đã diễn tập chữ ký, canary và rollback cục bộ. TT-12B chờ CDN thật được duyệt. |
-| 13 | [DevTools và hiệu năng](diagnostics.md) | Trace đã lọc dữ liệu, ngân sách tải, bộ nhớ và so sánh hồi quy |
-| 14 | [Bộ adapter](adapters.md) | React, Web Components, Angular, Vue và vanilla cùng qua một bộ hợp đồng |
-| 15 | [SDK, portal và tích hợp](testing.md) | Mẫu tích hợp host, migration, ma trận tương thích và hai lượt quickstart độc lập đang chờ phản hồi |
-| 16 | [RC và 1.0](release-candidate.md) | Khóa API, kiểm toán, diễn tập phục hồi, quyết định phát hành nội bộ |
+| Sprint | Deliverable | Acceptance criteria |
+|---|---|---|
+| 1 | Runtime and lifecycle | Single root, cleanup, deep links and retries |
+| 2 | Vue, event bus and Lab | Two apps, three browsers and 100 stable switches |
+| 3 | Independent releases | Upgrade and restore Contacts without changing Shell or Projects hashes |
+| 4 | Internal preview | SBOM, standalone archive and secret scan. Two external trials and rights review pending at this stage |
+| 5 | Advanced routing | Nested routes, parameters, guards, redirects and history across three browsers |
+| 6 | Shared dependencies | Resolve versions, check singletons and isolate conflicts before execution |
+| 7 | CSS and resources | Check styles, focus, overlays, timers and observers after unmount |
+| 8 | Communication and state | Command timeouts, session stores, contract tests and revocation |
+| 9 | [CLI and templates](cli.md) | One workflow to create, run, build and test a clean sample |
+| 10 | [Concurrent apps](composition.md) | Layouts, slots, widgets, local failures and keyboard navigation |
+| 11 | [Permissions and sandbox](permissions.md) | Capability revocation, iframe bridge and default denial |
+| 12 | [Remote delivery](remote.md) | Local signature, canary and rollback drills. TT-12B required CDN approval |
+| 13 | [DevTools and performance](diagnostics.md) | Redacted traces, load budgets, memory and regression comparisons |
+| 14 | [Adapters](adapters.md) | Shared contract for React, Web Components, Angular, Vue and vanilla |
+| 15 | [SDK, portal and integration](testing.md) | Host example, migration, compatibility matrix and two independent trials pending feedback |
+| 16 | [RC and 1.0](release-candidate.md) | API freeze, audit, recovery drill and internal release decision |
 
-## Nhịp làm việc
+## Monthly cycle
 
-- Tuần 1 xác nhận đầu ra, thiết kế hợp đồng và viết ca lỗi trước.
-- Tuần 2 triển khai runtime cùng ví dụ dùng được trong Lab.
-- Tuần 3 kiểm thử sạch, chạy hồi quy, kiểm tra bảo mật và đo hiệu năng.
-- Tuần 4 demo cho founder, ghi bằng chứng và quyết định nhận, sửa hoặc dời. Hạng mục dời vẫn mở.
-- Founder quyết định phạm vi và nghiệm thu. AI hỗ trợ triển khai và tái hiện phép thử. Người thử độc lập tự ghi phản hồi. Không tự ký thay hoặc giả lập phản hồi người dùng.
+1. Define deliverables and contracts. Write failure cases first.
+2. Implement runtime changes and working Lab examples.
+3. Run clean installs, regression and security checks and performance measurements.
+4. Demonstrate results and record evidence. The founder accepts, requests changes or defers work. Deferred items stay open.
 
-## Các mốc bắt buộc
+The founder owns scope and acceptance. AI can implement and reproduce tests. Independent participants record their own feedback. Never simulate feedback or sign for someone else.
 
-**S8** hoàn thiện hợp đồng lõi. **S12** kiểm chứng tích hợp và phục hồi. **S15** hoàn thiện phần kỹ thuật trải nghiệm developer. **S16** chỉ gắn v1.0 khi mọi yêu cầu bắt buộc trong backlog đã có bằng chứng, không còn lỗi nghiêm trọng, kiểm thử sạch trên ba engine, kiểm tra bảo mật và phục hồi đạt, tài liệu nâng cấp đã thử và founder chấp thuận. Nếu chưa có môi trường CDN thật được duyệt thì ghi rõ còn thiếu nghiệm thu từ xa.
+## Milestones
 
-Dùng npm run readiness để đếm các mục Done và liệt kê các mục P0 còn mở. Trạng thái Done là có bằng chứng kỹ thuật, Review là chờ người xác nhận, Planned là chưa triển khai. Không dùng tỷ lệ phần trăm ước đoán. Theo dõi từng ID trong CSV. Mã MFE-01 đến MFE-09 kế thừa các sprint trước. Các ID TT-xx nằm riêng trong repo framework để không trùng mã tích hợp ERP. Bản [1.0.0](stable.md) dùng Apache-2.0 cho phần TubaTek sở hữu. TT-15D thuộc Public Preview và chưa có phản hồi A/B.
+S8 completes core contracts. S12 validates integration and recovery. S15 completes developer tooling. S16 requires evidence for mandatory items, no critical defects, clean runs on three engines, security and recovery checks, tested upgrade instructions and founder approval before tagging v1.0. Document any gaps in live CDN testing.
+
+Run `npm run readiness` for completed items and open P0s. Track evidence in the CSV. Done means technical evidence exists, Review awaits confirmation and Planned means work has yet to start. MFE-01 through MFE-09 are legacy IDs. TT IDs distinguish framework work from ERP integration. [1.0.0](stable.md) licenses TubaTek-owned work under Apache-2.0. TT-15D tracks outstanding Public Preview feedback.
