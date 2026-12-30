@@ -13,6 +13,8 @@
     "node": ">=22"
   },
   "scripts": {
+    "bump": "node scripts/bump.mjs",
+    "build:cdn": "tsc -p tsconfig.json && node scripts/cdn.mjs --write",
     "build": "tsc -p tsconfig.json && esbuild examples/workspace/react-demo.ts --bundle --format=esm --target=es2022 --minify --outfile=dist/examples/workspace/react-demo.js && node scripts/api.mjs && node scripts/cdn.mjs && node release.mjs init && npm run docs:build",
     "start": "npm run build && node server.mjs",
     "test": "npm run build && playwright test",

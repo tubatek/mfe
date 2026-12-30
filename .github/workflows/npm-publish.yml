@@ -1,11 +1,11 @@
-name: Verify jsDelivr and publish npm
+name: Release TubaTek MFE to GitHub, jsDelivr and npm
 on:
   pull_request:
     branches: [main]
-    paths: [.github/npm-release.sha256, .github/workflows/npm-publish.yml, scripts/verify-cdn.mjs]
+    paths: [package.json, .github/npm-release.sha256, .github/workflows/npm-publish.yml, scripts/verify-cdn.mjs, scripts/bump.mjs, scripts/preview.mjs, 'scripts/release-version*.mjs']
   push:
     branches: [main]
-    paths: [.github/npm-release.sha256]
+    paths: [package.json]
   release:
     types: [published]
   workflow_dispatch:
@@ -41,7 +41,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     outputs:
+      bump: ${{ steps.plan.outputs.bump }}
       version: ${{ steps.package.outputs.version }}
+      manifest: ${{ steps.assets.outputs.manifest }}
       digest: ${{ steps.package.outputs.digest }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -51,6 +53,23 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24.11.1
+      - name: Detect a stable version increase
+        id: plan
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          node --test scripts/release-version.test.mjs
+          if [[ -z "$BEFORE" ]]; then
+            echo 'bump=false' >> "$GITHUB_OUTPUT"
+          else
+            git show "$BEFORE:package.json" > "$RUNNER_TEMP/previous.json"
+            node --input-type=module <<'JS' >> "$GITHUB_OUTPUT"
+          import {readFileSync} from 'node:fs'
+          import {isBump} from './scripts/release-version.mjs'
+          const version=file=>JSON.parse(readFileSync(file)).version
+          console.log('bump='+isBump(version(process.env.RUNNER_TEMP+'/previous.json'),version('package.json')))
+          JS
+          fi
       - run: npm install --global npm@11.18.0 --ignore-scripts
       - run: npm ci --ignore-scripts --no-fund
       - run: npx playwright install --with-deps chromium firefox webkit
@@ -91,18 +110,96 @@ jobs:
           mkdir dist/preview-unpacked
           tar -xzf "dist/preview/tubatek-mfe-$VERSION.tgz" -C dist/preview-unpacked
           node scripts/verify-cdn.mjs --local
-      - name: Verify jsDelivr against release checksums and npm archive
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        timeout-minutes: 13
+      - name: Package verified release assets
         env:
           VERSION: ${{ steps.package.outputs.version }}
+        id: assets
         run: |
+          mkdir release-assets
+          file="tubatek-mfe-$VERSION.tgz"
+          cp "dist/preview/$file" "dist/preview/$file.sha256" docs/sbom.cdx.json cdn/SHA256SUMS release-assets/
+          cd release-assets
+          sha256sum -c "$file.sha256"
+          echo "manifest=$(sha256sum SHA256SUMS sbom.cdx.json "$file" "$file.sha256" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: release-assets
+          path: release-assets/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  release:
+    needs: verify
+    if: github.repository == 'tubatek/mfe' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.verify.outputs.bump == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: github-release-${{ needs.verify.outputs.version }}
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      MANIFEST: ${{ needs.verify.outputs.manifest }}
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: release-assets
+      - name: Create version tag and release from merged PR or verify existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$VERSION"
+          file="tubatek-mfe-$VERSION.tgz"
+          assets=(SHA256SUMS sbom.cdx.json "$file" "$file.sha256")
+          [[ "$(sha256sum "${assets[@]}" | sha256sum | cut -d' ' -f1)" == "$MANIFEST" ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            gh api "$repo/commits/$GITHUB_SHA/pulls" | jq -e --arg sha "$GITHUB_SHA" 'any(.[]; .merged_at and .base.ref=="main" and .merge_commit_sha==$sha)'
+            refs=$(gh api "$repo/git/matching-refs/tags/$tag")
+            if jq -e --arg ref "refs/tags/$tag" 'any(.[]; .ref==$ref)' <<< "$refs"; then
+              [[ "$(gh api "$repo/commits/$tag" --jq .sha)" == "$GITHUB_SHA" ]] || { echo "Refusing to move $tag"; exit 1; }
+            else
+              [[ "$(gh api "$repo/contents/package.json?ref=main" --jq .content | base64 -d | jq -r .version)" == "$VERSION" ]]
+              gh release create "$tag" "${assets[@]}" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TubaTek MFE $VERSION" --generate-notes
+            fi
+            [[ "$(gh api "$repo/commits/$tag" --jq .sha)" == "$GITHUB_SHA" ]]
+          fi
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '(.isDraft or .isPrerelease) | not'
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -D published -p SHA256SUMS -p sbom.cdx.json -p "$file" -p "$file.sha256"
+          for asset in "${assets[@]}"; do cmp "$asset" "published/$asset"; done
+
+  cdn:
+    needs: [verify, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.11.1
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: release-assets
+          path: dist/preview
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Verify jsDelivr against release checksums and npm archive
+        run: |
+          mkdir dist/preview-unpacked
+          tar -xzf "dist/preview/tubatek-mfe-$VERSION.tgz" -C dist/preview-unpacked
           node scripts/verify-cdn.mjs
           echo "Verified [jsDelivr v$VERSION](https://cdn.jsdelivr.net/gh/tubatek/mfe@v$VERSION/cdn/SHA256SUMS) against the npm archive and release checksums." >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     if: github.event_name != 'pull_request' && github.repository == 'tubatek/mfe' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: [verify, cdn]
     environment: npm-public
     concurrency: npm-public
     runs-on: ubuntu-latest
@@ -130,7 +227,10 @@ jobs:
           status=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@tubatek%2fmfe/$VERSION")
           case "$status" in
             200) echo "Already present. Checking installed package." ;;
-            404) echo "UPLOAD=true" >> "$GITHUB_ENV" ;;
+            404)
+              current=$(gh api "repos/$GITHUB_REPOSITORY/contents/package.json?ref=main" --jq .content | base64 -d | jq -r .version)
+              [[ "$current" == "$VERSION" ]] || { echo "Superseded by $current"; exit 1; }
+              echo "UPLOAD=true" >> "$GITHUB_ENV" ;;
             *) exit 1 ;;
           esac
       - name: Publish with npm Trusted Publishing (OIDC only)

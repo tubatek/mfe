@@ -50,11 +50,19 @@ For a separate application, replace the inline loader with a dynamic import of a
 - [Vue and Vanilla CLI templates](docs/cli.md), [Testing SDK](docs/testing.md) and [offline guides](docs/portal/index.html)
 - [Blueprint](docs/blueprint.md), [roadmap](docs/roadmap.md) and [backlog](docs/backlog.csv)
 
-## Verify a release
+## Release from a version bump
 
-The [release workflow](.github/workflows/npm-publish.yml) compares the npm archive with `cdn/SHA256SUMS` on pull requests. Merge the reviewed archive checksum in `.github/npm-release.sha256` and publish the matching stable GitHub Release with its tarball and `SHA256SUMS`. Both events start checks on `main`. The release tag must match the version in `package.json`.
+Use Node.js 24.11.1 and npm 11.18.0 on a feature branch with dependencies installed.
 
-Before npm publication, CI checks the release checksum list and every versioned jsDelivr file, then loads the verified modules in Chromium. If files are still propagating, CI retries downloads. A checksum mismatch stops publication. Inspect the tag and release assets before retrying on `main`. Existing npm versions are checked by anonymous installation without another upload.
+```sh
+npm run bump -- patch
+```
+
+Use `minor` or `major` for a larger change. Review the generated version, lockfile, SBOM, documentation, CDN files and `.github/npm-release.sha256`. Commit the changes together and open a PR to `main`. The command creates no commit or tag. Editing only the version string leaves the checksums and inventory out of date.
+
+The [release workflow](.github/workflows/npm-publish.yml) tests the PR without publishing. After a merged PR increases the stable version, CI rebuilds and verifies the archive, creates the GitHub tag and Release at the merge commit, generates release notes and attaches the archive, SHA-256 file, CDN checksums and SBOM.
+
+CI checks versioned jsDelivr files and browser imports before publishing to npm with OIDC. It then installs the exact npm version anonymously and checks integrity and exports. A failure after GitHub publication leaves the tag and assets in place. Retry failed jobs on the original run after resolving the cause. Existing tags are never moved. A manual run on `main` checks an existing release and can resume npm publication if the version is missing.
 
 ## Run TubaTek Lab
 
