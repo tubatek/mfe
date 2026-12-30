@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3
+
+- Prepare release PRs from a patch, minor or major selection ([#8](https://github.com/tubatek/mfe/pull/8))
+
+[Compare v1.1.2...v1.1.3](https://github.com/tubatek/mfe/compare/v1.1.2...v1.1.3)
+
 ## 1.1.2
 - Automate GitHub tags, release assets, jsDelivr checks and npm publication from merged version bumps.
 - Update installation examples to 1.1.2. Runtime code, public APIs and dependencies are unchanged.

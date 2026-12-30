@@ -2,7 +2,7 @@ name: Release TubaTek MFE to GitHub, jsDelivr and npm
 on:
   pull_request:
     branches: [main]
-    paths: [package.json, .github/npm-release.sha256, .github/workflows/npm-publish.yml, scripts/verify-cdn.mjs, scripts/bump.mjs, scripts/preview.mjs, 'scripts/release-version*.mjs']
+    paths: [package.json, .github/npm-release.sha256, .github/workflows/npm-publish.yml, scripts/verify-cdn.mjs, scripts/bump.mjs, scripts/preview.mjs, 'scripts/release-version*.mjs', 'scripts/release-notes*.mjs', CHANGELOG.md]
   push:
     branches: [main]
     paths: [package.json]
@@ -58,7 +58,7 @@ jobs:
         env:
           BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          node --test scripts/release-version.test.mjs
+          node --test scripts/release-version.test.mjs scripts/release-notes.test.mjs
           if [[ -z "$BEFORE" ]]; then
             echo 'bump=false' >> "$GITHUB_OUTPUT"
           else
@@ -116,11 +116,12 @@ jobs:
         id: assets
         run: |
           mkdir release-assets
+          node scripts/release-notes.mjs
           file="tubatek-mfe-$VERSION.tgz"
           cp "dist/preview/$file" "dist/preview/$file.sha256" docs/sbom.cdx.json cdn/SHA256SUMS release-assets/
           cd release-assets
           sha256sum -c "$file.sha256"
-          echo "manifest=$(sha256sum SHA256SUMS sbom.cdx.json "$file" "$file.sha256" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "manifest=$(sha256sum release-notes.md SHA256SUMS sbom.cdx.json "$file" "$file.sha256" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -154,7 +155,7 @@ jobs:
           tag="v$VERSION"
           file="tubatek-mfe-$VERSION.tgz"
           assets=(SHA256SUMS sbom.cdx.json "$file" "$file.sha256")
-          [[ "$(sha256sum "${assets[@]}" | sha256sum | cut -d' ' -f1)" == "$MANIFEST" ]]
+          [[ "$(sha256sum release-notes.md "${assets[@]}" | sha256sum | cut -d' ' -f1)" == "$MANIFEST" ]]
           repo="repos/$GITHUB_REPOSITORY"
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             gh api "$repo/commits/$GITHUB_SHA/pulls" | jq -e --arg sha "$GITHUB_SHA" 'any(.[]; .merged_at and .base.ref=="main" and .merge_commit_sha==$sha)'
@@ -163,7 +164,7 @@ jobs:
               [[ "$(gh api "$repo/commits/$tag" --jq .sha)" == "$GITHUB_SHA" ]] || { echo "Refusing to move $tag"; exit 1; }
             else
               [[ "$(gh api "$repo/contents/package.json?ref=main" --jq .content | base64 -d | jq -r .version)" == "$VERSION" ]]
-              gh release create "$tag" "${assets[@]}" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TubaTek MFE $VERSION" --generate-notes
+              gh release create "$tag" "${assets[@]}" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TubaTek MFE $VERSION" --notes-file release-notes.md
             fi
             [[ "$(gh api "$repo/commits/$tag" --jq .sha)" == "$GITHUB_SHA" ]]
           fi

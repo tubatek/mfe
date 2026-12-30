@@ -1,3 +1,4 @@
+import {insertNotes,notesSince} from './release-notes.mjs'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {readFileSync, writeFileSync, copyFileSync} from 'node:fs'
@@ -10,6 +11,8 @@ assert.ok(['patch','minor','major'].includes(increment),'Use npm run bump -- pat
 const before=version()
 npm('version',increment,'--no-git-tag-version','--ignore-scripts','--no-audit')
 const after=version()
+const notes=await notesSince(before,after,process.env.RELEASE_BASE_SHA || 'HEAD')
+writeFileSync('CHANGELOG.md',insertNotes(read('CHANGELOG.md'),after,notes))
 for(const file of ['README.md','docs/consumer.md']){
   const original=read(file)
   const updated=original.replaceAll('@v'+before+'/', '@v'+after+'/')
