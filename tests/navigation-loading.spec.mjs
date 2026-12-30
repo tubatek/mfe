@@ -66,6 +66,10 @@ test('reduced motion, first load, error, retry and stop',async({page})=>{
 })
 
 test('a scrolled workspace keeps its place and shows feedback inside the viewport',async({page})=>{
+  // The Lab above the fixture resizes asynchronously and triggers scroll anchoring in WebKit.
+  await page.route('**/unknown',route=>route.fulfill({
+    contentType:'text/html',body:'<!doctype html><html><body></body></html>'
+  }))
   await page.goto('/unknown')
   await page.evaluate(async()=>{
     const {createWorkspace}=await import('/packages/runtime/index.js')
@@ -78,10 +82,12 @@ test('a scrolled workspace keeps its place and shows feedback inside the viewpor
     await w.start()
     window.scrollTo(0,node.offsetTop+innerHeight*2)
     window.previousScroll=scrollY
+    window.previousHeight=node.offsetHeight
     window.stopWorkspace=()=>w.stop()
     void w.open('/later')
   })
   await expect(page.locator('#deep-navigation [role=status] span')).toBeInViewport()
+  expect(await page.locator('#deep-navigation').evaluate(node=>node.offsetHeight===window.previousHeight)).toBe(true)
   expect(await page.evaluate(()=>scrollY===window.previousScroll && scrollY>innerHeight)).toBe(true)
   await page.evaluate(()=>window.stopWorkspace())
 })
