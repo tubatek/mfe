@@ -1,15 +1,16 @@
 import {test,expect} from '@playwright/test'
 
-test('navigation suppresses transient loading and cancels stale messages',async({page})=>{
+test('fast switches do not flash, slow ones preserve height and cancel on supersession',async({page})=>{
   await page.goto('/unknown')
   const result=await page.evaluate(async()=>{
     const {createWorkspace}=await import('/packages/runtime/index.js')
-    const node=document.createElement('div')
+    const node=document.body.appendChild(document.createElement('div'))
     const labels=[]
     const observer=new MutationObserver(events=>{
-      for(const e of events)for(const child of e.addedNodes)if(child.nodeType===3)labels.push(child.textContent)
+      for(const e of events)for(const child of e.addedNodes)
+        if(child.nodeType===3 || child.role==='status')labels.push(child.textContent)
     })
-    const fast={activate({root}){root.textContent='ready'}}
+    const fast={activate({root}){root.style.height='180px';root.textContent='ready'}}
     let resolve
     const w=createWorkspace(node,[
       {id:'first',path:'/unknown',load:async()=>fast},
@@ -17,21 +18,100 @@ test('navigation suppresses transient loading and cancels stale messages',async(
       {id:'slow',path:'/slow',load:()=>new Promise(done=>{resolve=done})}
     ])
     await w.start()
-    observer.observe(node,{childList:true})
+    observer.observe(node,{childList:true,subtree:true})
     await w.open('/second')
     const quick=labels.slice()
+    const before=node.offsetHeight
     const pending=w.open('/slow')
     await new Promise(r=>setTimeout(r,220))
-    const slow=node.textContent
+    const spinner=node.querySelector('[role=status]')
+    const slow=[node.textContent,node.offsetHeight,spinner?.getAttribute('aria-label'),spinner?.firstChild.getAnimations().length]
     await w.open('/second')
     resolve(fast)
     await pending
-    const final=node.textContent
+    const final=[node.textContent,node.querySelector('[role=status]'),spinner?.firstChild.getAnimations().length]
     observer.disconnect()
     w.stop()
-    return {quick,slow,final}
+    return {quick,before,slow,final}
   })
-  expect(result.quick).not.toContain('Loading…')
-  expect(result.slow).toBe('Loading…')
-  expect(result.final).toBe('ready')
+  expect(result.quick).toEqual([])
+  expect(result.before).toBe(180)
+  expect(result.slow).toEqual(['',180,'Loading',1])
+  expect(result.final).toEqual(['ready',null,0])
+})
+
+test('reduced motion, first load, error, retry and stop',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/unknown')
+  await page.evaluate(async()=>{
+    const {createWorkspace}=await import('/packages/runtime/index.js')
+    const node=document.body.appendChild(document.createElement('div'))
+    node.id='pending-test'
+    const w=createWorkspace(node,[{id:'first',path:'/unknown',
+      load:()=>new Promise((_,reject)=>{window.rejectLoad=reject})}])
+    window.stopWorkspace=()=>w.stop()
+    void w.start()
+  })
+  const outlet=page.locator('#pending-test')
+  const status=outlet.getByRole('status',{name:'Loading'})
+  await expect(status).toBeVisible()
+  expect(await status.evaluate(el=>el.firstChild.getAnimations().length)).toBe(0)
+  await page.evaluate(()=>window.rejectLoad(new Error('fixture')))
+  await expect(outlet).toContainText('App unavailable')
+  await expect(status).toHaveCount(0)
+  await outlet.getByRole('button',{name:'Retry'}).click()
+  await expect(status).toBeVisible()
+  await page.evaluate(()=>window.stopWorkspace())
+  await expect(outlet).toBeEmpty()
+})
+
+test('a scrolled workspace keeps its place and shows feedback inside the viewport',async({page})=>{
+  // The Lab above the fixture resizes asynchronously and triggers scroll anchoring in WebKit.
+  await page.route('**/unknown',route=>route.fulfill({
+    contentType:'text/html',body:'<!doctype html><html><body></body></html>'
+  }))
+  await page.goto('/unknown')
+  await page.evaluate(async()=>{
+    const {createWorkspace}=await import('/packages/runtime/index.js')
+    const node=document.body.appendChild(document.createElement('div'))
+    node.id='deep-navigation'
+    const w=createWorkspace(node,[
+      {id:'tall',path:'/unknown',load:async()=>({activate({root}){root.style.height='400vh'}})},
+      {id:'later',path:'/later',load:()=>new Promise(()=>{})}
+    ])
+    await w.start()
+    window.scrollTo(0,node.offsetTop+innerHeight*2)
+    window.previousScroll=scrollY
+    window.previousHeight=node.offsetHeight
+    window.stopWorkspace=()=>w.stop()
+    void w.open('/later')
+  })
+  await expect(page.locator('#deep-navigation [role=status] span')).toBeInViewport()
+  expect(await page.locator('#deep-navigation').evaluate(node=>node.offsetHeight===window.previousHeight)).toBe(true)
+  expect(await page.evaluate(()=>scrollY===window.previousScroll && scrollY>innerHeight)).toBe(true)
+  await page.evaluate(()=>window.stopWorkspace())
+})
+
+test('slow widget has independent feedback until activation finishes',async({page})=>{
+  await page.goto('/unknown')
+  await page.evaluate(async()=>{
+    const {createComposition,createWorkspace}=await import('/packages/runtime/index.js')
+    const board=createComposition(['fast','slow'].map(id=>({id,slot:id,label:id,load:async()=>({
+      async activate({root}){
+        if(id==='slow')await new Promise(resolve=>{window.finishWidget=resolve})
+        root.textContent='ready'
+      }
+    })})))
+    const node=document.body.appendChild(document.createElement('div'))
+    node.id='widgets'
+    const w=createWorkspace(node,[{id:'board',path:'/unknown',load:async()=>board}])
+    await w.start()
+    window.stopWorkspace=()=>w.stop()
+  })
+  await expect(page.locator('#widgets [data-slot=slow] [role=status]')).toBeVisible()
+  await expect(page.locator('#widgets [data-slot=fast]')).toContainText('ready')
+  await page.evaluate(()=>window.finishWidget())
+  await expect(page.locator('#widgets [data-slot=slow]')).toContainText('ready')
+  await expect(page.locator('#widgets [role=status]')).toHaveCount(0)
+  await page.evaluate(()=>window.stopWorkspace())
 })

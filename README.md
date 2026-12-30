@@ -1,10 +1,10 @@
 # TubaTek MFE
 
-**1.1.4** · Browser micro frontends · Native ES modules · TypeScript · [Apache-2.0](LICENSE)
+**1.1.5** · Browser micro frontends · Native ES modules · TypeScript · [Apache-2.0](LICENSE)
 
 Use one host to route between independently released applications, mount widgets side by side and clean up resources when the active tenant changes. The runtime has no npm dependencies. Source integrations cover Vanilla, Vue, React, Angular and Custom Elements.
 
-[Release notes](CHANGELOG.md) · [Quickstart / Bắt đầu](docs/quickstart.md) · [Download runtime](https://github.com/tubatek/mfe/releases/download/v1.1.4/tubatek-mfe-1.1.4.tgz) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Release notes](CHANGELOG.md) · [Quickstart / Bắt đầu](docs/quickstart.md) · [Download runtime](https://github.com/tubatek/mfe/releases/download/v1.1.5/tubatek-mfe-1.1.5.tgz) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ## Install from npm
 
@@ -24,7 +24,7 @@ Serve the following page at /hello over HTTP or HTTPS. Configure the host server
 <title>TubaTek MFE example</title>
 <main></main>
 <script type="module">
-  import { createWorkspace } from 'https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.1.4/cdn/index.js'
+  import { createWorkspace } from 'https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.1.5/cdn/index.js'
 
   const host = createWorkspace(document.querySelector('main'), [{
     id: 'hello',
@@ -43,7 +43,7 @@ Serve the following page at /hello over HTTP or HTTPS. Configure the host server
 
 For a separate application, replace the inline loader with a dynamic import of a module exporting activate. Call host.stop() when disposing the workspace. Only load trusted code in the host realm. Enforce authorization on your backend.
 
-- [Runtime ESM](https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.1.4/cdn/index.js) and [Testing SDK](https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.1.4/cdn/testing.js)
+- [Runtime ESM](https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.1.5/cdn/index.js) and [Testing SDK](https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.1.5/cdn/testing.js)
 - [Checksums](cdn/SHA256SUMS) and [runtime archive installation](docs/consumer.md)
 - [Routing](docs/routing.md), [composition](docs/composition.md), [shared state](docs/session-services.md), [dependency policy](docs/dependencies.md) and [CSS isolation](docs/isolation.md)
 - [Permissions](docs/permissions.md), [signed delivery](docs/remote.md), [diagnostics](docs/diagnostics.md) and [adapters](docs/adapters.md)
@@ -73,6 +73,12 @@ Use `minor` or `major` for a larger change. Review the generated version, lockfi
 The [release workflow](.github/workflows/npm-publish.yml) tests the PR without publishing. After a merged PR increases the stable version, CI rebuilds and verifies the archive, creates the GitHub tag and Release at the merge commit, uses the changelog section as release notes and attaches the archive, SHA-256 file, CDN checksums and SBOM.
 
 CI checks versioned jsDelivr files and browser imports before publishing to npm with OIDC. It then installs the exact npm version anonymously and checks integrity and exports. A failure after GitHub publication leaves the tag and assets in place. Retry failed jobs on the original run after resolving the cause. Existing tags are never moved. A manual run on `main` checks an existing release and can resume npm publication if the version is missing.
+
+## Navigation feedback
+
+The runtime removes the outgoing application immediately and reserves its rendered height while the next application loads. After 120 ms, a small spinner appears in the current text color. Fast loads finish without showing it. The spinner has an accessible Loading label and stays still when reduced motion is requested.
+
+Use `[data-mfe-pending]` to style the temporary container. Widget slots use the same delay independently. Success, failure, navigation away and workspace shutdown remove the indicator. Error messages and retry controls remain available.
 
 ## Run TubaTek Lab
 
