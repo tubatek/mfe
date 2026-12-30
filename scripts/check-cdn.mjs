@@ -12,7 +12,9 @@ const server=createServer((req,res)=>{
   const file=req.url.slice(1)
   if(local && files.includes(file)){
     res.writeHead(200,{'content-type':'text/javascript'}).end(readFileSync('cdn/'+file))
-  }else if(file==='contract')res.writeHead(200,{'content-type':'text/html'}).end('<!doctype html><main></main>')
+  }else if(file==='vue-peer.js'){
+    res.writeHead(200,{'content-type':'text/javascript'}).end(readFileSync('node_modules/vue/dist/vue.runtime.esm-browser.prod.js'))
+  }else if(file==='contract')res.writeHead(200,{'content-type':'text/html'}).end('<!doctype html><script type="importmap">{"imports":{"vue":"/vue-peer.js"}}</script><main></main>')
   else res.writeHead(404).end()
 })
 server.listen(0,'127.0.0.1')
@@ -36,7 +38,9 @@ try{
   const result=await page.evaluate(async base=>{
     const {createWorkspace}=await import(base+'index.js')
     const {runContract}=await import(base+'testing.js')
-    const app={activate({root}){root.textContent='Ready'}}
+    const {defineVueApplication}=await import(base+'vue.js')
+    const {h}=await import('vue')
+    const app=defineVueApplication({component:{render:()=>h('p','Ready')}})
     const root=document.querySelector('main')
     const workspace=createWorkspace(root,[{id:'sample',path:'/contract',load:async()=>app}],{session:{tenant:'demo',locale:'en'}})
     await workspace.start()

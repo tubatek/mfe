@@ -8,12 +8,12 @@ import {build} from 'esbuild'
 import {chromium} from 'playwright'
 
 const currentOnly=process.argv[2]==='--current-only'
-const prior='1.0.0-rc.1'
+const prior='1.0.0'
 const current=JSON.parse(readFileSync('package.json')).version
 const old=resolve(process.argv[2]||'dist/preview/tubatek-mfe-'+prior+'.tgz')
 const next=resolve('dist/preview/tubatek-mfe-'+current+'.tgz')
 const hash=file=>createHash('sha256').update(readFileSync(file)).digest('hex')
-if(!currentOnly)assert.equal(hash(old),'dd854d0962ca9de8052e84005223739bca58413614379a8fb4750ee7a7b79602')
+if(!currentOnly)assert.equal(hash(old),'ec1fe96b812d55b8b9c29e34bddde6cdd4b004871757cd521ea6f8357621a923')
 assert.equal(hash(next),readFileSync(next+'.sha256','utf8').trim().split(/\s+/)[0])
 const dir=mkdtempSync(join(tmpdir(),'tubatek-consumer-'))
 const browser=await chromium.launch()

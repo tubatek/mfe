@@ -23,21 +23,25 @@ try {
   mkdirSync(stage)
   const copyText=(src,dest)=>writeFileSync(dest,readFileSync(src,'utf8').replaceAll('\r\n','\n'))
   for (const file of files) copyText('dist/packages/runtime/'+file,join(stage,file))
+  copyText('dist/packages/vue/index.js',join(stage,'vue.js'))
+  const vueTypes=readFileSync('dist/packages/vue/index.d.ts','utf8').replaceAll('\r\n','\n')
+  writeFileSync(join(stage,'vue.d.ts'),vueTypes.replace('../runtime/index.js','./index.js'))
   copyText('docs/consumer.md',join(stage,'README.md'))
   copyText('SECURITY.md',join(stage,'SECURITY.md'))
   for(const name of notices)copyText(name,join(stage,name))
   const meta={name:pkg.name,version:pkg.version,repository:{type:'git',url:'git+https://github.com/tubatek/mfe.git'},license:'Apache-2.0',type:'module',
-    exports:{'./testing':{types:'./testing.d.ts',import:'./testing.js'},'.':{types:'./index.d.ts',import:'./index.js'}}}
+    peerDependencies:pkg.peerDependencies,peerDependenciesMeta:pkg.peerDependenciesMeta,
+    exports:{'./vue':{types:'./vue.d.ts',import:'./vue.js'},'./testing':{types:'./testing.d.ts',import:'./testing.js'},'.':{types:'./index.d.ts',import:'./index.js'}}}
   if(github){
     assert.equal(pkg.name,'@tubatek/mfe')
-    assert.equal(pkg.version,'1.0.0')
+    assert.equal(pkg.version,'1.1.0')
     delete meta.private
     meta.repository={type:'git',url:'git+https://github.com/tubatek/mfe.git'}
     meta.publishConfig={registry,access:'restricted',tag:'preview'}
   }
   writeFileSync(join(stage,'package.json'),JSON.stringify(meta,null,2)+'\n')
   const [pack]=JSON.parse(npm(stage,'pack','--offline','--json','--pack-destination',out))
-  const expected=[...files,...notices,'README.md','SECURITY.md','package.json'].sort()
+  const expected=[...files,'vue.js','vue.d.ts',...notices,'README.md','SECURITY.md','package.json'].sort()
   assert.deepEqual(pack.files.map(f=>f.path).sort(),expected)
   const archive=join(out,pack.filename)
   const consumer=join(temp,'consumer')
@@ -52,6 +56,13 @@ try {
   writeFileSync(join(consumer,'check.ts'),source)
   execFileSync(process.execPath,['--input-type=module','-e',source],{cwd:consumer})
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'--noEmit','--strict','--target','es2022','--module','NodeNext','check.ts'],{cwd:consumer})
+  // Verify the installed adapter with the workspace Vue peer, offline.
+  const {symlinkSync}=await import('node:fs')
+  symlinkSync(resolve('node_modules/vue'),join(consumer,'node_modules/vue'),'junction')
+  const vueSource="import {defineVueApplication,vueApp} from '@tubatek/mfe/vue'; defineVueApplication({component:{},setup(app,ctx){app.provide('tenant',ctx.session.tenant)}});vueApp(()=>({}))"
+  writeFileSync(join(consumer,'vue-check.ts'),vueSource)
+  execFileSync(process.execPath,['--input-type=module','-e',vueSource],{cwd:consumer})
+  execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'--noEmit','--strict','--target','es2022','--module','NodeNext','vue-check.ts'],{cwd:consumer})
   if(github){
     const result=JSON.parse(npm(stage,'publish',archive,'--dry-run','--offline','--ignore-scripts',
       '--registry',registry,'--tag','preview','--access','restricted','--json'))

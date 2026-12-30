@@ -87,15 +87,26 @@ function sessionFor({ tenant, locale, role }, grants, contracts) {
 export function createWorkspace(outlet, entries, options = {}) {
     const recorder = diagnostics();
     const apps = [];
+    const prefixes = [];
     for (const app of entries) {
         if (!/^[a-z][a-z0-9-]*$/.test(app.id) ||
-            !/^([/][a-z0-9-]+)+$/.test(app.path) || typeof app.load !== 'function' ||
+            (app.aliases !== undefined && !Array.isArray(app.aliases)) ||
+            (app.fallback !== undefined && (typeof app.fallback !== 'boolean' || (app.fallback && app.path !== '/'))) ||
+            typeof app.load !== 'function' ||
             !['light', 'scoped', 'shadow'].includes(app.isolation ?? 'light') ||
             (app.styles !== undefined && typeof app.styles !== 'string'))
             throw new TypeError('Invalid registration');
-        if (apps.some(a => a.id === app.id || matches(a.path, app.path) || matches(app.path, a.path)))
+        if (apps.some(a => a.id === app.id))
             throw new Error('Duplicate ID or ambiguous route');
-        apps.push({ ...app });
+        const aliases = Array.from(app.aliases ?? []);
+        for (const path of [app.path, ...aliases]) {
+            if (typeof path !== 'string' || (path !== '/' && !/^([/][a-z0-9-]+)+$/.test(path)))
+                throw new TypeError('Invalid registration');
+            if (prefixes.some(p => matches(p, path) || matches(path, p)))
+                throw new Error('Duplicate ID or ambiguous route');
+            prefixes.push(path);
+        }
+        apps.push({ ...app, aliases });
     }
     const guardTimeout = options.guardTimeoutMs ?? 10000;
     if (!Number.isInteger(guardTimeout) || guardTimeout < 1 || guardTimeout > 2147483647)
@@ -106,6 +117,7 @@ export function createWorkspace(outlet, entries, options = {}) {
     const grants = policy(options.capabilities);
     let session = sessionFor(options.session ?? { tenant: 'local', locale: 'en' }, grants, options.contracts);
     let current;
+    let refresh;
     let phase = 'idle';
     function bind() {
         options.bind?.(session.bus.view(session.signal), session.info, session.signal, session.services.view(session.signal));
@@ -128,6 +140,7 @@ export function createWorkspace(outlet, entries, options = {}) {
         if (!run || run.signal.aborted)
             return;
         const since = performance.now();
+        refresh = undefined;
         run.close();
         if (run.app)
             trace(run.app, 'dispose', since);
@@ -220,6 +233,9 @@ export function createWorkspace(outlet, entries, options = {}) {
                 history.replaceState(history.state, '', url);
         }
         selected = target?.route;
+        if (target && phase === 'active' && current?.app === target.app.id &&
+            !current.signal.aborted && refresh && mode !== 'retry')
+            return refresh(url, target.route, signal);
         return render(url, target, mode === 'retry');
     }
     async function render(url, target, retried) {
@@ -229,6 +245,7 @@ export function createWorkspace(outlet, entries, options = {}) {
         const run = scope(app?.id ?? '', span);
         if (retried)
             span.record('retry');
+        refresh = undefined;
         current = run;
         dispose(previous);
         if (run.signal.aborted)
@@ -293,6 +310,25 @@ export function createWorkspace(outlet, entries, options = {}) {
                 return;
             outlet.replaceChildren(host);
             failure = 'runtime.error';
+            if (module.update) {
+                const update = module.update.bind(module);
+                refresh = async (next, route, signal) => {
+                    const started = performance.now();
+                    context.url = next;
+                    context.route = route;
+                    try {
+                        await update(context, signal);
+                        if (!signal.aborted && !run.signal.aborted)
+                            trace(app.id, 'active', started);
+                    }
+                    catch {
+                        if (!signal.aborted)
+                            fail();
+                    }
+                };
+                run.onDispose(() => { if (current === run)
+                    refresh = undefined; });
+            }
             span.record('active');
             status('active');
             trace(app.id, 'active', since);
@@ -301,14 +337,25 @@ export function createWorkspace(outlet, entries, options = {}) {
             fail();
         }
     }
+    // Traversal can fire popstate followed by hashchange for the same URL.
+    let eventURL;
+    const onHash = (event) => {
+        if (event.newURL === location.href && eventURL !== location.href &&
+            selected?.href !== location.pathname + location.search + location.hash)
+            onPop();
+    };
     const onPop = () => {
-        void navigate(new URL(location.href), 'location').catch(() => {
+        const href = eventURL = location.href;
+        void navigate(new URL(href), 'location').catch(() => {
+            if (eventURL !== href || phase === 'stopped')
+                return;
             selected = undefined;
             dispose(current);
             recorder.span(0).record('navigation.error');
             status('error', 'Navigation unavailable');
             trace('', 'error', performance.now());
-        });
+        }).finally(() => { if (eventURL === href)
+            eventURL = undefined; });
     };
     function requireActive() {
         if (phase === 'idle' || phase === 'stopped')
@@ -328,6 +375,12 @@ export function createWorkspace(outlet, entries, options = {}) {
             status('loading');
             bind();
             window.addEventListener('popstate', onPop);
+            window.addEventListener('hashchange', onHash);
+            return navigate(new URL(location.href), 'location');
+        },
+        /** Reconcile an external router's completed pushState/replaceState. */
+        sync() {
+            requireActive();
             return navigate(new URL(location.href), 'location');
         },
         open(path) {
@@ -358,6 +411,7 @@ export function createWorkspace(outlet, entries, options = {}) {
             pending?.abort();
             selected = undefined;
             window.removeEventListener('popstate', onPop);
+            window.removeEventListener('hashchange', onHash);
             const previous = current;
             current = undefined;
             status('stopped', '');

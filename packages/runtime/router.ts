@@ -51,13 +51,17 @@ export function router<E extends object>(apps:readonly Registration<E>[]) {
           siblings.has(key) || keys.includes(path) ||
           (beforeEnter!==undefined && typeof beforeEnter!=='function')) throw Error('Invalid or ambiguous route')
       siblings.add(key)
-      const template=base+'/'+path
+      const template=(base==='/'?'':base)+'/'+path
       templates.set(name,template)
       return {path,name,guard:beforeEnter,children:compile(children,template,dynamic?[...keys,path]:keys)}
     })
   }
   for (const app of apps) templates.set(app.id,app.path)
-  const entries=apps.map(app=>({app,nodes:compile(app.routes??[],app.path,[])}))
+  const entries=apps.flatMap(app=>{
+    const nodes=compile(app.routes??[],app.path,[])
+    return [app.path,...(app.aliases??[])].map(base=>({app,nodes,base}))
+  })
+  const fallback=entries.find(e=>e.app.fallback && e.base==='/')
   function href(name:string,params:Record<string,string>={},query?:URLSearchParams,hash?:string) {
     const template=templates.get(name)
     if (!template) throw Error('Unknown route')
@@ -71,14 +75,14 @@ export function router<E extends object>(apps:readonly Registration<E>[]) {
     return url.pathname+url.search+url.hash
   }
   function resolve(url:URL) {
-    const entry=entries.find(({app})=>url.pathname===app.path || url.pathname.startsWith(app.path+'/'))
+    const entry=entries.find(({base})=>url.pathname===base || url.pathname.startsWith(base+'/')) ?? fallback
     if (!entry) return
     const {app}=entry
     const chain=[app.id]
     const params:Record<string,string>={}
     const guards:Guard[]=[]
     let nodes=entry.nodes
-    const suffix=url.pathname.slice(app.path.length).replace(/\/$/,'')
+    const suffix=url.pathname.slice(entry.base==='/'?0:entry.base.length).replace(/\/$/,'')
     if (app.routes && suffix) {
       for (const part of suffix.slice(1).split('/')) {
         let value:string
