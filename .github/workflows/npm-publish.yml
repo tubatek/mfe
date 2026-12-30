@@ -89,25 +89,17 @@ jobs:
             404) echo "UPLOAD=true" >> "$GITHUB_ENV" ;;
             *) exit 1 ;;
           esac
-      - name: Publish via trusted publisher or initial environment credential
+      - name: Publish with npm Trusted Publishing (OIDC only)
         if: env.UPLOAD == 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
         run: |
-          if [[ -n "$NODE_AUTH_TOKEN" ]]; then
-            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npm-bootstrap"
-            trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
-            echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
-            npm whoami
-          fi
           npm publish "./tubatek-mfe-$VERSION.tgz" --ignore-scripts --provenance --access public --tag latest
       - name: Install anonymously and verify registry bytes and exports
         run: |
           mkdir consumer && cd consumer
           echo '{"private":true}' > package.json
-          for attempt in {1..12}; do
+          for attempt in {1..48}; do
             if npm install --ignore-scripts --no-audit --no-fund --prefer-online --fetch-retries=0 "@tubatek/mfe@$VERSION"; then break; fi
-            sleep 5
+            sleep 10
           done
           expected="sha512-$(openssl dgst -sha512 -binary "../tubatek-mfe-$VERSION.tgz" | openssl base64 -A)"
           jq -e --arg v "$VERSION" --arg hash "$expected" '.packages["node_modules/@tubatek/mfe"] | .version == $v and .integrity == $hash' package-lock.json

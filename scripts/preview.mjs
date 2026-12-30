@@ -30,11 +30,12 @@ try {
   copyText('SECURITY.md',join(stage,'SECURITY.md'))
   for(const name of notices)copyText(name,join(stage,name))
   const meta={name:pkg.name,version:pkg.version,repository:{type:'git',url:'git+https://github.com/tubatek/mfe.git'},license:'Apache-2.0',type:'module',
+    description:pkg.description,author:pkg.author,homepage:pkg.homepage,bugs:pkg.bugs,keywords:pkg.keywords,
     peerDependencies:pkg.peerDependencies,peerDependenciesMeta:pkg.peerDependenciesMeta,
     exports:{'./vue':{types:'./vue.d.ts',import:'./vue.js'},'./testing':{types:'./testing.d.ts',import:'./testing.js'},'.':{types:'./index.d.ts',import:'./index.js'}}}
   if(github){
     assert.equal(pkg.name,'@tubatek/mfe')
-    assert.equal(pkg.version,'1.1.0')
+    assert.equal(pkg.version,'1.1.1')
     delete meta.private
     meta.repository={type:'git',url:'git+https://github.com/tubatek/mfe.git'}
     meta.publishConfig={registry,access:'restricted',tag:'preview'}
