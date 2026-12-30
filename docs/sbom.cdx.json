@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:58687d89-23b4-4f2f-9b77-cacaf5461dbd",
+  "serialNumber": "urn:uuid:f87fd8c6-72a1-4229-a587-045ee657ff11",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-30T10:17:54.912Z",
+    "timestamp": "2026-12-30T12:33:54.026Z",
     "lifecycles": [
       {
         "phase": "pre-build"
@@ -19,14 +19,14 @@
       }
     ],
     "component": {
-      "bom-ref": "@tubatek/mfe@1.1.3",
+      "bom-ref": "@tubatek/mfe@1.1.4",
       "type": "library",
       "name": "mfe",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "scope": "required",
       "author": "TubaTek",
       "description": "A lightweight micro-frontend runtime for independently deployed web apps, with client-side routing, lifecycle management, TypeScript types and optional Vue integration.",
-      "purl": "pkg:npm/%40tubatek/mfe@1.1.3",
+      "purl": "pkg:npm/%40tubatek/mfe@1.1.4",
       "properties": [
         {
           "name": "cdx:npm:package:private",
@@ -2301,7 +2301,7 @@
   ],
   "dependencies": [
     {
-      "ref": "@tubatek/mfe@1.1.3",
+      "ref": "@tubatek/mfe@1.1.4",
       "dependsOn": [
         "@angular/common@21.2.28",
         "@angular/compiler@21.2.28",
