@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.5
+
+- Show a spinner for workspace and widget loads lasting more than 120 ms. Fast navigation stays free of loading text.
+- Reserve the outgoing application's height during navigation to reduce scroll jumps. Remove the placeholder on success, failure, cancellation or shutdown.
+- Respect reduced motion preferences and expose an accessible loading status. No API or dependency changes.
+
+[Compare v1.1.4...v1.1.5](https://github.com/tubatek/mfe/compare/v1.1.4...v1.1.5)
+
 ## 1.1.4
 
 - Avoid flashing the loading label on fast workspace switches. Slow transitions still show progress after 120 ms. Initial loads and route guards are unchanged.
