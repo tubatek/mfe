@@ -52,6 +52,14 @@ For a separate application, replace the inline loader with a dynamic import of a
 
 ## Release from a version bump
 
+1. Open [Prepare release PR](https://github.com/tubatek/mfe/actions/workflows/prepare-release.yml). Choose **Run workflow** on **main**, select **patch**, **minor** or **major**, and start the run.
+2. Follow the PR link in the run summary. The workflow links an existing release PR instead of opening a second one.
+3. Review the version, inventory, documentation, CDN files, checksum and CI results. Merge the PR when ready. The workflow never approves or merges its own PR.
+
+The GitHub App opens the PR so that normal PR checks run. Its credential is scoped to the `release-pr` environment on `main`. The repository token pushes the generated branch. Only the later npm publication job requests an OIDC token. If `main` changes during preparation, start a fresh run. Close an unwanted release PR before choosing a different increment.
+
+### Prepare locally
+
 Use Node.js 24.11.1 and npm 11.18.0 on a feature branch with dependencies installed.
 
 ```sh

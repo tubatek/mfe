@@ -1,0 +1,145 @@
+name: Prepare release PR
+run-name: Prepare ${{ inputs.increment || 'test' }} release PR
+on:
+  workflow_dispatch:
+    inputs:
+      increment:
+        description: Version increase
+        type: choice
+        required: true
+        default: patch
+        options: [patch, minor, major]
+  pull_request:
+    branches: [main]
+    paths: [.github/workflows/prepare-release.yml, scripts/bump.mjs]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.event_name == 'pull_request' || (github.repository == 'tubatek/mfe' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      matrix:
+        increment: ${{ fromJSON(github.event_name == 'pull_request' && '["patch","minor","major"]' || format('["{0}"]', inputs.increment)) }}
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.11.1
+      - run: npm install --global npm@11.18.0 --ignore-scripts
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Generate version, inventory, documentation, CDN and package checksum
+        id: bump
+        env:
+          INCREMENT: ${{ matrix.increment }}
+        run: |
+          set -euo pipefail
+          before=$(jq -r .version package.json)
+          npm run bump -- "$INCREMENT"
+          version=$(jq -r .version package.json)
+          IFS=. read -r major minor patch <<< "$before"
+          case "$INCREMENT" in
+            patch) expected="$major.$minor.$((patch+1))" ;;
+            minor) expected="$major.$((minor+1)).0" ;;
+            major) expected="$((major+1)).0.0" ;;
+            *) exit 1 ;;
+          esac
+          [[ "$version" == "$expected" ]]
+          file="tubatek-mfe-$version.tgz"
+          (cd dist/preview && sha256sum -c ../../.github/npm-release.sha256)
+          mkdir dist/preview-unpacked
+          tar -xzf "dist/preview/$file" -C dist/preview-unpacked
+          node scripts/verify-cdn.mjs --local
+          git add package.json package-lock.json .github/npm-release.sha256 README.md docs/consumer.md docs/licenses.csv docs/sbom.cdx.json cdn/
+          git diff --exit-code
+          git diff --cached --check
+          git diff --cached --binary > "$RUNNER_TEMP/bump.patch"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Verified $INCREMENT bump from $before to $version" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: release-patch
+          path: ${{ runner.temp }}/bump.patch
+          retention-days: 1
+          overwrite: true
+          if-no-files-found: error
+
+  open-pr:
+    needs: prepare
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'tubatek/mfe' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    environment: release-pr
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: release-patch
+          path: ${{ runner.temp }}/release-patch
+      - name: Get a short-lived PR token for this repository
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_PR_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_PR_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
+      - name: Push a new version branch
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          [[ "$(gh api "$repo/commits/main" --jq .sha)" == "$GITHUB_SHA" ]] || { echo "main moved. Run again on main."; exit 1; }
+          open=$(gh pr list --base main --state open --limit 100 --json headRefName,url --jq '.[] | select(.headRefName | test("^release/(auto-)?v[0-9]")) | .url')
+          if [[ -n "$open" ]]; then
+            echo "Release PR already open: $open" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="release/auto-v$VERSION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git apply --index "$RUNNER_TEMP/release-patch/bump.patch"
+          git diff --cached --check
+          git diff --cached --name-only | while IFS= read -r path; do
+            case "$path" in
+              package.json|package-lock.json|.github/npm-release.sha256|README.md|docs/consumer.md|docs/licenses.csv|docs/sbom.cdx.json|cdn/*) ;;
+              *) echo "Unexpected path: $path"; exit 1 ;;
+            esac
+          done
+          [[ "$(jq -r .version package.json)" == "$VERSION" ]]
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Release TubaTek MFE $VERSION"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+      - name: Open a PR for human review and trigger normal PR checks
+        if: steps.push.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          BRANCH: ${{ steps.push.outputs.branch }}
+        run: |
+          branch="$BRANCH"
+          url=$(gh pr create --base main --head "$branch" --title "Release TubaTek MFE $VERSION" \
+            --body "Generated by the [release preparation workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) from $GITHUB_SHA. Review the version, lockfile, inventory, docs, CDN and checksum. Package installation and CDN byte checks passed locally on the runner. Merge after CI to create v$VERSION and publish via OIDC. Retry failed release jobs on the original run.")
+          echo "[Review release $VERSION]($url)" >> "$GITHUB_STEP_SUMMARY"
