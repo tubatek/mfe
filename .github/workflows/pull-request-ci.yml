@@ -32,3 +32,57 @@ jobs:
       - run: npm run test:gate
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Runtime performance (informational)
+        run: node scripts/benchmark.mjs --report
+
+      - name: Node tests and coverage
+        run: |
+          set -o pipefail
+          node --experimental-test-coverage --test scripts/*.test.mjs | tee "$RUNNER_TEMP/unit.txt"
+          echo '### Node test coverage' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/start of coverage report/,$p' "$RUNNER_TEMP/unit.txt" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  quality:
+    name: Package size, maintainability and security
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.11.1
+      - run: npm install --global npm@11.18.0 --ignore-scripts
+      - run: npm ci --ignore-scripts --no-fund
+      - name: Install checksum-verified Gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          base=https://github.com/gitleaks/gitleaks/releases/download/v8.24.3
+          file=gitleaks_8.24.3_linux_x64.tar.gz
+          curl -fsSLO "$base/$file"
+          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  $file" | sha256sum -c -
+          tar xzf "$file" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: npm run security
+      - run: node scripts/quality.mjs
+  compatibility:
+    name: Node 22 and cross-browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22.x
+      - run: npm install --global npm@11.18.0 --ignore-scripts
+      - run: npm ci --ignore-scripts --no-fund
+      - run: npm run preview
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npx playwright test --browser firefox
+      - run: npx playwright test --browser webkit
