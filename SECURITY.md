@@ -1,6 +1,6 @@
 # TubaTek MFE security
 
-Report issues against the latest 1.0.x release. Report suspected issues directly to the repository owner via an existing private channel. Include the commit, affected component, steps using synthetic data, expected behavior and impact. Do not post credentials, customer data or exploit details in a public issue. If a credential is exposed, revoke it first and notify the owner.
+Report issues against the latest 1.0.x release. [Report a vulnerability privately](https://github.com/tubatek/mfe/security/advisories/new) or use an existing private channel with the repository owner. Include the commit, affected component, steps using synthetic data, expected behavior and impact. Do not post credentials, customer data or exploit details in a public issue. If a credential is exposed, revoke it first and notify the owner.
 
 - Trusted apps share the host origin and JavaScript realm. Session cleanup does not provide authorization or isolate hostile code. Enforce tenant permissions at the API.
 - Run the Lab on loopback with synthetic fixtures only. Do not expose it through a tunnel or hosting service. The demo allows blob module imports. SHA-256 checks depend on a trusted writer, pointer, Vue runtime and host. The default local mode remains unsigned. [Signed delivery](docs/remote.md) requires explicit app trust configuration, a separately protected signing key, and a trusted release floor. Keep test signing keys separate from production keys.
