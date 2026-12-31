@@ -20,7 +20,12 @@ test('timings are isolated, URL-free and ignore stale frames',async({page})=>{
 })
 
 test('warm assets share work, retry and keep prefetched CSS inactive',async({page})=>{
-  await page.goto('/unknown')
+  await page.route('https://assets.invalid/**',async route=>{
+    const path=new URL(route.request().url()).pathname
+    if(path==='/')return route.fulfill({contentType:'text/html',body:'<body></body>'})
+    return route.fulfill({response:await page.request.get(path)})
+  })
+  await page.goto('https://assets.invalid/')
   const css='body{--sample:enabled}'
   let hits=0
   await page.route('https://assets.invalid/style.css',route=>{
@@ -88,4 +93,26 @@ test('explicit suspension preserves a view but expires old resources and session
     return log
   })
   expect(log).toEqual(['mount','aborted','suspend','resume','suspend','dispose','mount','aborted','dispose'])
+})
+
+test('intent admission honors network, concurrency, byte and session limits',async({page})=>{
+  await page.goto('/unknown')
+  const result=await page.evaluate(async()=>{
+    const {createPrefetchBudget}=await import('/packages/runtime/index.js')
+    const net={saveData:true,effectiveType:'3g'}
+    Object.defineProperty(navigator,'connection',{value:net})
+    const session=new AbortController()
+    const admit=createPrefetchBudget(session.signal,{bytes:10,requests:3})
+    const ok=async()=>true
+    const results=[await admit(1,ok)]
+    net.saveData=false
+    let finish
+    const pending=admit(6,()=>new Promise(resolve=>{finish=resolve}))
+    results.push(await admit(1,ok))
+    finish(true)
+    results.push(await pending,await admit(5,ok),await admit(3,ok))
+    session.abort()
+    return [...results,await admit(1,ok)]
+  })
+  expect(result).toEqual([false,false,true,false,true,false])
 })

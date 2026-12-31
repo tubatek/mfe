@@ -615,7 +615,7 @@ export function createComposition<E extends object = {}>(widgets:readonly Widget
     for(const start of starts)void start()
   }}
 }
-export {createWarmLoader,createStylesheet} from './resources.js'
+export {createWarmLoader,createStylesheet,createPrefetchBudget} from './resources.js'
 
 export interface RetainedView<E extends object> {
   /** Return true only after detaching active subscriptions and pausing background work. */

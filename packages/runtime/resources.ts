@@ -165,10 +165,31 @@ export function createStylesheet(lifetime:AbortSignal,href:string,integrity:stri
       const link=await loader.load()
       signal.throwIfAborted()
       lifetime.throwIfAborted()
-      if(!users++)link.media='all'
+      const sheet=link.sheet!
+      if(!users++)sheet.media.mediaText='all'
       signal.addEventListener('abort',()=>{
-        if(!--users)link.media='not all'
+        if(!--users)sheet.media.mediaText='not all'
       },{once:true})
     }
+  }
+}
+
+/** Admit speculative work only. Never delay or block foreground navigation. */
+export function createPrefetchBudget(signal:AbortSignal,
+  {concurrency=2,requests=8,bytes=1048576}={}){
+  if(![concurrency,requests,bytes].every(n=>Number.isSafeInteger(n)&&n>0))throw RangeError('Invalid budget')
+  let running=0
+  return async (estimate:number,prepare:(signal:AbortSignal)=>Promise<boolean>)=>{
+    const net=(navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}).connection
+    const type=net?.effectiveType
+    if(signal.aborted||document.hidden||net?.saveData||type==='slow-2g'||type==='2g'||
+       running>=(type==='3g'?1:concurrency)||!requests||
+       !Number.isSafeInteger(estimate)||estimate<1||estimate>bytes)return false
+    running++
+    requests--
+    bytes-=estimate
+    try { return await prepare(signal)&&!signal.aborted }
+    catch { return false }
+    finally { running-- }
   }
 }

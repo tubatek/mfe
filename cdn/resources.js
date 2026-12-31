@@ -168,12 +168,39 @@ export function createStylesheet(lifetime, href, integrity) {
             const link = await loader.load();
             signal.throwIfAborted();
             lifetime.throwIfAborted();
+            const sheet = link.sheet;
             if (!users++)
-                link.media = 'all';
+                sheet.media.mediaText = 'all';
             signal.addEventListener('abort', () => {
                 if (!--users)
-                    link.media = 'not all';
+                    sheet.media.mediaText = 'not all';
             }, { once: true });
+        }
+    };
+}
+/** Admit speculative work only. Never delay or block foreground navigation. */
+export function createPrefetchBudget(signal, { concurrency = 2, requests = 8, bytes = 1048576 } = {}) {
+    if (![concurrency, requests, bytes].every(n => Number.isSafeInteger(n) && n > 0))
+        throw RangeError('Invalid budget');
+    let running = 0;
+    return async (estimate, prepare) => {
+        const net = navigator.connection;
+        const type = net?.effectiveType;
+        if (signal.aborted || document.hidden || net?.saveData || type === 'slow-2g' || type === '2g' ||
+            running >= (type === '3g' ? 1 : concurrency) || !requests ||
+            !Number.isSafeInteger(estimate) || estimate < 1 || estimate > bytes)
+            return false;
+        running++;
+        requests--;
+        bytes -= estimate;
+        try {
+            return await prepare(signal) && !signal.aborted;
+        }
+        catch {
+            return false;
+        }
+        finally {
+            running--;
         }
     };
 }

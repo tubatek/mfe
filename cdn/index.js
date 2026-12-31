@@ -614,7 +614,7 @@ export function createComposition(widgets) {
                 void start();
         } };
 }
-export { createWarmLoader, createStylesheet } from './resources.js';
+export { createWarmLoader, createStylesheet, createPrefetchBudget } from './resources.js';
 /** A single detached view, never a retained activation context. Use one per registration. */
 export function createRetainedView(lifetime, mount) {
     let saved;
