@@ -629,6 +629,7 @@ export function createRetainedView(lifetime, mount) {
             lifetime.throwIfAborted();
             if (saved && saved.session !== ctx.session)
                 clear();
+            const { session } = ctx;
             const previous = saved;
             saved = undefined;
             const node = previous?.node ?? document.createElement('div');
@@ -649,7 +650,7 @@ export function createRetainedView(lifetime, mount) {
                     if (!failed && !lifetime.aborted && view.suspend() === true && !lifetime.aborted) {
                         clear();
                         node.remove();
-                        saved = { node, view, session: ctx.session };
+                        saved = { node, view, session };
                         return;
                     }
                 }

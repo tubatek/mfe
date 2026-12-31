@@ -116,3 +116,50 @@ test('intent admission honors network, concurrency, byte and session limits',asy
   })
   expect(result).toEqual([false,false,true,false,true,false])
 })
+
+test('late preparation cannot revive an expired session or start a second request',async({page})=>{
+  await page.goto('/unknown')
+  const result=await page.evaluate(async()=>{
+    const {createWarmLoader,createPrefetchBudget}=await import('/packages/runtime/index.js')
+    const lifetime=new AbortController()
+    let release,calls=0
+    const loader=createWarmLoader(lifetime.signal,()=>new Promise(resolve=>{calls++;release=resolve}))
+    const warm=loader.prefetch()
+    await Promise.resolve()
+    const load=loader.load().then(()=>false,e=>e.name==='AbortError')
+    lifetime.abort()
+    release('late')
+    const invalid=[-1,0,1.5,Infinity].every(bytes=>{
+      try {createPrefetchBudget(lifetime.signal,{bytes});return false}
+      catch(e){return e instanceof RangeError}
+    })
+    return [await warm,await load,await loader.prefetch(),calls,invalid]
+  })
+  expect(result).toEqual([false,true,false,1,true])
+})
+
+test('a broken resume is disposed once and a retry gets a new view',async({page})=>{
+  await page.goto('/unknown')
+  const result=await page.evaluate(async()=>{
+    const {createWorkspace,createRetainedView}=await import('/packages/runtime/index.js')
+    let mounts=0,closed=0,view
+    const w=createWorkspace(document.body.appendChild(document.createElement('main')),[
+      {id:'first',path:'/unknown',load:async()=>view},
+      {id:'other',path:'/other',load:async()=>({activate(){}})}
+    ],{bind(_,session,signal){
+      view=createRetainedView(signal,()=>{
+        mounts++
+        return {suspend:()=>true,resume(){throw Error('broken')},dispose(){closed++}}
+      })
+    }})
+    await w.start()
+    await w.open('/other')
+    await w.open('/unknown')
+    const phase=w.phase
+    await w.open('/unknown')
+    const retry=w.phase
+    w.stop()
+    return [phase,retry,mounts,closed]
+  })
+  expect(result).toEqual(['error','active',2,2])
+})

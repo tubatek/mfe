@@ -152,3 +152,65 @@ on your own origin. Use trusted immutable assets.
 The host owns URL resolution. Direct URL loaders work without a map.
 A bundler may resolve these imports at build time unless marked external.
 An import map alone does not verify application integrity or grant isolation.
+
+## Performance APIs on the development branch
+
+These examples target the candidate build. Use an archive built from this branch until a release includes the new exports.
+
+### Prepare immutable assets on intent
+
+Create handles once per registration and **per session** inside the workspace bind callback. A new bind must replace the old handles. Key handles by the exact immutable release, never just a logical app name. Activate only through the guarded router. Prefetch is optional, does not run route guards and must only prepare public, side-effect-free assets.
+
+```ts
+import {createWorkspace, createWarmLoader, createStylesheet, createPrefetchBudget} from '@tubatek/mfe'
+import type {Application} from '@tubatek/mfe'
+
+function prepare(signal: AbortSignal, url: string, integrity: string,
+                 loadVerified: (signal: AbortSignal) => Promise<Application>) {
+  const code = createWarmLoader(signal, loadVerified)
+  const css = createStylesheet(signal, url, integrity)
+  const admit = createPrefetchBudget(signal, {concurrency: 2, requests: 4, bytes: 500000})
+  return {
+    hint: () => admit(120000, code.prefetch),
+    hintStyle: () => admit(30000, css.prefetch),
+    async load() {
+      const app = await code.load()
+      return {
+        async activate(ctx) {
+          await css.use(ctx.signal)
+          ctx.signal.throwIfAborted()
+          return app.activate(ctx)
+        },
+        update: app.update?.bind(app)
+      } satisfies Application
+    }
+  }
+}
+```
+
+Use one shared admission function across all registrations for a session-wide budget. Invoke hints from pointer intent, keyboard focus or an idle callback. Check access before scheduling. Background work skips hidden documents, Save-Data and 2G hints, and limits 3G to one concurrent operation. When hints are unavailable, configured limits apply. Each admission spends its estimated bytes and one request even on failure. These are estimates per task, not measured socket traffic. Repeated hints for the same asset should be coalesced by the host. Foreground loads bypass the budget.
+
+The loader shares a promise, retries after rejection, and drops the value at session abort. Navigation cancellation does not cancel preparation shared by other consumers. The producer must honor the session signal, verify bytes before use and never return a live UI instance. The browser may retain imported modules after the handle expires. One document stylesheet per handle stays inactive until use, becomes inactive again when all activation signals end and is removed on session abort. Supply a trusted HTTPS URL, a pinned SHA-256 SRI value, CORS and an appropriate style-src policy. Use the existing scoped or shadow style APIs for isolated styles. Inactive links retain memory and preserve first-insertion cascade order. Bound the number of handles and recreate them when a release changes.
+
+### Retain one synchronous view per registration
+
+```ts
+import {createRetainedView} from '@tubatek/mfe'
+
+// Construct once in bind with its session signal. Return this application from load.
+const view = createRetainedView(sessionSignal, ctx => {
+  const list = document.createElement('ul')
+  ctx.root.append(list)
+  return {
+    suspend() { return true },
+    resume(next) { list.lang = next.session.locale },
+    dispose() { list.remove() }
+  }
+})
+```
+
+Only use this opt-in adapter for a view whose subscriptions, timers and data can be paused safely. The framework mount owns a child div. Its previous activation signal expires before suspension. Pause background work, discard references to old contexts and return true synchronously to park the detached view. Return false to destroy it. Rebind to the fresh context, recheck access and refresh stale data on resume. A failed resume disposes the view. Dispose parked views on session expiry via the bind signal. Never reuse the adapter across registrations or use it for sensitive views requiring immediate destruction, async mount hooks, or nested composition. No generic framework suspension is inferred.
+
+### Phase timing
+
+Pass an optional measure callback to createWorkspace. Each event contains only app ID, step and duration in milliseconds. Guards include redirects. Dispose, load, activate and commit are separate elapsed intervals. Activation includes work awaited inside the application, such as CSS. Second-frame is measured from the navigation start through two animation callbacks after commit and is skipped for superseded views. It does not guarantee paint, data readiness or LCP. Existing observe events and the redacted diagnostic snapshot keep their original formats. No telemetry is uploaded.

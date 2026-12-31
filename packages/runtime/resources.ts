@@ -133,7 +133,7 @@ export function createWarmLoader<T>(lifetime:AbortSignal, prepare:(signal:AbortS
 // Document styles only. Shadow/scoped styles stay owned by mountScope.
 export function createStylesheet(lifetime:AbortSignal,href:string,integrity:string){
   const url=new URL(href,document.baseURI)
-  if(url.protocol!=='https:'||!/^sha(256|384|512)-[A-Za-z0-9+/]+={0,2}$/.test(integrity))
+  if(url.protocol!=='https:'||!/^sha256-[A-Za-z0-9+/]{43}=$/.test(integrity))
     throw TypeError('Invalid stylesheet')
   let users=0
   const loader=createWarmLoader(lifetime,signal=>new Promise<HTMLLinkElement>((resolve,reject)=>{
@@ -165,7 +165,8 @@ export function createStylesheet(lifetime:AbortSignal,href:string,integrity:stri
       const link=await loader.load()
       signal.throwIfAborted()
       lifetime.throwIfAborted()
-      const sheet=link.sheet!
+      const sheet=link.sheet
+      if(!sheet||!link.isConnected)throw Error('Styles unavailable')
       if(!users++)sheet.media.mediaText='all'
       signal.addEventListener('abort',()=>{
         if(!--users)sheet.media.mediaText='not all'
