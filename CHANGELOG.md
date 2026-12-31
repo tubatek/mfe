@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0
+
+- Standardize developer guides and release records in English ([#13](https://github.com/tubatek/mfe/pull/13))
+- Explain the MFE runtime, repository models and engineering plan ([#14](https://github.com/tubatek/mfe/pull/14))
+- Link the live multi-framework demo from the README and technical guide ([#15](https://github.com/tubatek/mfe/pull/15))
+- Explain the App map and native browser module resolution ([#16](https://github.com/tubatek/mfe/pull/16))
+- Learn &#64;tubatek/mfe through the Wiki and reproducible Lab trials ([#17](https://github.com/tubatek/mfe/pull/17))
+- Report six dimensions of runtime quality in GitHub Actions ([#18](https://github.com/tubatek/mfe/pull/18))
+- Publish versioned quality dashboard and enforce release budgets ([#19](https://github.com/tubatek/mfe/pull/19))
+- Link directly to private vulnerability reporting ([#20](https://github.com/tubatek/mfe/pull/20))
+- Add opt-in lifecycle timing, verified CSS reuse, retained views and adaptive prefetch ([#21](https://github.com/tubatek/mfe/pull/21))
+
+[Compare v1.1.5...v1.2.0](https://github.com/tubatek/mfe/compare/v1.1.5...v1.2.0)
+
 ## 1.1.5
 
 - Show a spinner for workspace and widget loads lasting more than 120 ms. Fast navigation stays free of loading text.
