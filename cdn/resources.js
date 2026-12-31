@@ -109,3 +109,71 @@ export function mountScope(host, isolation, owner, signal, onDispose) {
     };
     return { root, resources };
 }
+// Scope each handle to one immutable release and one workspace session.
+// The producer owns verification. A failed attempt never poisons a retry.
+export function createWarmLoader(lifetime, prepare) {
+    let pending;
+    lifetime.addEventListener('abort', () => { pending = undefined; }, { once: true });
+    async function load() {
+        lifetime.throwIfAborted();
+        const work = pending ??= Promise.resolve().then(() => {
+            lifetime.throwIfAborted();
+            return prepare(lifetime);
+        });
+        try {
+            const value = await work;
+            lifetime.throwIfAborted();
+            return value;
+        }
+        catch (error) {
+            if (work === pending)
+                pending = undefined;
+            throw error;
+        }
+    }
+    return { load, prefetch: () => load().then(() => true, () => false) };
+}
+// Document styles only. Shadow/scoped styles stay owned by mountScope.
+export function createStylesheet(lifetime, href, integrity) {
+    const url = new URL(href, document.baseURI);
+    if (url.protocol !== 'https:' || !/^sha(256|384|512)-[A-Za-z0-9+/]+={0,2}$/.test(integrity))
+        throw TypeError('Invalid stylesheet');
+    let users = 0;
+    const loader = createWarmLoader(lifetime, signal => new Promise((resolve, reject) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.crossOrigin = 'anonymous';
+        link.integrity = integrity;
+        link.href = url.href;
+        link.media = 'not all';
+        function remove() {
+            link.remove();
+            reject(Error('Styles unavailable'));
+        }
+        signal.addEventListener('abort', remove, { once: true });
+        link.onerror = () => {
+            signal.removeEventListener('abort', remove);
+            remove();
+        };
+        link.onload = () => {
+            link.onload = link.onerror = null;
+            resolve(link);
+        };
+        document.head.append(link);
+    }));
+    return {
+        prefetch: loader.prefetch,
+        async use(signal) {
+            signal.throwIfAborted();
+            const link = await loader.load();
+            signal.throwIfAborted();
+            lifetime.throwIfAborted();
+            if (!users++)
+                link.media = 'all';
+            signal.addEventListener('abort', () => {
+                if (!--users)
+                    link.media = 'not all';
+            }, { once: true });
+        }
+    };
+}

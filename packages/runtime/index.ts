@@ -615,3 +615,4 @@ export function createComposition<E extends object = {}>(widgets:readonly Widget
     for(const start of starts)void start()
   }}
 }
+export {createWarmLoader,createStylesheet} from './resources.js'

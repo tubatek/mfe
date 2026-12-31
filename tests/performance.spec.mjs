@@ -18,3 +18,41 @@ test('timings are isolated, URL-free and ignore stale frames',async({page})=>{
   expect(events.some(e=>e.app==='unknown'&&e.step==='second-frame')).toBe(false)
   expect(events.every(e=>e.duration>=0&&Object.keys(e).sort().join()==='app,duration,step')).toBe(true)
 })
+
+test('warm assets share work, retry and keep prefetched CSS inactive',async({page})=>{
+  await page.goto('/unknown')
+  const css='body{--sample:enabled}'
+  let hits=0
+  await page.route('https://assets.invalid/style.css',route=>{
+    hits++
+    return route.fulfill({body:css,contentType:'text/css',headers:{'access-control-allow-origin':'*'}})
+  })
+  const values=await page.evaluate(async css=>{
+    const {createWarmLoader,createStylesheet}=await import('/packages/runtime/index.js')
+    const session=new AbortController(),a=new AbortController(),b=new AbortController()
+    let count=0
+    const m=createWarmLoader(session.signal,async()=>{
+      if(!count++)throw Error('offline')
+      return count
+    })
+    const attempts=await Promise.all([m.prefetch(),m.prefetch()])
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(css))
+    const s=createStylesheet(session.signal,'https://assets.invalid/style.css',
+      'sha256-'+btoa(String.fromCharCode(...new Uint8Array(hash))))
+    const read=()=>getComputedStyle(document.body).getPropertyValue('--sample').trim()
+    const results=[...attempts,await m.load(),await m.load(),await s.prefetch(),read()]
+    await s.use(a.signal)
+    await s.use(b.signal)
+    a.abort()
+    results.push(read())
+    b.abort()
+    results.push(read())
+    await s.use(new AbortController().signal)
+    results.push(read())
+    session.abort()
+    results.push(read(),await m.prefetch(),document.querySelectorAll('link[href*="assets.invalid"]').length)
+    return results
+  },css)
+  expect(values).toEqual([false,false,2,2,true,'','enabled','','enabled','',false,0])
+  expect(hits).toBe(1)
+})

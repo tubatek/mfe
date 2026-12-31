@@ -614,3 +614,4 @@ export function createComposition(widgets) {
                 void start();
         } };
 }
+export { createWarmLoader, createStylesheet } from './resources.js';
