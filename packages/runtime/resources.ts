@@ -106,3 +106,91 @@ export function mountScope(host: HTMLElement, isolation: Isolation, owner: Docum
   }
   return {root,resources}
 }
+
+// Scope each handle to one immutable release and one workspace session.
+// The producer owns verification. A failed attempt never poisons a retry.
+export function createWarmLoader<T>(lifetime:AbortSignal, prepare:(signal:AbortSignal)=>Promise<T>){
+  let pending:Promise<T>|undefined
+  lifetime.addEventListener('abort',()=>{pending=undefined},{once:true})
+  async function load(){
+    lifetime.throwIfAborted()
+    const work=pending??=Promise.resolve().then(()=>{
+      lifetime.throwIfAborted()
+      return prepare(lifetime)
+    })
+    try {
+      const value=await work
+      lifetime.throwIfAborted()
+      return value
+    } catch(error) {
+      if(work===pending)pending=undefined
+      throw error
+    }
+  }
+  return {load,prefetch:()=>load().then(()=>true,()=>false)}
+}
+
+// Document styles only. Shadow/scoped styles stay owned by mountScope.
+export function createStylesheet(lifetime:AbortSignal,href:string,integrity:string){
+  const url=new URL(href,document.baseURI)
+  if(url.protocol!=='https:'||!/^sha256-[A-Za-z0-9+/]{43}=$/.test(integrity))
+    throw TypeError('Invalid stylesheet')
+  let users=0
+  const loader=createWarmLoader(lifetime,signal=>new Promise<HTMLLinkElement>((resolve,reject)=>{
+    const link=document.createElement('link')
+    link.rel='stylesheet'
+    link.crossOrigin='anonymous'
+    link.integrity=integrity
+    link.href=url.href
+    link.media='not all'
+    function remove(){
+      link.remove()
+      reject(Error('Styles unavailable'))
+    }
+    signal.addEventListener('abort',remove,{once:true})
+    link.onerror=()=>{
+      signal.removeEventListener('abort',remove)
+      remove()
+    }
+    link.onload=()=>{
+      link.onload=link.onerror=null
+      resolve(link)
+    }
+    document.head.append(link)
+  }))
+  return {
+    prefetch:loader.prefetch,
+    async use(signal:AbortSignal){
+      signal.throwIfAborted()
+      const link=await loader.load()
+      signal.throwIfAborted()
+      lifetime.throwIfAborted()
+      const sheet=link.sheet
+      if(!sheet||!link.isConnected)throw Error('Styles unavailable')
+      if(!users++)sheet.media.mediaText='all'
+      signal.addEventListener('abort',()=>{
+        if(!--users)sheet.media.mediaText='not all'
+      },{once:true})
+    }
+  }
+}
+
+/** Admit speculative work only. Never delay or block foreground navigation. */
+export function createPrefetchBudget(signal:AbortSignal,
+  {concurrency=2,requests=8,bytes=1048576}={}){
+  if(![concurrency,requests,bytes].every(n=>Number.isSafeInteger(n)&&n>0))throw RangeError('Invalid budget')
+  let running=0
+  return async (estimate:number,prepare:(signal:AbortSignal)=>Promise<boolean>)=>{
+    const net=(navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}).connection
+    const type=net?.effectiveType
+    if(signal.aborted||document.hidden||net?.saveData||type==='slow-2g'||type==='2g'||
+       running>=(type==='3g'?1:concurrency)||!requests||
+       !Number.isSafeInteger(estimate)||estimate<1||estimate>bytes)return false
+    running++
+    requests--
+    bytes-=estimate
+    try { return await prepare(signal)&&!signal.aborted }
+    catch { return false }
+    finally { running-- }
+  }
+}

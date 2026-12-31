@@ -14,7 +14,7 @@
     }
   },
   "signatures": {
-    "runtime/index": "5b5dbe73476f9484ed25690ce0fe8f464569d19968d82286a30dd9468a9d3006",
+    "runtime/index": "896f011b424a580a2b9c15a747d797fb60fac5aa29057aa67acf1ec641d0d0eb",
     "runtime/testing": "011e0f7b4b06d47b5e220d7dec6360d970e78cb647a2b8946d3fd2b0bdd39dff",
     "runtime/services": "ad864901083018363c275569e26ec1dfa6343bc9f1afa01b42add62852176a9c",
     "runtime/manifest": "0141687c4d9e01fb48ceef0e9bdd5f43b7c1f65ecdfaaba49d4c76186facb627",
@@ -23,7 +23,7 @@
     "runtime/remote": "14e2eed71b41207d2d48711d15178f99960b4fdd01a47a318073791bb36392f1",
     "runtime/permissions": "3c2ba590b840fdd3656b3db7d31cbac4801b53ca8040271c82d8500ff5ae991c",
     "runtime/router": "1f33199abe5fe4cf95c25a790c09480dd010349862206e16e52669b883e1c547",
-    "runtime/resources": "861882e6bdff36fe36d00ce7541430463e7aca65e905eeafab96051aec87689d",
+    "runtime/resources": "c63f00f4e721d90381a65e5c49d3c51a28757724dd9c41a4c09337c900e60d18",
     "vue/index": "2d411d6bb0a44d3241cfe45af14dfddd2c27f1a52040c07a68bf4a0763a86339",
     "angular/index": "d2883c6994d1e07dc24b8fb15d5f043d892f6e06ca43cb70475290a69a5f6440",
     "react/index": "3ba7d017730444bf341843303618974f23679180e1ed1a82d7bebc503de02024",
@@ -34,7 +34,11 @@
       "cohortBucket",
       "createComposition",
       "createDependencies",
+      "createPrefetchBudget",
+      "createRetainedView",
       "createSandbox",
+      "createStylesheet",
+      "createWarmLoader",
       "createWorkspace",
       "signedDelivery",
       "verifyRollout"

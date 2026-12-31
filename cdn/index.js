@@ -170,6 +170,20 @@ export function createWorkspace(outlet, entries, options = {}) {
             console.warn('TubaTek MFE observer failed');
         }
     }
+    function measure(app, step, since) {
+        const listener = options.measure;
+        if (!listener)
+            return;
+        const duration = performance.now() - since;
+        queueMicrotask(() => {
+            try {
+                listener({ app, step, duration });
+            }
+            catch {
+                console.warn('Timing listener failed');
+            }
+        });
+    }
     function status(next, message) {
         phase = next;
         outlet.dataset.phase = phase;
@@ -182,10 +196,13 @@ export function createWorkspace(outlet, entries, options = {}) {
         const since = performance.now();
         refresh = undefined;
         run.close();
-        if (run.app)
+        if (run.app) {
+            measure(run.app, 'dispose', since);
             trace(run.app, 'dispose', since);
+        }
     }
     async function navigate(url, mode) {
+        const started = performance.now();
         const request = new AbortController();
         const old = pending;
         pending = request;
@@ -272,13 +289,15 @@ export function createWorkspace(outlet, entries, options = {}) {
             else
                 history.replaceState(history.state, '', url);
         }
+        if (target)
+            measure(target.app.id, 'guards', started);
         selected = target?.route;
         if (target && phase === 'active' && current?.app === target.app.id &&
             !current.signal.aborted && refresh && mode !== 'retry')
             return refresh(url, target.route, signal);
-        return render(url, target, mode === 'retry');
+        return render(url, target, mode === 'retry', started);
     }
-    async function render(url, target, retried) {
+    async function render(url, target, retried, started) {
         const app = target?.app;
         const previous = current;
         const span = recorder.span(app ? apps.findIndex(a => a.id === app.id) + 1 : 0);
@@ -325,7 +344,9 @@ export function createWorkspace(outlet, entries, options = {}) {
             }
         }
         try {
+            const loading = performance.now();
             const module = await app.load(run.signal);
+            measure(app.id, 'load', loading);
             if (run.signal.aborted)
                 return;
             failure = 'activate.error';
@@ -346,12 +367,23 @@ export function createWorkspace(outlet, entries, options = {}) {
             };
             owners.set(context, { session, path: [app.id], span });
             run.onDispose(() => owners.delete(context));
+            const activating = performance.now();
             const disposeApp = await module.activate(context);
+            measure(app.id, 'activate', activating);
             if (disposeApp)
                 run.onDispose(disposeApp);
             if (run.signal.aborted)
                 return;
+            const commit = performance.now();
             outlet.replaceChildren(host);
+            measure(app.id, 'commit', commit);
+            if (options.measure) {
+                const navigation = pending;
+                resources.frame(() => resources.frame(() => {
+                    if (navigation === pending && host.parentNode === outlet)
+                        measure(app.id, 'second-frame', started);
+                }));
+            }
             failure = 'runtime.error';
             if (module.update) {
                 const update = module.update.bind(module);
@@ -581,4 +613,53 @@ export function createComposition(widgets) {
             for (const start of starts)
                 void start();
         } };
+}
+export { createWarmLoader, createStylesheet, createPrefetchBudget } from './resources.js';
+/** A single detached view, never a retained activation context. Use one per registration. */
+export function createRetainedView(lifetime, mount) {
+    let saved;
+    function clear() {
+        const old = saved;
+        saved = undefined;
+        old?.view.dispose();
+    }
+    lifetime.addEventListener('abort', clear, { once: true });
+    return {
+        activate(ctx) {
+            lifetime.throwIfAborted();
+            if (saved && saved.session !== ctx.session)
+                clear();
+            const { session } = ctx;
+            const previous = saved;
+            saved = undefined;
+            const node = previous?.node ?? document.createElement('div');
+            ctx.root.append(node);
+            let failed = false;
+            const active = { ...ctx, root: node, fail() { failed = true; ctx.fail(); } };
+            const view = previous?.view ?? mount(active);
+            try {
+                if (previous)
+                    view.resume(active);
+            }
+            catch (error) {
+                view.dispose();
+                throw error;
+            }
+            return () => {
+                try {
+                    if (!failed && !lifetime.aborted && view.suspend() === true && !lifetime.aborted) {
+                        clear();
+                        node.remove();
+                        saved = { node, view, session };
+                        return;
+                    }
+                }
+                catch (error) {
+                    view.dispose();
+                    throw error;
+                }
+                view.dispose();
+            };
+        }
+    };
 }
