@@ -47,7 +47,7 @@ flowchart TD
 
 The demo has seven bundles. The shell and header stay in the page, and the workspace selects one of five routed apps. Connections below the outlet show alternatives. For multiple simultaneous outlets, see [composition](../../composition.md).
 
-The browser resolves module names through an import map. The shell decides which modules are trusted. The runtime manages activation and cleanup. The UI package supplies controls, appearance and adapters. The hosting provider serves static files. Each layer can change independently if its contract holds.
+The [App map](architecture.md#app-map) connects module aliases to bundle URLs using the browser’s native import map. The shell decides which modules are trusted. The runtime manages activation and cleanup. The UI package supplies controls, appearance and adapters. The hosting provider serves static files. Each layer can change independently if its contract holds.
 
 ## A minimal application
 

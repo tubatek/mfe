@@ -30,7 +30,7 @@ This is the default build topology of [mfe-demo](https://github.com/tubatek/mfe-
 
 ## 2. One repository and several pipelines
 
-Run a shared workflow per affected workspace. A feed-only change can build Feed. A change to the shell, common appearance, import map, compiler or lockfile must also test dependent apps. Keep a full integration run before promotion until dependency tracking is reliable.
+Run a shared workflow per affected workspace. A feed-only change can build Feed. A change to the shell, common appearance, App map, compiler or lockfile must also test dependent apps. Keep a full integration run before promotion until dependency tracking is reliable.
 
 ```mermaid
 flowchart TD
@@ -68,7 +68,7 @@ flowchart LR
   Roll --> M
 ```
 
-For example, a host can generate this import map from a reviewed manifest **before** its first module runs. These illustrative URLs require an artifact store.
+For example, a host can generate the following [App map](architecture.md#app-map) from a reviewed manifest **before** its first module runs. These illustrative URLs require an artifact store.
 
 ```json
 {
@@ -85,7 +85,7 @@ For example, a host can generate this import map from a reviewed manifest **befo
 4. Promote one pointer and observe load errors, failed activations and navigation times. Existing documents may retain their original module map. Reload to test a new document.
 5. To undo a faulty feed release, point Feed back to the last verified bytes in a **new** revision. Verify the shell and Tasks digests stayed unchanged.
 
-The demo uses a fixed import map and same-origin assets. Moving to this model also requires changing its retry loader to resolve the approved versioned URL. Import maps alone provide no signature validation. Study the [release drill](../../releases.md), [remote delivery experiment](../../remote.md) and [dependency contracts](../../dependencies.md) before adapting the design.
+The demo uses a fixed App map and same-origin assets. Moving to this model also requires changing its retry loader to resolve the approved versioned URL. Import maps alone provide no signature validation. Study the [release drill](../../releases.md), [remote delivery experiment](../../remote.md) and [dependency contracts](../../dependencies.md) before adapting the design.
 
 ## When to split
 
