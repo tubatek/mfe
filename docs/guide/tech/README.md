@@ -4,11 +4,14 @@ TubaTek MFE is a browser runtime for composing applications. A **shell** owns th
 
 Use this pattern when features need different frameworks, separate owners or independent release schedules. A single framework with ordinary lazy routes is simpler when one team ships all features together and shares the same state model.
 
+[Online demo](https://tubatek-mfe.speechy.vn/) · [Demo source](https://github.com/tubatek/mfe-demo)
+
 ## Start with a working example
 
 | Goal | Where to start |
 | --- | --- |
-| Run the multi-framework demo | [mfe-demo](https://github.com/tubatek/mfe-demo) |
+| Try the demo in your browser | [Online demo](https://tubatek-mfe.speechy.vn/) |
+| Run the multi-framework demo locally | [mfe-demo](https://github.com/tubatek/mfe-demo) |
 | Inspect the runtime in this repository | [Lab quickstart](../../quickstart.md) |
 | Trace one navigation and its cleanup | [Runtime architecture](architecture.md) |
 | Decide how teams build and publish | [Repositories and pipelines](delivery.md) |
@@ -83,4 +86,4 @@ export function activate({ root, state, signal }) {
 
 The state map belongs to this app in the current session. The listener belongs to one activation. Navigating away ends the listener, while returning can reuse the count. A full refresh creates a new workspace.
 
-**Next:** [Follow the route through the runtime](architecture.md).
+**Next** · [Follow the route through the runtime](architecture.md).
