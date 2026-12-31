@@ -54,12 +54,18 @@ export interface Transition {
   step: 'load' | 'activate' | 'active' | 'dispose' | 'error' | 'missing' | 'blocked'
   duration: number
 }
+export interface Timing {
+  app: string
+  step: 'guards' | 'dispose' | 'load' | 'activate' | 'commit' | 'second-frame'
+  duration: number
+}
 interface Options<E extends object> {
   capabilities?: readonly Capability[]
   contracts?: Contracts
   guardTimeoutMs?: number
   beforeEach?: Guard
   session?: Session
+  measure?: (event: Timing) => void
   observe?: (event: Transition) => void
   bind?: (events: Events<E>, session: Readonly<Session>, signal: AbortSignal, services: SessionServices) => void
 }
@@ -221,6 +227,15 @@ export function createWorkspace<E extends object = {}>(
     try { options.observe?.({ app, step, duration: performance.now() - since }) }
     catch { console.warn('TubaTek MFE observer failed') }
   }
+  function measure(app:string, step:Timing['step'], since:number) {
+    const listener=options.measure
+    if(!listener)return
+    const duration=performance.now()-since
+    queueMicrotask(()=>{
+      try { listener({app,step,duration}) }
+      catch { console.warn('Timing listener failed') }
+    })
+  }
   function status(next: Phase, message?: string) {
     phase = next
     outlet.dataset.phase = phase
@@ -231,11 +246,15 @@ export function createWorkspace<E extends object = {}>(
     const since = performance.now()
     refresh=undefined
     run.close()
-    if (run.app) trace(run.app, 'dispose', since)
+    if (run.app) {
+      measure(run.app,'dispose',since)
+      trace(run.app, 'dispose', since)
+    }
   }
 
   type Mode = 'push' | 'replace' | 'location' | 'retry'
   async function navigate(url:URL, mode:Mode) {
+    const started=performance.now()
     const request=new AbortController()
     const old=pending
     pending=request
@@ -305,13 +324,14 @@ export function createWorkspace<E extends object = {}>(
       if (mode==='push') history.pushState(null,'',url)
       else history.replaceState(history.state,'',url)
     }
+    if(target)measure(target.app.id,'guards',started)
     selected=target?.route
     if (target && phase==='active' && current?.app===target.app.id &&
         !current.signal.aborted && refresh && mode!=='retry')
       return refresh(url,target.route,signal)
-    return render(url,target,mode==='retry')
+    return render(url,target,mode==='retry',started)
   }
-  async function render(url: URL, target:ReturnType<typeof routes.resolve>, retried:boolean) {
+  async function render(url: URL, target:ReturnType<typeof routes.resolve>, retried:boolean, started:number) {
     const app = target?.app
     const previous = current
     const span=recorder.span(app?apps.findIndex(a=>a.id===app.id)+1:0)
@@ -353,7 +373,9 @@ export function createWorkspace<E extends object = {}>(
       }
     }
     try {
+      const loading=performance.now()
       const module = await app.load(run.signal)
+      measure(app.id,'load',loading)
       if (run.signal.aborted) return
       failure='activate.error'
       span.record('activate')
@@ -372,10 +394,20 @@ export function createWorkspace<E extends object = {}>(
       }
       owners.set(context,{session,path:[app.id],span})
       run.onDispose(()=>owners.delete(context))
+      const activating=performance.now()
       const disposeApp = await module.activate(context)
+      measure(app.id,'activate',activating)
       if (disposeApp) run.onDispose(disposeApp)
       if (run.signal.aborted) return
+      const commit=performance.now()
       outlet.replaceChildren(host)
+      measure(app.id,'commit',commit)
+      if(options.measure){
+        const navigation=pending
+        resources.frame(()=>resources.frame(()=>{
+          if(navigation===pending && host.parentNode===outlet)measure(app.id,'second-frame',started)
+        }))
+      }
       failure='runtime.error'
       if (module.update) {
         const update=module.update.bind(module)
