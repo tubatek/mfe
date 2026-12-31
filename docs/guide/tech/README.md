@@ -4,7 +4,7 @@ TubaTek MFE is a browser runtime for composing applications. A **shell** owns th
 
 Use this pattern when features need different frameworks, separate owners or independent release schedules. A single framework with ordinary lazy routes is simpler when one team ships all features together and shares the same state model.
 
-[Online demo](https://tubatek-mfe.speechy.vn/) · [Demo source](https://github.com/tubatek/mfe-demo)
+[Microfrontend Wiki](https://github.com/tubatek/mfe/wiki) · [Online demo](https://tubatek-mfe.speechy.vn/) · [Demo source](https://github.com/tubatek/mfe-demo)
 
 ## Start with a working example
 

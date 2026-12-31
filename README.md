@@ -4,7 +4,7 @@
 
 Use one host to route between independently released applications, mount widgets side by side and clean up resources when the active tenant changes. The runtime has no npm dependencies. Source integrations cover Vanilla, Vue, React, Angular and Custom Elements.
 
-[Technical guide](docs/guide/tech/README.md) · [Online demo](https://tubatek-mfe.speechy.vn/) · [Demo source](https://github.com/tubatek/mfe-demo) · [Release notes](CHANGELOG.md) · [Quickstart](docs/quickstart.md) · [Download runtime](https://github.com/tubatek/mfe/releases/download/v1.1.5/tubatek-mfe-1.1.5.tgz) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Technical guide](docs/guide/tech/README.md) · [Microfrontend Wiki](https://github.com/tubatek/mfe/wiki) · [Online demo](https://tubatek-mfe.speechy.vn/) · [Demo source](https://github.com/tubatek/mfe-demo) · [Release notes](CHANGELOG.md) · [Quickstart](docs/quickstart.md) · [Download runtime](https://github.com/tubatek/mfe/releases/download/v1.1.5/tubatek-mfe-1.1.5.tgz) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ## Install from npm
 
