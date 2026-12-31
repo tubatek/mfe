@@ -30,7 +30,18 @@ sequenceDiagram
 
 ### What the browser loads
 
-The [HTML import map](https://github.com/tubatek/mfe-demo/blob/main/shell/index.html) maps `@demo/feed` to `/feed/app.js`. The shell supplies a fixed loader for each route. esbuild leaves Vue and the demo aliases external so the browser resolves them at runtime. React and Angular are bundled into their respective apps. Look for those requests only after opening the corresponding route.
+### App map
+
+The [App map](https://github.com/tubatek/mfe-demo/blob/main/shell/index.html) lists the module aliases and entry URLs used by the demo. The shell implements it with a [native browser import map](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap). Keep `<script type="importmap">` and the JSON `imports` key in HTML. No extra plugin or configuration format is required.
+
+| Layer | Feed example | Responsibility |
+| --- | --- | --- |
+| Shell route | `/feed` | Select the Feed app |
+| Loader | `import('@demo/feed')` | Request the registered module |
+| App map | `@demo/feed` → `/feed/app.js` | Resolve the alias to a bundle URL |
+| Workspace | `activate(context)` | Mount the module in the active outlet |
+
+The shell supplies a fixed loader for each route. esbuild leaves Vue and the demo aliases external so the browser resolves them at runtime. React and Angular are bundled into their respective apps. Look for those requests only after opening the corresponding route.
 
 The [runtime implementation](../../../packages/runtime/index.ts) creates a mount scope, calls `activate` with a dedicated root and attaches the host after activation succeeds. Components that measure layout during setup should wait until the root is connected. A module can implement `update` for compatible same-app navigation. The demo loader exposes activation only, so returning to a route creates a fresh view.
 
