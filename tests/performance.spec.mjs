@@ -56,3 +56,36 @@ test('warm assets share work, retry and keep prefetched CSS inactive',async({pag
   expect(values).toEqual([false,false,2,2,true,'','enabled','','enabled','',false,0])
   expect(hits).toBe(1)
 })
+
+test('explicit suspension preserves a view but expires old resources and sessions',async({page})=>{
+  await page.goto('/unknown')
+  const log=await page.evaluate(async()=>{
+    const {createWorkspace,createRetainedView}=await import('/packages/runtime/index.js')
+    const log=[]
+    let app
+    const w=createWorkspace(document.body.appendChild(document.createElement('main')),[
+      {id:'one',path:'/unknown',load:async()=>app},
+      {id:'two',path:'/two',load:async()=>({activate(){}})}
+    ],{bind(_,session,lifetime){
+      app=createRetainedView(lifetime,ctx=>{
+        log.push('mount')
+        const node=ctx.root
+        ctx.signal.addEventListener('abort',()=>log.push('aborted'))
+        return {
+          suspend(){log.push('suspend');return true},
+          resume(next){log.push(node===next.root&&!next.signal.aborted?'resume':'invalid')},
+          dispose(){log.push('dispose')}
+        }
+      })
+    }})
+    await w.start()
+    await w.open('/two')
+    await w.open('/unknown')
+    await w.open('/two')
+    await w.switchSession({tenant:'different',locale:'en'})
+    await w.open('/unknown')
+    w.stop()
+    return log
+  })
+  expect(log).toEqual(['mount','aborted','suspend','resume','suspend','dispose','mount','aborted','dispose'])
+})

@@ -616,3 +616,49 @@ export function createComposition<E extends object = {}>(widgets:readonly Widget
   }}
 }
 export {createWarmLoader,createStylesheet} from './resources.js'
+
+export interface RetainedView<E extends object> {
+  /** Return true only after detaching active subscriptions and pausing background work. */
+  suspend(): boolean
+  resume(context:Context<E>): void
+  dispose(): void
+}
+
+/** A single detached view, never a retained activation context. Use one per registration. */
+export function createRetainedView<E extends object = {}>(
+  lifetime:AbortSignal, mount:(ctx:Context<E>)=>RetainedView<E>
+):Application<E>{
+  let saved:{node:HTMLElement,view:RetainedView<E>,session:Readonly<Session>}|undefined
+  function clear(){
+    const old=saved
+    saved=undefined
+    old?.view.dispose()
+  }
+  lifetime.addEventListener('abort',clear,{once:true})
+  return {
+    activate(ctx){
+      lifetime.throwIfAborted()
+      if(saved&&saved.session!==ctx.session)clear()
+      const previous=saved
+      saved=undefined
+      const node=previous?.node??document.createElement('div')
+      ctx.root.append(node)
+      let failed=false
+      const active={...ctx,root:node,fail(){failed=true;ctx.fail()}}
+      const view=previous?.view??mount(active)
+      try { if(previous)view.resume(active) }
+      catch(error){view.dispose();throw error}
+      return ()=>{
+        try {
+          if(!failed&&!lifetime.aborted&&view.suspend()===true&&!lifetime.aborted){
+            clear()
+            node.remove()
+            saved={node,view,session:ctx.session}
+            return
+          }
+        } catch(error){view.dispose();throw error}
+        view.dispose()
+      }
+    }
+  }
+}

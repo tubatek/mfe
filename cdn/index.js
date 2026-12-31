@@ -615,3 +615,50 @@ export function createComposition(widgets) {
         } };
 }
 export { createWarmLoader, createStylesheet } from './resources.js';
+/** A single detached view, never a retained activation context. Use one per registration. */
+export function createRetainedView(lifetime, mount) {
+    let saved;
+    function clear() {
+        const old = saved;
+        saved = undefined;
+        old?.view.dispose();
+    }
+    lifetime.addEventListener('abort', clear, { once: true });
+    return {
+        activate(ctx) {
+            lifetime.throwIfAborted();
+            if (saved && saved.session !== ctx.session)
+                clear();
+            const previous = saved;
+            saved = undefined;
+            const node = previous?.node ?? document.createElement('div');
+            ctx.root.append(node);
+            let failed = false;
+            const active = { ...ctx, root: node, fail() { failed = true; ctx.fail(); } };
+            const view = previous?.view ?? mount(active);
+            try {
+                if (previous)
+                    view.resume(active);
+            }
+            catch (error) {
+                view.dispose();
+                throw error;
+            }
+            return () => {
+                try {
+                    if (!failed && !lifetime.aborted && view.suspend() === true && !lifetime.aborted) {
+                        clear();
+                        node.remove();
+                        saved = { node, view, session: ctx.session };
+                        return;
+                    }
+                }
+                catch (error) {
+                    view.dispose();
+                    throw error;
+                }
+                view.dispose();
+            };
+        }
+    };
+}

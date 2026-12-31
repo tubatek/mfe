@@ -14,7 +14,7 @@
     }
   },
   "signatures": {
-    "runtime/index": "bcf6be8d36f372c978f57aee2f4a97bff9a1bc4274a203011ae650d20fdcdc84",
+    "runtime/index": "aab8f5a538c5da685b338d2efb27383d83b80e04931bb1dcca8d0ef5605a7016",
     "runtime/testing": "011e0f7b4b06d47b5e220d7dec6360d970e78cb647a2b8946d3fd2b0bdd39dff",
     "runtime/services": "ad864901083018363c275569e26ec1dfa6343bc9f1afa01b42add62852176a9c",
     "runtime/manifest": "0141687c4d9e01fb48ceef0e9bdd5f43b7c1f65ecdfaaba49d4c76186facb627",
@@ -34,6 +34,7 @@
       "cohortBucket",
       "createComposition",
       "createDependencies",
+      "createRetainedView",
       "createSandbox",
       "createStylesheet",
       "createWarmLoader",
