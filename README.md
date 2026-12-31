@@ -1,5 +1,7 @@
 # TubaTek MFE
 
+[![CI](https://github.com/tubatek/mfe/actions/workflows/pull-request-ci.yml/badge.svg?branch=main)](https://github.com/tubatek/mfe/actions/workflows/pull-request-ci.yml) [![Root ESM Brotli bytes](docs/dashboard/size.svg)](docs/dashboard/) [![Warm activation p95](docs/dashboard/latency.svg)](docs/dashboard/) · **[Quality dashboard](docs/dashboard/)**
+
 **1.1.5** · Browser micro frontends · Native ES modules · TypeScript · [Apache-2.0](LICENSE)
 
 Use one host to route between independently released applications, mount widgets side by side and clean up resources when the active tenant changes. The runtime has no npm dependencies. Source integrations cover Vanilla, Vue, React, Angular and Custom Elements.

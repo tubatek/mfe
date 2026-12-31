@@ -2,7 +2,7 @@ name: Release TubaTek MFE to GitHub, jsDelivr and npm
 on:
   pull_request:
     branches: [main]
-    paths: [package.json, .github/npm-release.sha256, .github/workflows/npm-publish.yml, scripts/verify-cdn.mjs, scripts/bump.mjs, scripts/preview.mjs, 'scripts/release-version*.mjs', 'scripts/release-notes*.mjs', CHANGELOG.md]
+    paths: [scripts/measure.mjs, scripts/benchmark.mjs, scripts/budgets.mjs, scripts/dashboard.mjs, scripts/budgets.test.mjs, 'docs/dashboard/**', package.json, .github/npm-release.sha256, .github/workflows/npm-publish.yml, scripts/verify-cdn.mjs, scripts/bump.mjs, scripts/preview.mjs, 'scripts/release-version*.mjs', 'scripts/release-notes*.mjs', CHANGELOG.md]
   push:
     branches: [main]
     paths: [package.json]
@@ -84,6 +84,10 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: npm run readiness -- --require-ready
       - run: npm run verify
+      - name: Enforce reviewed size and performance budgets before publishing
+        run: |
+          node --test scripts/budgets.test.mjs
+          node scripts/dashboard.mjs --gate
       - name: Check reviewed archive and rehearse public upload
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
