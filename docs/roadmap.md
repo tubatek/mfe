@@ -1,5 +1,7 @@
 # TubaTek MFE 1.0 roadmap
 
+For work after 1.0, see the [engineering plan](guide/tech/plan.md).
+
 This historical plan allocates one month per sprint. Sprints 5–16 span twelve months. Sprint numbers do not predict release dates. Validate integrations in the Lab before moving live ERP workloads or provisioning cloud resources.
 
 [Blueprint](blueprint.md) · [Backlog CSV](backlog.csv) · [Quickstart](quickstart.md)
