@@ -1,6 +1,6 @@
 # TubaTek MFE quality dashboard
 
-Latest snapshot **v1.1.5** · [CI runs](https://github.com/tubatek/mfe/actions/workflows/pull-request-ci.yml) · [Measurements](history.json) · [Testing guide](../quality.md)
+Latest snapshot **v1.2.0** · [CI runs](https://github.com/tubatek/mfe/actions/workflows/pull-request-ci.yml) · [Measurements](history.json) · [Testing guide](../quality.md)
 
 ## Performance
 
@@ -21,6 +21,7 @@ Version | Host | Cold ms | Warm ms | Raw B | gzip B | Brotli B | Heap B
 1.1.3 | win32-x64 | 66.8 | 0.9 | 27728 | 10407 | 9425 | 2847468
 1.1.4 | win32-x64 | 53.3 | 1.2 | 27928 | 10460 | 9442 | 2853080
 1.1.5 | win32-x64 | 71.2 | 5.1 | 28850 | 10907 | 9851 | 2855528
+1.2.0 | linux-x64 | 52.4 | 2.1 | 31564 | 11863 | 10704 | 2864392
 
 ## Release limits
 
