@@ -9,7 +9,8 @@ import {compare,summary} from './performance-gate.mjs'
 
 const baseline='docs/perf-'+process.platform+'-'+process.arch+'.json'
 const create=process.argv[2]==='--baseline'
-const reportOnly=process.argv[2]==='--report'
+const sample=process.argv[2]==='--sample'
+const reportOnly=sample||process.argv[2]==='--report'
 const reference=create||reportOnly?null:JSON.parse(readFileSync(baseline,'utf8'))
 const root=mkdtempSync(join(tmpdir(),'tubatek-perf-'))
 let browser,server
@@ -78,7 +79,9 @@ try{
   const report={schema:1,platform:process.platform,arch:process.arch,chromium:browser.version(),node:process.version,runs}
   const metrics=summary(report)
   console.log(metrics)
-  if(reportOnly){
+  if(sample){
+    writeFileSync('dist/measurement.json',JSON.stringify({...metrics,node:report.node,chromium:report.chromium,platform:report.platform+'-'+report.arch}))
+  }else if(reportOnly){
     const text = '### Performance ('+report.chromium+')\n\nMedian of five p95 runs. Cold activation '+metrics.coldP95.toFixed(2)+' ms, warm switch '+metrics.warmP95.toFixed(2)+' ms, heap '+metrics.heapBytes+' bytes.\n'
     if(process.env.GITHUB_STEP_SUMMARY)writeFileSync(process.env.GITHUB_STEP_SUMMARY,text,{flag:'a'})
   }else if(create)writeFileSync(baseline,JSON.stringify(report,null,2)+'\n',{flag:'wx'})

@@ -41,6 +41,7 @@ jobs:
           node-version: 24.11.1
       - run: npm install --global npm@11.18.0 --ignore-scripts
       - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npx playwright install --with-deps chromium
       - name: Generate version, inventory, documentation, CDN and package checksum
         id: bump
         env:
@@ -65,7 +66,9 @@ jobs:
           mkdir dist/preview-unpacked
           tar -xzf "dist/preview/$file" -C dist/preview-unpacked
           node scripts/verify-cdn.mjs --local
-          git add CHANGELOG.md package.json package-lock.json .github/npm-release.sha256 README.md docs/consumer.md docs/licenses.csv docs/sbom.cdx.json cdn/
+          node scripts/dashboard.mjs --record
+          node scripts/dashboard.mjs --check
+          git add CHANGELOG.md package.json package-lock.json .github/npm-release.sha256 README.md docs/consumer.md docs/licenses.csv docs/sbom.cdx.json docs/dashboard/ cdn/
           git diff --exit-code
           git diff --cached --check
           git diff --cached --binary > "$RUNNER_TEMP/bump.patch"
@@ -125,7 +128,7 @@ jobs:
           git diff --cached --check
           git diff --cached --name-only | while IFS= read -r path; do
             case "$path" in
-              CHANGELOG.md|package.json|package-lock.json|.github/npm-release.sha256|README.md|docs/consumer.md|docs/licenses.csv|docs/sbom.cdx.json|cdn/*) ;;
+              CHANGELOG.md|package.json|package-lock.json|.github/npm-release.sha256|README.md|docs/consumer.md|docs/licenses.csv|docs/sbom.cdx.json|docs/dashboard/README.md|docs/dashboard/history.json|docs/dashboard/performance.svg|docs/dashboard/bundle.svg|docs/dashboard/latency.svg|docs/dashboard/size.svg|cdn/*) ;;
               *) echo "Unexpected path: $path"; exit 1 ;;
             esac
           done

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="418" viewBox="0 0 960 418" font-family="Arial,sans-serif" font-size="15">
+<title>Minified root ESM  /  bytes</title><rect width="960" height="100%" fill="#101c32" rx="14"/>
+<text x="24" y="34" fill="#ffffff" font-size="22">Minified root ESM  /  bytes</text>
+<text x="24" y="70" fill="#b1c5df" font-size="15">Version</text>
+<text x="24" y="108" fill="#eef5ff" font-size="15">v1.0.0</text>
+<text x="24" y="152" fill="#eef5ff" font-size="15">v1.1.0</text>
+<text x="24" y="196" fill="#eef5ff" font-size="15">v1.1.1</text>
+<text x="24" y="240" fill="#eef5ff" font-size="15">v1.1.2</text>
+<text x="24" y="284" fill="#eef5ff" font-size="15">v1.1.3</text>
+<text x="24" y="328" fill="#eef5ff" font-size="15">v1.1.4</text>
+<text x="24" y="372" fill="#eef5ff" font-size="15">v1.1.5</text>
+<text x="134" y="70" fill="#d3b4ff" font-size="15">Raw</text>
+<rect x="134" y="94" width="171" height="17" rx="4" fill="#d3b4ff"/>
+<text x="329" y="108" fill="#eef5ff" font-size="15">26603</text>
+<rect x="134" y="138" width="178" height="17" rx="4" fill="#d3b4ff"/>
+<text x="329" y="152" fill="#eef5ff" font-size="15">27728</text>
+<rect x="134" y="182" width="178" height="17" rx="4" fill="#d3b4ff"/>
+<text x="329" y="196" fill="#eef5ff" font-size="15">27728</text>
+<rect x="134" y="226" width="178" height="17" rx="4" fill="#d3b4ff"/>
+<text x="329" y="240" fill="#eef5ff" font-size="15">27728</text>
+<rect x="134" y="270" width="178" height="17" rx="4" fill="#d3b4ff"/>
+<text x="329" y="284" fill="#eef5ff" font-size="15">27728</text>
+<rect x="134" y="314" width="179" height="17" rx="4" fill="#d3b4ff"/>
+<text x="329" y="328" fill="#eef5ff" font-size="15">27928</text>
+<rect x="134" y="358" width="185" height="17" rx="4" fill="#d3b4ff"/>
+<text x="329" y="372" fill="#eef5ff" font-size="15">28850</text>
+<text x="404" y="70" fill="#a8bfff" font-size="15">gzip</text>
+<rect x="404" y="94" width="170" height="17" rx="4" fill="#a8bfff"/>
+<text x="599" y="108" fill="#eef5ff" font-size="15">10000</text>
+<rect x="404" y="138" width="177" height="17" rx="4" fill="#a8bfff"/>
+<text x="599" y="152" fill="#eef5ff" font-size="15">10407</text>
+<rect x="404" y="182" width="177" height="17" rx="4" fill="#a8bfff"/>
+<text x="599" y="196" fill="#eef5ff" font-size="15">10407</text>
+<rect x="404" y="226" width="177" height="17" rx="4" fill="#a8bfff"/>
+<text x="599" y="240" fill="#eef5ff" font-size="15">10407</text>
+<rect x="404" y="270" width="177" height="17" rx="4" fill="#a8bfff"/>
+<text x="599" y="284" fill="#eef5ff" font-size="15">10407</text>
+<rect x="404" y="314" width="177" height="17" rx="4" fill="#a8bfff"/>
+<text x="599" y="328" fill="#eef5ff" font-size="15">10460</text>
+<rect x="404" y="358" width="185" height="17" rx="4" fill="#a8bfff"/>
+<text x="599" y="372" fill="#eef5ff" font-size="15">10907</text>
+<text x="674" y="70" fill="#67e8d2" font-size="15">Brotli</text>
+<rect x="674" y="94" width="169" height="17" rx="4" fill="#67e8d2"/>
+<text x="869" y="108" fill="#eef5ff" font-size="15">9018</text>
+<rect x="674" y="138" width="177" height="17" rx="4" fill="#67e8d2"/>
+<text x="869" y="152" fill="#eef5ff" font-size="15">9425</text>
+<rect x="674" y="182" width="177" height="17" rx="4" fill="#67e8d2"/>
+<text x="869" y="196" fill="#eef5ff" font-size="15">9425</text>
+<rect x="674" y="226" width="177" height="17" rx="4" fill="#67e8d2"/>
+<text x="869" y="240" fill="#eef5ff" font-size="15">9425</text>
+<rect x="674" y="270" width="177" height="17" rx="4" fill="#67e8d2"/>
+<text x="869" y="284" fill="#eef5ff" font-size="15">9425</text>
+<rect x="674" y="314" width="177" height="17" rx="4" fill="#67e8d2"/>
+<text x="869" y="328" fill="#eef5ff" font-size="15">9442</text>
+<rect x="674" y="358" width="185" height="17" rx="4" fill="#67e8d2"/>
+<text x="869" y="372" fill="#eef5ff" font-size="15">9851</text>
+</svg>
