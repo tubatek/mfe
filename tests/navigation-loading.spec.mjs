@@ -168,3 +168,89 @@ test('slow widget has independent feedback until activation finishes',async({pag
   await expect(page.locator('#widgets [role=status]')).toHaveCount(0)
   await page.evaluate(()=>window.stopWorkspace())
 })
+
+for (const transition of ['session switch', 'workspace stop']) {
+  test(`a slow widget cannot restore its view or move focus after a ${transition}`, async ({page}) => {
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.route('**/board', route => route.fulfill({
+      contentType:'text/html',
+      body:'<!doctype html><button>Workspace controls</button><main></main>'
+    }))
+    await page.goto('/board')
+    await page.evaluate(async () => {
+      const {createComposition,createWorkspace}=await import('/packages/runtime/index.js')
+      const outlet=document.querySelector('main')
+      const activations=new Map()
+      const board=createComposition([{
+        id:'summary',slot:'summary',label:'Summary',load:async () => ({
+          async activate({root,session,signal}) {
+            const activation=Promise.withResolvers()
+            const disposed=Promise.withResolvers()
+            activations.set(session.tenant,{activation,disposed,signal})
+            await activation.promise
+            root.textContent='Summary for '+session.tenant
+            return () => disposed.resolve()
+          }
+        })
+      }])
+      const session=tenant => ({tenant,role:'reader',locale:'en'})
+      const workspace=createWorkspace(outlet,[{id:'board',path:'/board',load:async () => board}],{
+        session:session('first')
+      })
+      await workspace.start()
+      window.widgetTest={
+        async teardown(transition) {
+          const region=outlet.querySelector('[data-slot=summary]')
+          const placeholder=region.querySelector('[data-mfe-pending]')
+          const [animation]=placeholder.querySelector('span').getAnimations()
+          if(transition==='session switch') await workspace.switchSession(session('second'))
+          else workspace.stop()
+          return {
+            aborted:activations.get('first').signal.aborted,
+            regionDetached:!region.isConnected,
+            placeholderRemoved:placeholder.parentNode===null,
+            animationState:animation.playState
+          }
+        },
+        async finishPreviousWidget() {
+          const previous=activations.get('first')
+          previous.activation.resolve()
+          await previous.disposed.promise
+          return workspace.phase
+        },
+        finishCurrentWidget() {
+          activations.get('second').activation.resolve()
+        }
+      }
+    })
+
+    const outlet=page.locator('main')
+    const loading=outlet.getByRole('status',{name:'Loading'})
+    const controls=page.getByRole('button',{name:'Workspace controls'})
+    await expect(loading).toBeVisible()
+    expect(await page.evaluate(transition => window.widgetTest.teardown(transition),transition)).toEqual({
+      aborted:true,regionDetached:true,placeholderRemoved:true,animationState:'idle'
+    })
+
+    if(transition==='session switch') await expect(loading).toBeVisible()
+    else await expect(outlet).toBeEmpty()
+    await controls.focus()
+
+    expect(await page.evaluate(() => window.widgetTest.finishPreviousWidget())).toBe(
+      transition==='session switch'?'active':'stopped'
+    )
+    await expect(controls).toBeFocused()
+    await expect(outlet).not.toContainText('Summary for first')
+
+    if(transition==='session switch') {
+      await expect(loading).toBeVisible()
+      await page.evaluate(() => window.widgetTest.finishCurrentWidget())
+      await expect(outlet).toContainText('Summary for second')
+      await expect(loading).toHaveCount(0)
+      await expect(controls).toBeFocused()
+    } else {
+      await expect(outlet).toBeEmpty()
+      await expect(loading).toHaveCount(0)
+    }
+  })
+}
