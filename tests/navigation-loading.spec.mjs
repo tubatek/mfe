@@ -40,6 +40,59 @@ test('fast switches do not flash, slow ones preserve height and cancel on supers
   expect(result.final).toEqual(['ready',null,0])
 })
 
+test('switching sessions clears pending navigation and ignores its late load',async({page})=>{
+  await page.route('**/overview',route=>route.fulfill({
+    contentType:'text/html',body:'<!doctype html><main></main>'
+  }))
+  await page.goto('/overview')
+  await page.evaluate(async()=>{
+    const {createWorkspace}=await import('/packages/runtime/index.js')
+    const outlet=document.querySelector('main')
+    const overview={activate({root,session}){root.textContent='Overview for '+session.tenant}}
+    let signal,resolveReport,reportActivations=0
+    const workspace=createWorkspace(outlet,[
+      {id:'overview',path:'/overview',load:async()=>overview},
+      {id:'report',path:'/report',load:loadSignal=>{
+        signal=loadSignal
+        return new Promise(resolve=>{resolveReport=resolve})
+      }}
+    ],{
+      session:{tenant:'first',role:'reader',locale:'en'},
+      beforeEach:({to,session})=>to.app==='report' && session.role!=='reader' ? '/overview' : true
+    })
+    await workspace.start()
+    const pending=workspace.open('/report')
+    window.switchWorkspaceSession=async()=>{
+      const placeholder=outlet.querySelector('[data-mfe-pending]')
+      await workspace.switchSession({tenant:'second',role:'viewer',locale:'en'})
+      return {aborted:signal.aborted,detached:!placeholder.isConnected}
+    }
+    window.completePreviousLoad=async()=>{
+      const current=outlet.firstElementChild
+      resolveReport({activate({root}){reportActivations++;root.textContent='Old report'}})
+      await pending
+      return {reportActivations,sameView:outlet.firstElementChild===current,phase:workspace.phase}
+    }
+  })
+  const outlet=page.locator('main')
+  const loading=outlet.getByRole('status',{name:'Loading'})
+  await expect(loading).toBeVisible()
+  await expect(page).toHaveURL(/\/report$/)
+
+  expect(await page.evaluate(()=>window.switchWorkspaceSession())).toEqual({aborted:true,detached:true})
+  await expect(page).toHaveURL(/\/overview$/)
+  await expect(outlet).toHaveText('Overview for second')
+  await expect(loading).toHaveCount(0)
+
+  expect(await page.evaluate(()=>window.completePreviousLoad())).toEqual({
+    reportActivations:0,sameView:true,phase:'active'
+  })
+  await expect(page).toHaveURL(/\/overview$/)
+  await expect(outlet).toHaveText('Overview for second')
+  await expect(outlet.locator('[data-mfe-pending]')).toHaveCount(0)
+  await expect(loading).toHaveCount(0)
+})
+
 test('reduced motion, first load, error, retry and stop',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/unknown')
