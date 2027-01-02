@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/tubatek/mfe/actions/workflows/pull-request-ci.yml/badge.svg?branch=main)](https://github.com/tubatek/mfe/actions/workflows/pull-request-ci.yml) [![Root ESM Brotli bytes](docs/dashboard/size.svg)](docs/dashboard/) [![Warm activation p95](docs/dashboard/latency.svg)](docs/dashboard/) · **[Quality dashboard](docs/dashboard/)**
 
-**1.2.0** · Browser micro frontends · Native ES modules · TypeScript · [Apache-2.0](LICENSE)
+**1.2.1** · Browser micro frontends · Native ES modules · TypeScript · [Apache-2.0](LICENSE)
 
 Use one host to route between independently released applications, mount widgets side by side and clean up resources when the active tenant changes. The runtime has no npm dependencies. Source integrations cover Vanilla, Vue, React, Angular and Custom Elements.
 
-[Quality checks](docs/quality.md) · [Technical guide](docs/guide/tech/README.md) · [Microfrontend Wiki](https://github.com/tubatek/mfe/wiki) · [Online demo](https://tubatek-mfe.speechy.vn/) · [Demo source](https://github.com/tubatek/mfe-demo) · [Release notes](CHANGELOG.md) · [Quickstart](docs/quickstart.md) · [Download runtime](https://github.com/tubatek/mfe/releases/download/v1.2.0/tubatek-mfe-1.2.0.tgz) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Quality checks](docs/quality.md) · [Technical guide](docs/guide/tech/README.md) · [Microfrontend Wiki](https://github.com/tubatek/mfe/wiki) · [Online demo](https://tubatek-mfe.speechy.vn/) · [Demo source](https://github.com/tubatek/mfe-demo) · [Release notes](CHANGELOG.md) · [Quickstart](docs/quickstart.md) · [Download runtime](https://github.com/tubatek/mfe/releases/download/v1.2.1/tubatek-mfe-1.2.1.tgz) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ## Install from npm
 
@@ -26,7 +26,7 @@ Serve the following page at /hello over HTTP or HTTPS. Configure the host server
 <title>TubaTek MFE example</title>
 <main></main>
 <script type="module">
-  import { createWorkspace } from 'https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.2.0/cdn/index.js'
+  import { createWorkspace } from 'https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.2.1/cdn/index.js'
 
   const host = createWorkspace(document.querySelector('main'), [{
     id: 'hello',
@@ -45,7 +45,7 @@ Serve the following page at /hello over HTTP or HTTPS. Configure the host server
 
 For a separate application, replace the inline loader with a dynamic import of a module exporting activate. Call host.stop() when disposing the workspace. Only load trusted code in the host realm. Enforce authorization on your backend.
 
-- [Runtime ESM](https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.2.0/cdn/index.js) and [Testing SDK](https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.2.0/cdn/testing.js)
+- [Runtime ESM](https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.2.1/cdn/index.js) and [Testing SDK](https://cdn.jsdelivr.net/gh/tubatek/mfe@v1.2.1/cdn/testing.js)
 - [Checksums](cdn/SHA256SUMS) and [runtime archive installation](docs/consumer.md)
 - [Routing](docs/routing.md), [composition](docs/composition.md), [shared state](docs/session-services.md), [dependency policy](docs/dependencies.md) and [CSS isolation](docs/isolation.md)
 - [Permissions](docs/permissions.md), [signed delivery](docs/remote.md), [diagnostics](docs/diagnostics.md) and [adapters](docs/adapters.md)

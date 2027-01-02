@@ -110,5 +110,19 @@
     "node": "v24.11.1",
     "chromium": "151.0.7922.34",
     "platform": "linux-x64"
+  },
+  {
+    "version": "1.2.1",
+    "sha256": "c4989048cd6c18ba09900bcecf1906c292543cd18165582960ea404439b45944",
+    "esbuild": "0.28.2",
+    "raw": 31755,
+    "gzip": 11915,
+    "brotli": 10764,
+    "coldP95": 82,
+    "warmP95": 2.8,
+    "heapBytes": 2861352,
+    "node": "v24.11.1",
+    "chromium": "151.0.7922.34",
+    "platform": "linux-x64"
   }
 ]
