@@ -47,6 +47,86 @@ test('redaction by construction, bounded trace, role and tenant replacement',asy
   expect(result.stopped.entries).toEqual([])
 })
 
+for(const boundary of ['session switch','stop']){
+  test(`late activation failure leaves diagnostics unchanged after ${boundary}`,async({page})=>{
+    await page.route('**/reports',route=>route.fulfill({
+      contentType:'text/html',body:'<!doctype html><main></main>'
+    }))
+    await page.goto('/reports')
+    const result=await page.evaluate(async boundary=>{
+      const {createWorkspace}=await import('/packages/runtime/index.js')
+      const outlet=document.querySelector('main')
+      const previousTenant='fixture-previous-tenant'
+      const currentTenant='fixture-current-tenant'
+      let resolveActivationEntry,rejectActivation,previousSignal
+      const entered=new Promise(resolve=>{resolveActivationEntry=resolve})
+      const workspace=createWorkspace(outlet,[{
+        id:'reports',path:'/reports',
+        load:async()=>({
+          activate({root,session,signal}){
+            if(session.tenant===currentTenant){
+              root.textContent='Current reports'
+              return
+            }
+            previousSignal=signal
+            return new Promise((_,reject)=>{
+              rejectActivation=reject
+              resolveActivationEntry()
+            })
+          }
+        })
+      }],{
+        session:{tenant:previousTenant,locale:'en',role:'reader'},
+        beforeEach:()=>true
+      })
+      const capture=()=>({
+        snapshot:workspace.diagnostics.snapshot(),
+        exported:workspace.diagnostics.exportJSON()
+      })
+      const pending=workspace.start()
+      try{
+        await entered
+        const previous=capture()
+        if(boundary==='session switch'){
+          await workspace.switchSession({tenant:currentTenant,locale:'en',role:'reviewer'})
+        }else{
+          workspace.stop()
+        }
+        const before=capture()
+        const currentView=outlet.firstElementChild
+        rejectActivation(new Error('fixture-late-activation-failure'))
+        await pending
+        return {
+          previous,before,after:capture(),aborted:previousSignal.aborted,
+          phase:workspace.phase,tenant:workspace.session.tenant,route:workspace.route?.href??null,
+          sameView:outlet.firstElementChild===currentView,text:outlet.textContent,
+          empty:outlet.childNodes.length===0
+        }
+      }finally{
+        workspace.stop()
+      }
+    },boundary)
+
+    expect(result.previous.snapshot.entries.map(entry=>entry.code)).toEqual(['guard.allow','load','activate'])
+    expect(result.aborted).toBe(true)
+    expect(result.after).toEqual(result.before)
+    for(const {snapshot,exported} of [result.previous,result.before,result.after]){
+      expect(JSON.parse(exported)).toEqual(snapshot)
+      expect(exported).not.toMatch(/fixture-previous-tenant|fixture-current-tenant|fixture-late-activation-failure/i)
+    }
+    if(boundary==='session switch'){
+      expect(result.before.snapshot.entries.map(entry=>entry.code)).toEqual(['guard.allow','load','activate','active'])
+      expect(result.before.snapshot.entries.map(entry=>entry.span)).toEqual([1,2,2,2])
+      expect(result).toMatchObject({
+        phase:'active',tenant:'fixture-current-tenant',route:'/reports',sameView:true,text:'Current reports'
+      })
+    }else{
+      expect(result.before.snapshot).toEqual({schema:1,dropped:0,entries:[]})
+      expect(result).toMatchObject({phase:'stopped',route:null,empty:true})
+    }
+  })
+}
+
 test('Lab inspects slots, dependency graph, guard, disposal and exports safe JSON',async({page},info)=>{
   await page.goto('/board?token=private-example#secret')
   await expect(page.locator('#graph')).toContainText('Projects → vue')
