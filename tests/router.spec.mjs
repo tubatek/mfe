@@ -136,3 +136,62 @@ test('guard deadline aborts pending work, preserves URL and permits recovery',as
   })
   expect(state).toEqual([true,'active','/app','active'])
 })
+
+test('Forward recovers while a Back guard is pending and ignores its late denial',async({page})=>{
+  await page.route('**/catalog',route=>route.fulfill({
+    contentType:'text/html',body:'<!doctype html><main></main>'
+  }))
+  await page.goto('/catalog')
+
+  const catalog='/catalog?sort=name#items'
+  const inbox='/inbox?filter=unread#messages'
+  await page.evaluate(async({catalog,inbox})=>{
+    const {createWorkspace}=await import('/packages/runtime/index.js')
+    const started=Promise.withResolvers()
+    const decision=Promise.withResolvers()
+    let delayCatalog=false
+    const workspace=createWorkspace(document.querySelector('main'),[
+      {id:'catalog',path:'/catalog',load:async()=>({activate({root}){root.textContent='Catalog app'}})},
+      {id:'inbox',path:'/inbox',load:async()=>({activate({root}){root.textContent='Inbox app'}})}
+    ],{beforeEach:({to,signal})=>{
+      if (!delayCatalog || to.href!==catalog) return true
+      started.resolve(signal)
+      return decision.promise
+    }})
+    window.historyGuard={
+      started:async()=>{await started.promise},
+      aborted:async()=>(await started.promise).aborted,
+      deny:async()=>{
+        delayCatalog=false
+        decision.resolve(false)
+        await decision.promise
+      }
+    }
+    await workspace.start()
+    await workspace.replace(catalog)
+    await workspace.open(inbox)
+    delayCatalog=true
+  },{catalog,inbox})
+
+  const outlet=page.locator('main')
+  await expect(outlet).toHaveText('Inbox app')
+  await expect(page).toHaveURL(inbox)
+
+  await page.goBack()
+  await page.evaluate(()=>window.historyGuard.started())
+  await expect(page).toHaveURL(catalog)
+  expect(await page.evaluate(()=>window.historyGuard.aborted())).toBe(false)
+
+  await page.goForward()
+  await expect(page).toHaveURL(inbox)
+  await expect(outlet).toHaveText('Inbox app')
+  expect(await page.evaluate(()=>window.historyGuard.aborted())).toBe(true)
+
+  await page.evaluate(()=>window.historyGuard.deny())
+  await expect(page).toHaveURL(inbox)
+  await expect(outlet).toHaveText('Inbox app')
+
+  await page.goBack()
+  await expect(page).toHaveURL(catalog)
+  await expect(outlet).toHaveText('Catalog app')
+})
