@@ -72,6 +72,113 @@ test('Vue shadow dialog supports keyboard, focus return and teardown on history 
   await expect(page.locator('#outlet tbody tr')).toHaveCount(1)
 })
 
+for(const transition of ['switch session','stop workspace']){
+  test(`${transition} releases an open shadow dialog and leaves the adjacent workspace usable`,async({page})=>{
+    await page.route('**/dialog-fixture',route=>route.fulfill({contentType:'text/html',body:
+      '<!doctype html><button>Host control</button><div id="adjacent"></div><div id="primary"></div>'
+    }))
+    await page.goto('/dialog-fixture')
+    await page.evaluate(async()=>{
+      const {createWorkspace}=await import('/packages/runtime/index.js')
+      const path='/dialog-fixture'
+      const keyPresses={first:0,second:0}
+      // An aborted callback can be silent even if its native listener is still registered.
+      const keyboardTarget=document.body
+      const registered=new Set()
+      const add=keyboardTarget.addEventListener.bind(keyboardTarget)
+      const remove=keyboardTarget.removeEventListener.bind(keyboardTarget)
+      keyboardTarget.addEventListener=(type,listener,options)=>{
+        add(type,listener,options)
+        if(type==='keydown') registered.add(listener)
+      }
+      keyboardTarget.removeEventListener=(type,listener,options)=>{
+        remove(type,listener,options)
+        if(type==='keydown') registered.delete(listener)
+      }
+      let primaryView
+      const adjacent=createWorkspace(document.querySelector('#adjacent'),[{id:'adjacent',path,
+        isolation:'shadow',load:async()=>({activate({root,resources}){
+          const button=root.appendChild(document.createElement('button'))
+          let actions=0
+          button.textContent='Adjacent actions: 0'
+          resources.listen(button,'click',()=>{button.textContent=`Adjacent actions: ${++actions}`})
+        }})}])
+      const session={tenant:'first',role:'reader',locale:'en'}
+      const primary=createWorkspace(document.querySelector('#primary'),[{id:'primary',path,
+        isolation:'shadow',load:async()=>({activate({root,resources,session}){
+          const opener=root.appendChild(document.createElement('button'))
+          opener.textContent=`Open details for ${session.tenant}`
+          const dialog=resources.dialog('Details')
+          const close=dialog.appendChild(document.createElement('button'))
+          close.textContent='Close details'
+          resources.listen(opener,'click',()=>dialog.showModal())
+          resources.listen(close,'click',()=>dialog.close())
+          resources.listen(keyboardTarget,'keydown',event=>{if(event.key==='ArrowRight') keyPresses[session.tenant]++})
+          primaryView={opener,dialog,resources}
+        }})}],{session})
+      await adjacent.start()
+      await primary.start()
+      window.dialogFixture={
+        keyboardState:()=>({keyPresses,registrations:registered.size}),
+        async teardown(transition){
+          const {opener,dialog,resources}=primaryView
+          const shadow=dialog.getRootNode()
+          if(transition==='switch session') await primary.switchSession({...session,tenant:'second'})
+          else primary.stop()
+          return {
+            dialogOpen:dialog.open,dialogRemoved:dialog.parentNode===null,
+            openerConnected:opener.isConnected,oldShadowFocused:shadow.activeElement!==null,
+            resources:resources.count,phase:primary.phase,adjacentPhase:adjacent.phase
+          }
+        }
+      }
+    })
+
+    const adjacent=page.locator('#adjacent').getByRole('button',{name:/Adjacent actions/})
+    await adjacent.focus()
+    await page.keyboard.press('Enter')
+    await expect(adjacent).toHaveText('Adjacent actions: 1')
+    const originalAdjacent=await adjacent.elementHandle()
+    const primary=page.locator('#primary')
+    const opener=primary.getByRole('button',{name:'Open details for first'})
+    const dialog=primary.getByRole('dialog',{name:'Details'})
+    await opener.focus()
+    await page.keyboard.press('Enter')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('button',{name:'Close details'})).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    expect(await page.evaluate(()=>window.dialogFixture.keyboardState())).toEqual({
+      keyPresses:{first:1,second:0},registrations:1
+    })
+
+    expect(await page.evaluate(transition=>window.dialogFixture.teardown(transition),transition)).toEqual({
+      dialogOpen:false,dialogRemoved:true,openerConnected:false,oldShadowFocused:false,resources:0,
+      phase:transition==='switch session'?'active':'stopped',adjacentPhase:'active'
+    })
+    await expect(dialog).toHaveCount(0)
+    await expect(opener).toHaveCount(0)
+    if(transition==='switch session'){
+      await expect(primary.getByRole('button',{name:'Open details for second'})).toBeVisible()
+    } else await expect(primary).toBeEmpty()
+    expect(await adjacent.evaluate((button,original)=>button===original,originalAdjacent)).toBe(true)
+    await expect(adjacent).toHaveText('Adjacent actions: 1')
+    const host=page.getByRole('button',{name:'Host control'})
+    await host.focus()
+    await expect(host).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(adjacent).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(adjacent).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    expect(await page.evaluate(()=>window.dialogFixture.keyboardState())).toEqual({
+      keyPresses:{first:1,second:transition==='switch session'?1:0},
+      registrations:transition==='switch session'?1:0
+    })
+    await page.keyboard.press('Enter')
+    await expect(adjacent).toHaveText('Adjacent actions: 2')
+  })
+}
+
 test('failed activation cleans partial resources, late handles and one-shot registrations',async({page})=>{
   await setup(page)
   expect(await page.evaluate(async()=>{
