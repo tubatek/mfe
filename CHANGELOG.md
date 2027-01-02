@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+- Answer documented questions on new Discussions ([#23](https://github.com/tubatek/mfe/pull/23))
+- Preserve stopped workspace lifecycle across synchronous callbacks ([#24](https://github.com/tubatek/mfe/pull/24))
+
+[Compare v1.2.0...v1.2.1](https://github.com/tubatek/mfe/compare/v1.2.0...v1.2.1)
+
 ## 1.2.0
 
 - Standardize developer guides and release records in English ([#13](https://github.com/tubatek/mfe/pull/13))
