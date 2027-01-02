@@ -58,7 +58,7 @@ jobs:
         env:
           BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          node --test scripts/release-version.test.mjs scripts/release-notes.test.mjs
+          node --test scripts/release-version.test.mjs scripts/release-notes.test.mjs scripts/registry-install.test.mjs
           if [[ -z "$BEFORE" ]]; then
             echo 'bump=false' >> "$GITHUB_OUTPUT"
           else
@@ -246,10 +246,28 @@ jobs:
         run: |
           mkdir consumer && cd consumer
           echo '{"private":true}' > package.json
-          for attempt in {1..48}; do
-            if npm install --ignore-scripts --no-audit --no-fund --prefer-online --fetch-retries=0 "@tubatek/mfe@$VERSION"; then break; fi
+          timeout --verbose --kill-after=5s 8m bash -e <<'BASH'
+          while true; do
+            if npm install --json --ignore-scripts --no-audit --no-fund --prefer-online --fetch-retries=0 --cache "$PWD/.npm-cache" "@tubatek/mfe@$VERSION" > install-result.json; then
+              break
+            else
+              status=$?
+            fi
+            if ! node -e '
+              const {readFileSync} = require("node:fs")
+              try {
+                const result = JSON.parse(readFileSync(0, "utf8"))
+                process.exitCode = result?.error?.code === "E404" ? 0 : 1
+              } catch {
+                process.exitCode = 1
+              }
+            ' < install-result.json; then
+              exit "$status"
+            fi
+            echo 'npm returned E404. Retrying the registry install in 10 seconds.'
             sleep 10
           done
+          BASH
           expected="sha512-$(openssl dgst -sha512 -binary "../tubatek-mfe-$VERSION.tgz" | openssl base64 -A)"
           jq -e --arg v "$VERSION" --arg hash "$expected" '.packages["node_modules/@tubatek/mfe"] | .version == $v and .integrity == $hash' package-lock.json
           node --input-type=module -e 'import {createWorkspace} from "@tubatek/mfe"; import {runContract} from "@tubatek/mfe/testing"; if ([createWorkspace,runContract].some(x=>typeof x!=="function")) process.exit(1)'
