@@ -376,6 +376,9 @@ export function createWorkspace(outlet, entries, options = {}) {
                 return;
             const commit = performance.now();
             outlet.replaceChildren(host);
+            // A connected callback can synchronously stop or replace this activation.
+            if (run.signal.aborted)
+                return;
             measure(app.id, 'commit', commit);
             if (options.measure) {
                 const navigation = pending;
@@ -451,9 +454,14 @@ export function createWorkspace(outlet, entries, options = {}) {
             if (phase !== 'idle')
                 throw new Error('Workspace already started or stopped');
             status('loading');
+            const initial = session;
             bind();
+            if (session.signal.aborted)
+                return Promise.resolve();
             window.addEventListener('popstate', onPop);
             window.addEventListener('hashchange', onHash);
+            if (session !== initial)
+                return Promise.resolve();
             return navigate(new URL(location.href), 'location');
         },
         /** Reconcile an external router's completed pushState/replaceState. */
@@ -472,17 +480,26 @@ export function createWorkspace(outlet, entries, options = {}) {
         switchSession(next) {
             requireActive();
             const fresh = sessionFor(next, grants, options.contracts);
+            const outgoing = session;
+            const superseded = () => phase === 'stopped' || session !== outgoing;
             pending?.abort();
+            if (superseded())
+                return Promise.resolve();
             selected = undefined;
             status('loading');
             const active = current;
             current = undefined;
             outlet.replaceChildren();
-            session.clear();
+            outgoing.clear();
             dispose(active);
+            // DOM and cleanup callbacks can stop the workspace or switch again.
+            if (superseded())
+                return Promise.resolve();
             recorder.reset();
             session = fresh;
             bind();
+            if (fresh.signal.aborted || session !== fresh)
+                return Promise.resolve();
             return navigate(new URL(location.href), 'location');
         },
         stop() {

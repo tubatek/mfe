@@ -41,6 +41,27 @@ All code runs with host privileges. Only load reviewed applications. Never use c
 
 Use the separate @tubatek/mfe/testing entry point in a disposable browser page at /contract. Call await runContract(app) and check result.ok. The SDK exercises two synthetic tenants. Only run trusted fixtures.
 
+## Exercise the workspace lifecycle
+
+Run the [framework-free example](../examples/lifecycle/shell.ts) from a source checkout with
+`npx tsc -p tsconfig.json` and `node server.mjs`, then open [the lifecycle page](http://127.0.0.1:4173/lifecycle).
+The shell owns the controls and gives the workspace a separate outlet.
+
+- **Remount module** opens a query variant of the same route. The module implements `activate`,
+  so each navigation creates a fresh root and listeners. Its state map keeps the mount count
+  within the same session.
+- **Change session** calls `switchSession` at the current URL. The new context contains a fresh
+  session snapshot and the mount count starts over. Choose a session-neutral URL before switching
+  if a route contains a session-specific identifier.
+- **Open failing module** throws after registering listeners. The runtime clears that activation and
+  shows a Retry button inside the outlet. The shell remains usable and can open another route.
+- **Send pulse** exercises both a browser listener registered with `ctx.resources.listen` and a bus
+  subscription registered with `ctx.events.on`. They expire when the activation ends. For
+  subscriptions acquired outside these APIs, register cleanup with `ctx.onDispose` immediately,
+  before any later initialization can fail.
+- **Stop workspace** clears the outlet and releases workspace navigation listeners. Create a new
+  workspace if the shell needs to mount again.
+
 ## Advanced routing
 
 Register the root explicitly. Without fallback it matches only /. With fallback it also handles
