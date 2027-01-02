@@ -16,6 +16,8 @@ npm install @tubatek/mfe
 
 [Runtime, testing and Vue examples](docs/consumer.md)
 
+[Offline npm upgrade and rollback drill](docs/offline-rollback.md)
+
 ## Try it without a build step
 
 Serve the following page at /hello over HTTP or HTTPS. Configure the host server to serve the same page on deep links.
