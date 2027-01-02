@@ -13,7 +13,10 @@ const assets = new Map([
   ['/host.js','dist/examples/workspace/host.js'],
   ['/docs/index.html','dist/portal/index.html'],
   ['/docs/style.css','dist/portal/style.css'],
-  ['/main.js','dist/examples/workspace/main.js']
+  ['/main.js','dist/examples/workspace/main.js'],
+  ['/lifecycle-shell.js','dist/examples/lifecycle/shell.js'],
+  ['/lifecycle','examples/lifecycle/index.html'],
+  ['/lifecycle-failure','examples/lifecycle/index.html']
 ])
 const port = Number(process.env.PORT || 4173)
 export function serve(port,root=process.env.RELEASE_DIR || 'dist/releases',delivery) {
@@ -54,7 +57,7 @@ export function serve(port,root=process.env.RELEASE_DIR || 'dist/releases',deliv
         data=data.toString().replace('<head>','<head><meta name="delivery" content="'+encoded+'">')
       }
       res.writeHead(200, {
-        'Content-Type': path.endsWith('.json') ? 'application/json' : path.endsWith('.css') ? 'text/css' : path==='/docs/index.html' ? 'text/html; charset=utf-8' : asset ? 'text/javascript' : 'text/html; charset=utf-8',
+        'Content-Type': path.endsWith('.json') ? 'application/json' : path.endsWith('.css') ? 'text/css' : !asset || asset.endsWith('.html') ? 'text/html; charset=utf-8' : 'text/javascript',
         'Cache-Control':'no-store',
         'Content-Security-Policy':"default-src 'self'; script-src 'self' blob: 'sha256-R7Vc92Mc4NhXqssm/Bk3/nWfXmFbpqcCpSpZc/sJULI='; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; worker-src 'none'; connect-src 'self' "+[...connect].join(' ')
       }).end(data)
